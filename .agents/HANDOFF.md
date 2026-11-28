@@ -1,6 +1,6 @@
 # HANDOFF — tantra-labs
 
-**Status**: Architecture Design [`docs/design/0007`](../docs/design/0007-autonomous-verifiable-portfolio-aware-research-and-ui.md) + Master Plan [`docs/plans/0024`](../docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) + per-tier plans/gaps across all L0–L6 repos (**Autonomous Verifiable Portfolio-Aware Research & Live Research Tab UI**) **PLANNED & INDEXED**; Phase 0 L0 (`tantra-core` plan 0007) **COMPLETE**; runtime-api `v11` downstream migration (`tantra-ffi`, `tantra-docs`, `tantra-examples`, `tantra-ui`) **COMPLETE**.
+**Status**: Architecture Design [`docs/design/0007`](../docs/design/0007-autonomous-verifiable-portfolio-aware-research-and-ui.md) + Master Plan [`docs/plans/0024`](../docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) + per-tier plans/gaps across all L0–L6 repos (**Autonomous Verifiable Portfolio-Aware Research & Live Research Tab UI**) **PLANNED & INDEXED**; Phase 0 (`tantra-core` plan 0007 + `tantra-data` plan 0012) **COMPLETE**; runtime-api `v11` downstream migration (`tantra-ffi`, `tantra-docs`, `tantra-examples`, `tantra-ui`) **COMPLETE**.
 Date: 2026-11-28 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
@@ -14,6 +14,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
   - **L1 `tantra-ledger` & `tantra-risk`**: `tantra-ledger` Plan `0007`, Gaps `0023`–`0024` (`Constraint::GroupBounds`, `ConcentrationDelta`, `multi_period_cashflow_optimize`, `XIRR`, `mpo.rs` dedup); `tantra-risk` Plan `0004`, Gaps `0016`–`0017` (`OptionsSuitabilityGate`, `PortfolioConcentrationGate`).
   - **L2 `tantra-market` & `tantra-exec`**: `tantra-market` Plan `0007`, Gap `0017` (`FeeSchedulePort` impl + multi-leg option payoff/break-even/spread margin); `tantra-exec` Plan `0005`, Gap `0013` (`PaperExchange::deposit_cash` + basket margin + buy-hedge-first spread sequencer).
   - **L3 `tantra-agent` & `tantra-runtime`**: `tantra-agent` Plan `0022`, Gaps `0022`–`0023` (unified `ToolCatalog`, R1/R4 dep cleanup in `tantra-agent-mcp`, `calc.rs` dedup, 4 specialist `AgentSpec`s + `publish_research_dossier`); `tantra-runtime` Plan `0014`, Gaps `0040`–`0042` (`PortfolioValuationService` fixing `501` `/portfolio`, `/api/v2/mcp` + `ResearchDossierStore` + `/api/v2/stream` live push, `CashFlowSchedule` backtest).
+  - **L6 `tantra-data`** ✅ (2026-11-28, `tantra-data` `e2a8465`/`07d148e`, `tantra-market` `5fb22ae`): Plan `0012` / Gap `0035` closed — NFO contract/lot master, NSE index EOD (NIFTY 50, INDIA VIX), index-constituent/ETF classifications in Lakehouse v3; Rust `ClassificationsProjectionReader`. Follow-up gap `0036`.
   - **L4–L6 `tantra-ffi`, `tantra-ui`, `tantra-ui-web`, `tantra-strategies`, `tantra-data`, `tantra-docs`**: `tantra-ffi` Plan `0006` / Gap `0012`; `tantra-ui` Plan `0012` / Gap `0012`; `tantra-ui-web` Design `0003` + Plan `0019` / Gaps `0088`–`0090`; `tantra-strategies` Plan `0007` / Gap `0019`; `tantra-data` Plan `0012` / Gap `0035`; `tantra-docs` Plan `0007` / Gap `0007`.
 
 ## Prior batches (2026-11-06..2026-11-28, collapsed per `.agents/rules/handoff-hygiene.md`)
@@ -24,7 +25,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 - **Wave 0 Closures (2026-11-24..28)**: `tantra-core` `0003`/`0004`/`0005`/`0008`, `tantra-risk` `0006`/`0007`, `tantra-agent` `0011`, `tantra-runtime` `0020`/`0028`, `tantra-ledger` `0014`, `tantra-market` `0010`, `tantra-exec` `0004`, `tantra-adapters` `0008`, `tantra-data` `0027`, plus Zed Python/Rust diagnostics across `tantra-strategies`/`tantra-ffi`/`tantra-market`.
 
 ## Immediate Next Step
-1. Finish **Root Plan `0024` Phase 0**: `tantra-data` Plan `0012` (F&O lot/master & sector projections) — L0 `tantra-core` Plan `0007` is done; then Phase 1 (`tantra-ledger` `0007`, `tantra-risk` `0004`, `tantra-market` `0007`, `tantra-exec` `0005`), or continue remaining Design Review (`0021`) gaps (`tantra-runtime` `0039`, `tantra-agent` `0012`, `tantra-ui-web` `0079`, `tantra-ui` `0008`).
+1. Start **Root Plan `0024` Phase 1** (`tantra-ledger` `0007`, `tantra-risk` `0004`, `tantra-market` `0007` — implements `FeeSchedulePort`, `tantra-exec` `0005`); Phase 0 (`tantra-core` `0007`, `tantra-data` `0012`) is done. Follow-up: `tantra-data` gap 0036 (F&O tick size / freeze qty). Or continue remaining Design Review (`0021`) gaps (`tantra-runtime` `0039`, `tantra-ui-web` `0079`, `tantra-ui` `0008`).
 
 ## Operating Invariants
 - Toolchain: `cargo 1.97.1` / `rustc 1.97.1`; edition 2024, `rust-version = "1.85"`; canonical build profile is always `prod` (`--profile prod` / `make prod`). Run heavy Cargo test binaries one by one sequentially.
