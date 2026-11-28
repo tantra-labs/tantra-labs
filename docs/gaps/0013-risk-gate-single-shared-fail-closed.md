@@ -14,7 +14,7 @@ The risk gate is meant to be the one non-bypassable path for every order. Today 
 | tantra-risk 0007 (closed `3408d9d`) | high | `ModifyOrder` bypasses halts and circuits — now runs the full gate |
 | [tantra-risk 0010](../../tantra-risk/docs/gaps/0010-shared-risk-state-and-kill-switch.md) | high | Per-process engines; kill switch not shared or persisted |
 | [tantra-runtime 0030](../../tantra-runtime/docs/gaps/0030-risk-actor-blocking-broker-ack.md) | high | Risk actor blocks on broker ack |
-| [tantra-agent 0012](../../tantra-agent/docs/gaps/0012-propose-trade-untrusted-ai-boundary.md) | high | `propose_trade` bypasses `Decision`/`RiskEngine` |
+| tantra-agent 0012 (closed 2026-11-28) | high | `propose_trade` bypasses `Decision`/`RiskEngine` |
 | [tantra-ffi 0003](../../tantra-ffi/docs/gaps/0003-python-risk-never-uses-native-engine.md) | high | `tantra.risk` never reaches native engine |
 | [tantra-ffi 0006](../../tantra-ffi/docs/gaps/0006-python-fallback-parity-vectors.md) | high | Python copies of Rust logic without parity vectors |
 | [tantra-strategies 0009](../../tantra-strategies/docs/gaps/0009-live-context-parity.md) | high | LiveContext breaks research/live parity |

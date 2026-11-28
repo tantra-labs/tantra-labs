@@ -11,7 +11,7 @@ Several surfaces return invented values instead of an explicit "unavailable": MC
 | Repo tracker | Severity | What it covers |
 |---|---|---|
 | [tantra-runtime 0027](../../tantra-runtime/docs/gaps/0027-options-chain-oi-change-and-iv-fields.md) | high | Options-chain fields encode missing data as zero/model values, no per-field provenance |
-| [tantra-agent 0011](../../tantra-agent/docs/gaps/0011-mcp-stub-tools-fabricate-results.md) | high | MCP `run_backtest`/`optimize_strategy`/`explain_decision` fabricate results |
+| tantra-agent 0011 (closed 2026-11-28) | high | MCP `run_backtest`/`optimize_strategy`/`explain_decision` fabricate results |
 | [tantra-ui 0008](../../tantra-ui/docs/gaps/0008-synthetic-bars-in-run-tune-suggest.md) | high | Sine-wave bars drive run/tune/suggest |
 | [tantra-ui-web 0079](../../tantra-ui-web/docs/gaps/0079-option-chain-fabricated-fields.md) | high | Option chain silently falls back to a fabricated chain on any load error |
 | [tantra-adapters 0013](../../tantra-adapters/docs/gaps/0013-missing-data-as-zero.md) | high | Missing data fabricated as zero (prices, margins) |
