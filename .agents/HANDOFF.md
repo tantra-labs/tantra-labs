@@ -1,10 +1,15 @@
 # HANDOFF — tantra-labs
 
-**Status**: Wave 0 gap sweep across Layers 0–6. Closed so far: `tantra-data` `0027`, `tantra-exec` `0004`, `tantra-adapters` `0008`, `tantra-market` `0010`, `tantra-ledger` `0014`, `tantra-core` `0003`/`0005`/`0008`/`0004`, `tantra-runtime` `0020`/`0028`, root `0014` follow-ups, and **`tantra-risk` `0006`** (2026-11-28). Next: `tantra-risk` `0007`, then `tantra-agent` `0011`/`0012`.
+**Status**: Wave 0 gap sweep across Layers 0–6. Closed so far: `tantra-data` `0027`, `tantra-exec` `0004`, `tantra-adapters` `0008`, `tantra-market` `0010`, `tantra-ledger` `0014`, `tantra-core` `0003`/`0005`/`0008`/`0004`, `tantra-runtime` `0020`/`0028`, root `0014` follow-ups, and **`tantra-risk` `0006`/`0007`** (2026-11-28). Next: `tantra-agent` `0011`/`0012`.
 Date: 2026-11-28 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
-## Latest Batch — `tantra-risk` Gap `0006` (fail-closed reference data) COMPLETE 2026-11-28
+## Latest Batch — `tantra-risk` Gap `0007` (`ModifyOrder` passes the full gate) COMPLETE 2026-11-28
+
+- **Risk** `3408d9d` (docs `e9afa7e`): modify runs gate state (halt, reduce-only, circuit, algo halt, registry), OTR as a modification (`orders_modified`), band on `new_price`, max qty/freeze/notional on `new_qty`, daily loss; no-op modify → `InvalidOrder`; cancels always allowed. Limits: price-only modify not notional-checked; exposure increase vs resting order not detectable (position-free gate); modifies not in `order_rate_limit`.
+- **Verified downstream**: tantra-agent trader-loop/replay/core/facade (25 binaries), tantra-ffi Python risk/decision tests (27). REST does not route modifies through `check_decision`.
+
+## `tantra-risk` Gap `0006` (fail-closed reference data) COMPLETE 2026-11-28
 
 - **Core** `b2cef47`: optional `PriceBand::as_of` (`with_as_of`/`as_of`, omitted when absent); `SCHEMA_VERSION` 11, frozen `v11` snapshot + corpus (passes the 0004 gate).
 - **Risk** `9bfb3c2` (docs `997be3d`, seeds `6c18f48`): `RiskLimits::strictness` (`FailClosed` default / `Permissive`), `max_reference_age_ms`, `MissingReferenceData` / `StaleReferenceData`, `RiskEngine::unconfigured()`, one shared allocation-free reference-rules helper for both check paths (bench ~3.7 µs, unchanged). FailClosed is **scoped** (user decision): collar/notional market orders need a band, NFO/MCX/CDS need a freeze entry, stale/unstamped bands refused when a max age is set, concentration/leverage need `total_equity > 0`.
@@ -26,7 +31,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 - **`tantra-core` `0003` & `0005` (2026-11-24..25)**: Private validated constructors + `PortError::Unavailable`/`AccountId` (`2ff789d`/`d03d8b5`, `ce32fe9`).
 
 ## Immediate Next Step
-1. **Wave 0 remaining**: `tantra-risk` (`0007`), `tantra-agent` (`0011`, `0012`), UI (`ui-web 0079`, `ui 0008`), CI/lockfiles (root `0024`, `0025`).
+1. **Wave 0 remaining**: `tantra-agent` (`0011`, `0012`), UI (`ui-web 0079`, `ui 0008`), CI/lockfiles (root `0024`, `0025`).
 
 ## Operating Invariants
 - Toolchain: `cargo 1.97.1` / `rustc 1.97.1`; edition 2024, `rust-version = "1.85"`; canonical build profile is always `prod` (`--profile prod` / `make prod`). Run heavy Cargo test binaries one by one sequentially.
