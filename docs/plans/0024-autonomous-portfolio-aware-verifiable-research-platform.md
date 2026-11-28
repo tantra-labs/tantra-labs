@@ -1,6 +1,6 @@
 # Plan 0024: Autonomous, Portfolio-Aware, Verifiable Research & Trade Discovery Platform
 
-**Status**: Proposed (Planning-Only — No Code Landed)
+**Status**: In Progress — Phase 0 L0 (`tantra-core` plan 0007) implemented 2026-11-28 (`tantra-core` `f09f7ef`); `tantra-data` plan 0012 and Phases 1–5 open
 **Date**: 2026-11-28
 **Target Scope**: Platform-wide (`tantra-core`, `tantra-ledger`, `tantra-risk`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`, `tantra-ui-web`, `tantra-strategies`, `tantra-data`, `tantra-docs`)
 **Architecture Design**: [`docs/design/0007-autonomous-verifiable-portfolio-aware-research-and-ui.md`](../design/0007-autonomous-verifiable-portfolio-aware-research-and-ui.md)
@@ -30,7 +30,7 @@ Simultaneously, eliminate 9 cross-tier duplications (4× sizing math, 4× statut
 
 | Tier | Repo | Plan | Gaps Owned | Key Deliverables & De-Duplication |
 |---|---|---|---|---|
-| **L0** | `tantra-core` | [`0007`](../../tantra-core/docs/plans/0007-verifiable-research-dossier-cashflow-and-suitability-contracts.md) | [`0011`](../../tantra-core/docs/gaps/0011-research-dossier-and-verification-receipt-contracts.md), [`0012`](../../tantra-core/docs/gaps/0012-cashflow-schedule-and-options-feasibility-types.md) | `ResearchDossier`, `VerificationReceipt`, `PortfolioImpactDelta`, `SuitabilityVerdict`, `CashFlowSchedule`, `OptionsCapitalCheck`, `FeeSchedulePort` |
+| **L0** | `tantra-core` | `0007` ✅ implemented (`f09f7ef`; [index](../../tantra-core/docs/plans/README.md)) | `0011`, `0012` ✅ closed ([closed index](../../tantra-core/docs/gaps/README.md)) | `ResearchDossier`, `VerificationReceipt`, `PortfolioImpactDelta`, `SuitabilityVerdict`, `CashFlowSchedule`, `OptionsCapitalCheck`, `FeeSchedulePort` |
 | **L1** | `tantra-ledger` | [`0007`](../../tantra-ledger/docs/plans/0007-portfolio-concentration-sector-bounds-and-cashflow-mpo.md) | [`0023`](../../tantra-ledger/docs/gaps/0023-sector-bounds-and-incremental-concentration-delta.md), [`0024`](../../tantra-ledger/docs/gaps/0024-cashflow-aware-discrete-mpo-and-xirr-metrics.md) | `Constraint::GroupBounds`, `ConcentrationDelta` (HHI, $N_{\text{eff}}$, Euler risk, anti-accumulation), `multi_period_cashflow_optimize`, `XIRR`/`MWRR`, `mpo.rs` dedup |
 | **L1** | `tantra-risk` | [`0004`](../../tantra-risk/docs/plans/0004-options-small-capital-suitability-and-concentration-gates.md) | [`0016`](../../tantra-risk/docs/gaps/0016-options-capital-lot-and-fee-drag-suitability-gate.md), [`0017`](../../tantra-risk/docs/gaps/0017-portfolio-accumulation-and-sector-concentration-gate.md) | `OptionsSuitabilityGate` (lot notional, SPAN margin, fee-drag bps, IV break-even), `PortfolioConcentrationGate` (single-scrip & sector accumulation guard) |
 | **L2** | `tantra-market` | [`0007`](../../tantra-market/docs/plans/0007-canonical-fee-margin-and-options-payoff-services.md) | [`0017`](../../tantra-market/docs/gaps/0017-single-source-fee-and-options-breakeven-calculator.md) | Canonical `FeeSchedulePort` adapter over `india::costs`, multi-leg exact-`Decimal` option payoff/break-even/theta surface, spread margin estimator |
@@ -49,7 +49,7 @@ Simultaneously, eliminate 9 cross-tier duplications (4× sizing math, 4× statut
 ## 2. Bottoms-Up Implementation Phases & Dependencies
 
 ### Phase 0 — L0 Kernel Contracts & Data Foundations (`tantra-core` `0007`, `tantra-data` `0012`)
-1. Land `ResearchDossier`, `UseCaseKind`, `VerificationReceipt`, `PortfolioImpactDelta`, `SuitabilityVerdict`, `CashFlowSchedule`, `OptionsCapitalCheck`, and `FeeSchedulePort` in `tantra-core` (`SCHEMA_VERSION` bump with frozen compatibility snapshot and `wasm32-unknown-unknown` check).
+1. Land `ResearchDossier`, `UseCaseKind`, `VerificationReceipt`, `PortfolioImpactDelta`, `SuitabilityVerdict`, `CashFlowSchedule`, `OptionsCapitalCheck`, and `FeeSchedulePort` in `tantra-core` (`SCHEMA_VERSION` bump with frozen compatibility snapshot and `wasm32-unknown-unknown` check). **Done 2026-11-28** — `tantra-core` `f09f7ef`, `SCHEMA_VERSION` v12.
 2. Land NSE F&O contract master + lot sizes + index bars + sector/ETF bridge projections in `tantra-data` so UC2 (`options_chain` / `fo_contracts`) and UC1/UC3 (`Sector` diversification) operate over real pinned Lakehouse v3 commits.
 
 ### Phase 1 — L1/L2 Domain Math, Suitability Gates & Fee/Sizing De-Duplication (`tantra-ledger` `0007`, `tantra-risk` `0004`, `tantra-market` `0007`, `tantra-exec` `0005`)
