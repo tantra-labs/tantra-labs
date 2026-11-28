@@ -1,7 +1,7 @@
 # 0030 — Portfolio state fragmented across three disconnected stores (`localStorage`, `501` runtime stub, OMS-only `SharedLedger`)
 
 **Status**: open
-**Provider / Owning Repos**: `tantra-runtime` ([`docs/gaps/0040`](../../tantra-runtime/docs/gaps/0040-unify-portfolio-valuation-and-shared-ledger-reader.md)), `tantra-ledger` ([`docs/gaps/0023`](../../tantra-ledger/docs/gaps/0023-sector-bounds-and-incremental-concentration-delta.md)), `tantra-ui-web` ([`docs/gaps/0090`](../../tantra-ui-web/docs/gaps/0090-retire-mock-watchlist-research-and-ts-portfolio-risk-duplication.md))
+**Provider / Owning Repos**: `tantra-runtime` ([`docs/gaps/0040`](../../tantra-runtime/docs/gaps/0040-unify-portfolio-valuation-and-shared-ledger-reader.md)), `tantra-ledger` (`0023` — closed `ebe0c4f`, see [closed index](../../tantra-ledger/docs/gaps/README.md)), `tantra-ui-web` ([`docs/gaps/0090`](../../tantra-ui-web/docs/gaps/0090-retire-mock-watchlist-research-and-ts-portfolio-risk-duplication.md))
 **Master Plan**: [`docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md`](../plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md)
 
 ## What's stubbed or fragmented
@@ -18,6 +18,6 @@ Portfolio UI, paper OMS routing, and chat read tools were built in separate trac
 
 ## How to close it
 
-1. **L1 (`tantra-ledger` gap `0023`)**: Add pure `Decimal` `ConcentrationSnapshot` & `ConcentrationDelta` (HHI, $N_{\text{eff}}$, single-scrip & sector weights, correlation matrix, Euler risk contribution) and `Constraint::GroupBounds` in `tantra-ledger-allocation`.
+1. **L1 (`tantra-ledger` gap `0023`)**: Add pure `Decimal` `ConcentrationSnapshot` & `ConcentrationDelta` (HHI, $N_{\text{eff}}$, single-scrip & sector weights, correlation matrix, Euler risk contribution) and `Constraint::GroupBounds` in `tantra-ledger-allocation`. **Done 2026-11-28** (`tantra-ledger` `ebe0c4f`: `concentration::{compute_concentration_snapshot, compute_impact_delta}`).
 2. **L3B (`tantra-runtime` gap `0040`)**: Replace `portfolio_store.rs` (`f64` + sync `std::fs`) and `501` `portfolio.rs` handlers with a SQLx-persisted, `Caller`-scoped `PortfolioValuationService` backed by `tantra-ledger-portfolio` + live/EOD `MarkPricePort`, reconciled with OMS `SharedLedger` positions, and expose `/api/v2/portfolios`, `/api/v2/portfolios/{id}/risk`, and `/api/v2/portfolios/{id}/impact`. Wire `LedgerPortfolioReader` to this unified service.
 3. **L5B (`tantra-ui-web` gap `0090`)**: Migrate `portfolios-store.ts` (one-time transparent migration from `Profile.portfolios` / `localStorage`) and `PortfolioRiskTab` onto `/api/v2/portfolios`, retiring `portfolio-risk-math.ts` and `/api/portfolio-risk`.
