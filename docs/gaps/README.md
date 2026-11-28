@@ -30,6 +30,9 @@ provider repo's own `docs/gaps/README.md` is the implementation tracker.
 | [0027](0027-live-broker-session-gateway-and-static-egress.md) | Live-broker session gateway (singleton per API key) and static egress IP | `tantra-exec` (consumers: `tantra-core`, `tantra-runtime`, `tantra-market`, `tantra-adapters`, `tantra-agent`, `tantra-ui`) | 2026-11-23 |
 | [0028](0028-configuration-contract-and-legacy-env.md) | Configuration contract: central registry; legacy `HONBA_`/`QUANTCEPT_`/`VYAAPAAR_` env names | `tantra-core` (consumers: `tantra-agent`, `tantra-ui`, `tantra-ffi`, `tantra-exec`, `tantra-examples`, `tantra-adapters`, `tantra-data`, `tantra-ui-web`) | 2026-11-23 |
 | [0029](0029-generated-artifact-drift.md) | Generated-artifact drift: duplicate schemas, committed WASM, no regeneration check | `tantra-core`, `tantra-runtime` (consumers: `tantra-ffi`, `tantra-ui-web`) | 2026-11-23 |
+| [0030](0030-portfolio-state-fragmentation-across-ui-runtime-ledger.md) | Portfolio state fragmented across three disconnected stores (`localStorage` `portfolios-store.ts`, `501` runtime `/portfolio` + `f64` `portfolio_store.rs`, OMS-only `SharedLedger`) | `tantra-runtime`, `tantra-ledger` (consumers: `tantra-agent`, `tantra-ui-web`, `tantra-ffi`, `tantra-ui`) | 2026-11-28 |
+| [0031](0031-mcp-chat-tool-split-and-external-agent-ui-blindness.md) | Split-brain MCP vs Chat tool catalogs (R4-violating deps in `tantra-agent-mcp`) and external Claude/Gemini blindness to the Research Tab | `tantra-agent`, `tantra-runtime` (consumers: `tantra-ui-web`, `tantra-ui`) | 2026-11-28 |
+| [0032](0032-missing-cashflow-sip-simulation-and-options-capital-suitability.md) | Missing recurring cash-flow (`CashFlowSchedule` / SIP) simulation, `XIRR`, and small-capital options lot/margin/fee-drag suitability gate | `tantra-core`, `tantra-ledger`, `tantra-risk`, `tantra-market`, `tantra-exec`, `tantra-runtime`, `tantra-data`, `tantra-strategies` | 2026-11-28 |
 
 ## Closed Gaps
 
