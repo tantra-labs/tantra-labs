@@ -1,7 +1,7 @@
 # 0030 — Portfolio state fragmented across three disconnected stores (`localStorage`, `501` runtime stub, OMS-only `SharedLedger`)
 
 **Status**: open
-**Provider / Owning Repos**: `tantra-runtime` ([`docs/gaps/0040`](../../tantra-runtime/docs/gaps/0040-unify-portfolio-valuation-and-shared-ledger-reader.md)), `tantra-ledger` (`0023` — closed `ebe0c4f`, see [closed index](../../tantra-ledger/docs/gaps/README.md)), `tantra-ui-web` ([`docs/gaps/0090`](../../tantra-ui-web/docs/gaps/0090-retire-mock-watchlist-research-and-ts-portfolio-risk-duplication.md))
+**Provider / Owning Repos**: `tantra-runtime` (`docs/gaps/0040` — closed 2026-11-29, see [closed index](../../tantra-runtime/docs/gaps/README.md); follow-ups [`0043`](../../tantra-runtime/docs/gaps/0043-portfolio-store-and-chat-scoping-follow-ups.md)), `tantra-ledger` (`0023` — closed `ebe0c4f`, see [closed index](../../tantra-ledger/docs/gaps/README.md)), `tantra-ui-web` ([`docs/gaps/0090`](../../tantra-ui-web/docs/gaps/0090-retire-mock-watchlist-research-and-ts-portfolio-risk-duplication.md))
 **Master Plan**: [`docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md`](../plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md)
 
 ## What's stubbed or fragmented
