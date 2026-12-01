@@ -78,7 +78,9 @@ flowchart LR
 
 ---
 
-### Phase 1 (Tier A) — `tantra-market` Pure Compute Consolidation (`10 → 7`, −3 Crates)
+### Phase 1 (Tier A) — `tantra-market` Pure Compute Consolidation (`10 → 7`, −3 Crates) — **✅ Complete (2026-12-01)**
+
+**Done**: `tantra-market` `115e40e` (+ docs `9f8f9b3`), `tantra-runtime` `9e6cfeb`, `tantra-agent` `f2aae91`. `pricing` is gated on `tantra-market-finance`'s `india` feature (it needs the F&O grammar). `--no-default-features` builds of `tantra-market-finance` were already broken before this phase (`studies` imports `india` without a gate); that is not fixed here.
 **Complexity**: `2 / 5` · **Risk**: Low · **Invariants**: 100% Zero-I/O, Zero-Clock, `wasm32-unknown-unknown` preserved
 
 | ID | Source Crate(s) | Destination Module | Verified Evidence & Design |
