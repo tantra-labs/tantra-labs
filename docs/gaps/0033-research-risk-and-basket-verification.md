@@ -1,23 +1,18 @@
 # 0033 — Pending verification: Research dossier risk panel, basket staging, runtime gap 0050
 
-**Status**: open (2026-12-01)
+**Status**: open (2026-12-01; E2E part done 2026-12-02)
 **Repos**: `tantra-runtime`, `tantra-ui-web` (consumer), `tantra-ui` (serve flag)
 
 ## What's not verified yet
 
-The code is committed and its targeted checks passed, but these runs were stopped before they finished
-(the full Rust suite saturated the machine and pushed the Playwright run over its time budget):
+The code is committed and its targeted checks passed, and the E2E specs now pass (see below). The full
+runtime suite has not completed (it saturates the machine; see "Automated runs"):
 
 - `tantra-runtime` full `make test` and `make prod` after gap 0050 slice 2 (`GET /portfolios/{id}/risk?range=`).
   Passed so far: `cargo clippy --workspace --all-targets --profile prod -D warnings`, and the
   `portfolio_risk_series_http` (6), `portfolio_risk` (6), `portfolio_risk_series` (9),
   `openapi_conformance`, `route_registry` test binaries. The previous full `make test` (840 passed, before slice 2)
   and `make prod` were green.
-- `tantra-ui-web` Playwright `tests/e2e/research-dossiers.spec.ts`: UC2, UC3 (incl. the new risk panel
-  assertions), UC1-basket-503 and mode switch pass; the long UC1 test timed out under load at a different
-  step each run (button present in the page snapshot). `tsc`, lint and the 240 node tests pass.
-- `tests/e2e/t21-5-scene-workbench.spec.ts` "Copilot OverlayScene block…" fails: the spec mocks `/api/chat`, but
-  AgentPane moved to ACP (ui-web `5d966e9`). Pre-existing; the spec needs an ACP mock.
 
 ## Manual checks (running app: runtime on :8000 rebuilt from current `tantra-ui` + `tantra-runtime`, `next dev` on :3000)
 
@@ -34,11 +29,16 @@ The code is committed and its targeted checks passed, but these runs were stoppe
      orders with decimal qty/price; Approve sends one through the risk gate to the paper account.
 4. **Receipt drawer**: click a backtest run id → inline summary (status, trades, Sharpe, return, drawdown).
 
-## Automated runs to finish (when the machine is idle)
+## Automated runs
 
-- `make -C tantra-runtime test && make -C tantra-runtime prod`
-- `cd tantra-ui-web && PLAYWRIGHT_NO_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/research-dossiers.spec.ts`
-  (if UC1 still times out on an idle machine, split it into smaller tests rather than raising the timeout).
+- **Done 2026-12-02** (ui-web `6d01a8b`): `research-dossiers.spec.ts` with UC1 split into three tests
+  (receipt drawer, order ticket, basket staging + approval) and `t21-5-scene-workbench.spec.ts` with the
+  Copilot mock answering `/api/acp` as well as `/api/chat`: 10/10 pass against `next dev` on :3000 (39 s).
+- **Still owed**: the `tantra-runtime` full suite after gap 0050 slice 2. Do NOT use `make -C tantra-runtime test`:
+  it links ~40 ThinLTO `tantra-runtime-api-rest` test binaries at `-j16` and on 2026-12-02 ran 6 h without
+  finishing (RAM exhausted); it was stopped. Run it on an idle machine one binary at a time, e.g.
+  `cd tantra-runtime && for t in $(ls crates/tantra-runtime-api-rest/tests/*.rs | xargs -n1 basename | sed 's/\.rs$//'); do cargo test -p tantra-runtime-api-rest --test "$t" --profile prod -j4 || break; done`,
+  then `cargo test --workspace --exclude tantra-runtime-api-rest --profile prod -j4` and `make -C tantra-runtime prod`.
 
 ## How to close it
 
