@@ -150,7 +150,7 @@ docs-clean:
 # ---- ssh agent + push all repos ------------------------------------------
 .PHONY: ssh-agent agent push
 
-SSH_DEV_KEY := $(HOME)/.ssh/remotes/github.com-dev/id_ed25519_dev_pmallapp_github_gmail
+SSH_DEV_KEY := $(HOME)/.ssh/remotes/github.com-dev/id_ed25519_dev
 ALL_REPOS := $(shell find . -maxdepth 2 -name .git -printf '%h\n' | sed 's#^\./##' | sort)
 
 # Starts persistent ssh-agent if not already running, and loads the dev key

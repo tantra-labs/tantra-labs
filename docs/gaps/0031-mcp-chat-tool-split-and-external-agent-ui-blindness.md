@@ -1,7 +1,7 @@
 # 0031 — Split-brain MCP vs Chat tool catalogs and external-agent blindness to the Research Tab
 
-**Status**: open
-**Provider / Owning Repos**: `tantra-agent` ([`docs/gaps/0022`](../../tantra-agent/docs/gaps/0022-unify-mcp-and-chat-tool-catalogs-and-remove-r4-deps.md), [`0023`](../../tantra-agent/docs/gaps/0023-wealth-options-and-sip-specialist-specs-and-publish-dossier-tool.md)), `tantra-runtime` ([`docs/gaps/0041`](../../tantra-runtime/docs/gaps/0041-networked-mcp-endpoint-and-live-research-dossier-store.md)), `tantra-ui-web` ([`docs/gaps/0089`](../../tantra-ui-web/docs/gaps/0089-workspace-bus-dossier-stream-and-acp-displayblock-bridge.md))
+**Status**: open — L3 closed 2026-11-30 (tantra-agent plan 0022 + tantra-runtime plan 0014 B3: unified catalog, caller-scoped `/api/v2/mcp`, `publish_research_dossier` into the dossier store); remaining: `tantra-ui-web` gap 0089
+**Provider / Owning Repos**: `tantra-agent` (gaps `0022`/`0023` closed 2026-11-30, see [index](../../tantra-agent/docs/gaps/README.md); follow-up [`0026`](../../tantra-agent/docs/gaps/0026-mcp-stdio-runtime-bridge.md)), `tantra-runtime` (gap `0041` closed 2026-11-30, see [index](../../tantra-runtime/docs/gaps/README.md); follow-up [`0045`](../../tantra-runtime/docs/gaps/0045-mcp-endpoint-and-dossier-follow-ups.md)), `tantra-ui-web` ([`docs/gaps/0089`](../../tantra-ui-web/docs/gaps/0089-workspace-bus-dossier-stream-and-acp-displayblock-bridge.md))
 **Master Plan**: [`docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md`](../plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md)
 
 ## What's stubbed or fragmented

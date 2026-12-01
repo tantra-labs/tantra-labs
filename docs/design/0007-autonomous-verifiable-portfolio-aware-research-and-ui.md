@@ -1,7 +1,7 @@
 # 0007 — Autonomous, Verifiable, Portfolio-Aware Research & Live UI Workbench Across L0–L6
 
-**Status**: Proposed Architecture Design (Planning-Only — No Code Landed)
-**Date**: 2026-11-28
+**Status**: In Implementation — Phases 0–2 (L0–L3 Rust contracts, domain gates, portfolio SSOT, cash-flow backtest & `/api/v2/mcp` + dossier store) & L5B Derivatives Lab UI (`Options Lab` & `Futures Lab` dual-mount suite) **LANDED**; Phases 3–5 in progress
+**Date**: 2026-11-28 (Updated 2026-11-30)
 **Extends**: [`0004-data-catalog-lakehouse-layout.md`](0004-data-catalog-lakehouse-layout.md), [`0005-agent-orchestration-over-acp.md`](0005-agent-orchestration-over-acp.md), [`0006-runtime-api-surface.md`](0006-runtime-api-surface.md)
 **Master Plan**: [`docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md`](../plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md)
 
@@ -18,8 +18,8 @@ This design establishes a single architecture across **Tiers L0–L6** that solv
 | ID | User Prompt Archetype | Core Financial & Engineering Problem | Required Verifiable Output in Research Tab |
 |---|---|---|---|
 | **UC1** | *"I have 1 lakh (₹1,00,000), find me a good place to invest."* | Lump-sum capital allocation conditioned on existing holdings, regime, QVM/fundamental quality, liquidity (`ADV20`), whole-share discrete sizing, statutory delivery charges, and walk-forward validation. | **Capital Deployment Dossier**: Existing portfolio audit, regime banner, screened candidates, walk-forward/signal-study receipts, discrete whole-share basket (`<= ₹1,00,000` incl. fees), before/after HHI & sector/correlation delta, and risk-gated `TradePlan` staging. |
-| **UC2** | *"I have ₹10,000 — is that a good Options trade I can take?"* | Small-capital derivatives suitability & feasibility: NSE lot-size × premium vs ₹10,000 cap, SPAN+exposure margin for spreads/shorts, round-trip statutory + flat brokerage drag (`₹40` on `₹10,000` = `40 bps` capital drag, often `3–8%` of option premium), theta decay, break-even vs IV `1σ` move, and SEBI/risk refusal when unviable. | **Options Feasibility & Trade Dossier**: Lot-cost & margin gate table, round-trip `FeeBreakdown` drag meter, exact-`Decimal` payoff + Greeks + break-even chart, historical IV/move study, and **either** a verified defined-risk trade **or** an explicit `SuitabilityVerdict::Refused` with mathematical proof and capital-appropriate alternatives. |
-| **UC3** | *"Expecting ₹10,000 monthly savings for 2 yrs, find me swing / better diversified trade."* | Multi-period recurring cash-flow (`24 × ₹10,000` IST schedule = `₹2,40,000` cumulative inflow) combining core diversification (anti-accumulation against existing holdings) with a systematic swing sleeve, carry-forward cash, 24× transaction friction, `XIRR` (`MWRR`) vs `TWRR`, and drawdown stress. | **Recurring Savings & Swing Diversification Dossier**: 24-month `CashFlowSchedule` simulator, core-vs-swing sleeve split, historical cash-flow backtest + block-bootstrap fan chart (`XIRR`, `TWRR`, max DD, cash drag), existing-portfolio de-concentration proof (HHI, effective-$N$, Euler risk share), and monthly execution playbook. |
+| **UC2** | *"I have ₹10,000 — is that a good Options trade I can take?"* | Small-capital derivatives suitability & feasibility: NSE lot-size × premium vs ₹10,000 cap, SPAN+exposure margin for spreads/shorts, round-trip statutory + flat brokerage drag (`₹40` on `₹10,000` = `40 bps` capital drag, often `3–8%` of option premium), theta decay, break-even vs IV `1σ` move, and SEBI/risk refusal when unviable. | **Options Feasibility & Trade Dossier**: Lot-cost & margin gate table, round-trip `FeeBreakdown` drag meter, exact-`Decimal` payoff + Greeks + break-even chart, `OptionsLabWorkbench` OI/GEX/Theta/IV positioning cards, historical IV/move study, and **either** a verified defined-risk trade **or** an explicit `SuitabilityVerdict::Refused` with mathematical proof and capital-appropriate alternatives. |
+| **UC3** | *"Expecting ₹10,000 monthly savings for 2 yrs, find me swing / better diversified trade."* | Multi-period recurring cash-flow (`24 × ₹10,000` IST schedule = `₹2,40,000` cumulative inflow) combining core diversification (anti-accumulation against existing holdings) with a systematic swing sleeve, carry-forward cash, 24× transaction friction, `XIRR` (`MWRR`) vs `TWRR`, and drawdown stress. | **Recurring Savings & Swing Diversification Dossier**: 24-month `CashFlowSchedule` simulator, core-vs-swing sleeve split (with `FuturesLabWorkbench` 50-day buildup regime context), historical cash-flow backtest + block-bootstrap fan chart (`XIRR`, `TWRR`, max DD, cash drag), existing-portfolio de-concentration proof (HHI, effective-$N$, Euler risk share), and monthly execution playbook. |
 
 ---
 
@@ -27,26 +27,20 @@ This design establishes a single architecture across **Tiers L0–L6** that solv
 
 1. **Three Disconnected Portfolio Worlds ([root gap 0030](../gaps/0030-portfolio-state-fragmentation-across-ui-runtime-ledger.md))**:
    - `tantra-ui-web/src/lib/portfolios-store.ts` keeps user holdings/transactions in browser `localStorage` (`tantra.portfolios.v1`) synced as an opaque JSON blob inside `Profile`, computing HHI / Euler risk in TypeScript (`portfolio-risk-math.ts`).
-   - `tantra-runtime-api-rest/src/portfolio.rs` returns **`501 not_implemented`** on `GET /portfolio`, `/accounts`, `/positions`, `/holdings`; `portfolio_store.rs` also carries `pub leverage: f64` (Zero-Floats violation) and sync `std::fs` + `std::sync::Mutex`.
-   - `tantra-agent-chat-tools` (`portfolio_view`) queries `SharedLedger` (`LedgerPortfolioReader`), which only sees OMS `rest-api` fills—never the user's held equity/ETF/MF portfolio.
+   - `tantra-runtime-api-rest/src/portfolio.rs` previously returned **`501 not_implemented`** on `GET /portfolio`, `/accounts`, `/positions`, `/holdings` (resolved on runtime side in closed gap `0040`; UI client cutover tracked in `tantra-ui-web` gap `0090`).
+   - `tantra-agent-chat-tools` (`portfolio_view`) queried `SharedLedger` (`LedgerPortfolioReader`), which only saw OMS `rest-api` fills—never the user's held equity/ETF/MF portfolio (resolved via `CallerPortfolioReader` in `tantra-runtime` closed gap `0040`).
 2. **Split-Brain Tool Surface Between External MCP & In-Process Chat ([root gap 0031](../gaps/0031-mcp-chat-tool-split-and-external-agent-ui-blindness.md))**:
-   - `McpServer` (`tantra-agent-mcp/src/server.rs`) exposes 28 quant/job/library tools (`tantra_portfolio_optimize`, `tantra_walk_forward`, `tantra_price_derivatives`, `run_backtest`, `present_view`) **but zero portfolio, screener, quote, option-chain, F&O contract, fundamental, mutual-fund, or `trade_plan` tools**. External Claude/Gemini cannot read the user's portfolio or screen NSE instruments.
-   - Conversely, `tantra-agent-chat-tools` has 36 market/portfolio/screener/fundamental/loop tools **but lacks** two-tier MCP gateway discovery (`tantra_search_tools` / `tantra_describe_tool`) and the MCP quant/validation engines (`tantra_portfolio_optimize`, `tantra_multi_period_optimize`, `tantra_walk_forward`, `tantra_monte_carlo`, `tantra_price_derivatives`, `run_backtest`), while `strategy_suggest` remains a stub (`tantra-agent` plan `0014`).
-   - `tantra-agent-mcp/Cargo.toml` directly links `tantra-ledger-allocation` and `tantra-market-pricing`, violating Agent Tier Rules R1/R4 (only `tantra-agent-chat-tools` had a narrow `tantra-ledger-*` exception, and zero `tantra-market-*` crates are permitted in `tantra-agent-*`).
+   - `McpServer` (`tantra-agent-mcp/src/server.rs`) originally exposed 28 quant/job/library tools without portfolio, screener, quote, option-chain, or fundamental tools, while `tantra-agent-chat-tools` lacked the MCP quant/validation engines (`tantra-agent` plan `0022` unified `ToolCatalog` + runtime `/api/v2/mcp`; remaining wiring follow-ups tracked in `tantra-runtime` gap `0045`).
 3. **External MCP Isolation & Dropped `DisplayBlock`s in Web UI ([root gap 0031](../gaps/0031-mcp-chat-tool-split-and-external-agent-ui-blindness.md))**:
-   - `mcp_stdio_server` runs as an isolated stdio process; tool outputs and `present_view` calls never reach `tantra-runtime` or the open browser/TUI **Research** tab.
-   - `AgentPane.tsx` still speaks bespoke `/api/chat` (`/ws/chat`) instead of ACP (`/api/v2/acp`), extracts only `OverlayScene` and `CodeDiff`, and **drops `DisplayBlock::{View, Table, MetricGrid, Chart, Alert}`**. `WorkspaceBus` has no `ResearchDossier` channel.
+   - `AgentPane.tsx` still speaks bespoke `/api/chat` (`/ws/chat`) instead of ACP (`/api/v2/acp`), extracts only `OverlayScene` and `CodeDiff`, and **drops `DisplayBlock::{View, Table, MetricGrid, Chart, Alert}`**. `WorkspaceBus` live `/api/v2/stream` `research` subscription is tracked in `tantra-ui-web` gap `0089`.
 4. **Closed-Book-Only Optimization & Backtesting ([root gap 0032](../gaps/0032-missing-cashflow-sip-simulation-and-options-capital-suitability.md))**:
-   - `tantra-ledger-allocation::mpo` assumes fixed unit weights ($\sum w_i = 1$) with zero periodic deposits and no `Constraint::GroupBounds` (sector/asset-class caps) or incremental `ConcentrationDelta` against held positions.
-   - `tantra-ledger-performance` has `TWRR`/Sharpe/Sortino over closed trades but no exact-`Decimal` money-weighted return (`XIRR` / `MWRR`) over dated external cash flows.
-   - `tantra-runtime-backtest` and `tantra-exec-paper` lack scheduled periodic cash deposits (`CashFlowSchedule`) and multi-asset swing rotation with carry-forward cash.
+   - Resolved across `tantra-ledger` plan `0007` (`Constraint::GroupBounds`, `ConcentrationDelta`, `multi_period_cashflow_optimize`, `xirr`), `tantra-exec` plan `0005` (`PaperExchange::deposit_cash`), and `tantra-runtime` closed gap `0042` (`BacktestEngine::with_cashflow_schedule`, `SipRebalancer`; follow-ups in `tantra-runtime` gap `0044`).
 5. **Missing Small-Capital Options Suitability & Lot/Fee-Drag Gate ([root gap 0032](../gaps/0032-missing-cashflow-sip-simulation-and-options-capital-suitability.md))**:
-   - No deterministic pre-proposal or pre-trade gate checks `lot_size × premium <= budget`, hedged-spread vs naked-short SPAN margin, round-trip Indian F&O statutory + brokerage fee drag bps against small capital (`₹10,000`), or break-even underlying move vs IV-implied expected move (`1σ`).
-   - Runtime lakehouse currently loads 3,768 NSE equities and 0 NFO contracts until `tantra-data` F&O bhavcopy + lot-size projection lands.
-6. **No Canonical Verifiable `ResearchDossier` Wire Contract**:
-   - Agent narratives are free-form markdown; there is no closed-schema `ResearchDossier` (`deny_unknown_fields` / `JsonSchema`) binding every displayed metric, chart, payoff curve, and trade candidate to a `VerificationReceipt` (`lakehouse_commit_sha`, `backtest_run_id`, `tool_call_hashes`, `fee_schedule_id`, `as_of`).
-7. **Manual-Only Research Tab (`ExperimentalAnalysisTab.tsx`)**:
-   - Dockview panel `"analysis"` (`Research` tab) renders a 1,266-line single-symbol manual study view with no **Research Dossier Workbench** mode to render multi-candidate capital deployment, options feasibility/payoff, or 24-month SIP/swing plans pushed by an agent.
+   - Resolved in `tantra-risk` plan `0004` (`OptionsSuitabilityGate`, `PortfolioConcentrationGate`), `tantra-market` plan `0007` (`IndiaFeeSchedule` + `evaluate_option_structure`), and `tantra-data` plan `0012` (NSE F&O contract/lot master; tick/freeze & continuous OI timeseries follow-ups in `tantra-data` gaps `0036`–`0037`, `tantra-market` gap `0020`, `tantra-runtime` gap `0046`).
+6. **Canonical Verifiable `ResearchDossier` Wire Contract**:
+   - Landed in `tantra-core` plan `0007` (`SCHEMA_VERSION` v12: `ResearchDossier`, `VerificationReceipt`, `PortfolioImpactDelta`, `SuitabilityVerdict`, `CashFlowSchedule`, `OptionsCapitalCheck`, `FeeSchedulePort`) and `tantra-runtime` closed gap `0041` (`ResearchDossierRepository` + `/api/v2/research/dossiers` + `/api/v2/stream` `research` channel).
+7. **Research Tab & Derivatives Lab Atomic Design (`ExperimentalAnalysisTab.tsx`)**:
+   - Dual-mount `Options Lab` (`OptionsLabWorkbench`) and `Futures Lab` (`FuturesLabWorkbench`) organisms + 6 Atoms + 8 Molecules landed in `tantra-ui-web` (`2026-11-30`); `ResearchWorkbenchHost` and UC1–UC3 `ResearchDossier` organisms remain tracked in `tantra-ui-web` gap `0088`.
 
 ---
 
@@ -56,7 +50,7 @@ This design establishes a single architecture across **Tiers L0–L6** that solv
 flowchart TB
     subgraph Clients["LLM & Workstation Clients"]
         ExtLLM["External LLMs\n(Claude Code/Desktop, Gemini CLI,\nCursor, Zed via MCP)"]
-        InProcUI["tantra-ui-web (Dockview)\nResearch Tab + Copilot + Portfolio"]
+        InProcUI["tantra-ui-web (Dockview)\nResearch Tab + Options/Futures Labs + Copilot"]
         TuiCli["tantra-tui / tantra-cli\n(Ratatui + `tantra ask`)"]
     end
 
@@ -152,33 +146,38 @@ No LLM prose number is ever trusted directly (`.agents/rules/security-and-secret
 
 ---
 
-## 5. Atomic Design Inventory for the Research Tab (`tantra-ui-web` & `tantra-ui-core`)
+## 5. Atomic Design Inventory for the Research Tab & Derivatives Labs (`tantra-ui-web` & `tantra-ui-core`)
 
-Full component props and state specification live in [`tantra-ui-web/docs/design/0003-agent-driven-research-tab-atomic-design-and-deduplication.md`](../../tantra-ui-web/docs/design/0003-agent-driven-research-tab-atomic-design-and-deduplication.md). Summary of required UI building blocks:
+Full component props and state specification live in [`tantra-ui-web/docs/design/0003-agent-driven-research-tab-atomic-design-and-deduplication.md`](../../tantra-ui-web/docs/design/0003-agent-driven-research-tab-atomic-design-and-deduplication.md). Summary of UI building blocks:
 
-### 5.1 Atoms (`src/components/atoms/research/`)
+### 5.1 Research Dossier Atoms (`src/components/atoms/research/` — Planned)
 - `VerificationSealBadge`: Cryptographic provenance pill (`Verified · Run #… · Commit sha256:…` | `Unavailable` | `Refused`) opening receipt details on click.
 - `SuitabilityVerdictPill`: Semantic status badge (`Suitable`, `Conditional — High Fee Drag`, `Refused — Capital / Lot / Margin Breach`).
 - `DeltaMetricChip`: Before → After numeric comparison chip (`HHI 0.38 → 0.16`, `N_eff 2.6 → 6.2`, `Sector IT 62% → 34%`) using `decimal.js` formatting only.
 - `FeeDragMeter`: Horizontal stacked bar showing statutory STT, brokerage, exchange/SEBI/stamp/GST bps vs expected edge.
-- `ConfidenceGateDot`: Six-gate statistical audit indicator (`DSR`, `PBO`, `WFE`, `Holdout`, `Bootstrap`, `CostStress` from `tantra_core::analytics::ValidationBlock`).
+- `ValidationGateRow`: Six-gate statistical audit indicator (`DSR`, `PBO`, `WFE`, `Holdout`, `Bootstrap`, `CostStress` from `tantra_core::analytics::ValidationBlock`).
 - `UseCaseModeTag`: Pill identifying dossier archetype (`₹1L Lump-Sum`, `₹10k Options Check`, `₹10k/mo × 24m SIP + Swing`).
 
-### 5.2 Molecules (`src/components/molecules/research/`)
+### 5.2 Research Dossier Molecules (`src/components/molecules/research/` — Planned)
 - `AgentThoughtTimelineBar`: Compact live progress strip inside the Research tab showing active MCP/ACP tool steps (`1. Portfolio Audit ✓ → 2. Screen ✓ → 3. Walk-Forward ✓ → 4. Risk Gate ✓`).
 - `PortfolioBeforeAfterCard`: Side-by-side holdings/sector/asset-class allocation bars, HHI, $N_{\text{eff}}$, max single-stock weight, and single-point accumulation warnings.
 - `CandidateTradeCard`: Ranked trade/investment card with discrete whole-share qty, entry/SL/target (`TradePlan`), `FeeBreakdown`, 6-gate badge row, correlation to existing portfolio, and `"Stage in Order Ticket"` CTA.
 - `OptionsFeasibilityCard`: Lot size × ask vs budget check, SPAN+exposure margin box, round-trip ₹40+statutory fee drag %, theta/day bleed, and break-even vs `1σ` IV move comparison.
 - `PayoffBreakEvenChart`: Exact-`Decimal` SVG/Canvas multi-leg option payoff at expiry + `T+n` curve with break-even markers, max-profit/max-loss callouts, and ±1σ IV cone.
-- `SipCashflowScheduleCard`: Interactive 24-month contribution & rebalance table/chart (`Cumulative Invested ₹2,40,000`, `Simulated Ending Value`, `XIRR`, `TWRR`, carry-forward residual cash, core vs swing sleeve weights).
+- `SipCashflowTimelineCard`: Interactive 24-month contribution & rebalance table/chart (`Cumulative Invested ₹2,40,000`, `Simulated Ending Value`, `XIRR`, `TWRR`, carry-forward residual cash, core vs swing sleeve weights).
 - `ProvenanceReceiptDrawer`: Slide-over inspector displaying `VerificationReceipt` (`lakehouse_commit_sha`, `as_of_ist`, `backtest_run_id`, `tool_call_audit_hashes`, `fee_schedule_version`, `"Re-verify Run"` button).
 
-### 5.3 Organisms (`src/components/organisms/research/`)
+### 5.3 Research Dossier Organisms (`src/components/organisms/research/` — Planned)
 - `ResearchWorkbenchHost`: Top-level container mounted by Dockview `"analysis"` (`Research` tab), switching cleanly between **AI Research Dossiers** (live-streamed from in-process Copilot or external Claude/Gemini MCP, with dossier history switcher) and **Manual Statistical Studies** (refactored `ExperimentalAnalysisTab`).
 - `CapitalDeploymentDossierView` (**UC1**): Portfolio baseline + screened QVM/regime candidates + discrete ₹1,00,000 allocation basket + walk-forward equity/drawdown curve + before/after diversification proof.
 - `OptionsSuitabilityDossierView` (**UC2**): Capital/lot/margin gate verdict + `PayoffBreakEvenChart` + fee-drag stress table + historical underlying move distribution + defined-risk spread / ETF fallback cards.
 - `RecurringSavingsDossierView` (**UC3**): 24-month `CashFlowSchedule` fan chart + `XIRR` vs benchmark comparison + core-diversifier vs swing-rotation sleeve breakdown + monthly execution calendar.
-- `PortfolioConcentrationMatrix`: Reusable organism shared between `PortfolioRiskTab` and `ResearchWorkbenchHost` rendering correlation heatmap + marginal Euler variance contribution before/after proposed trades.
+- `SharedConcentrationAttributionPanel`: Reusable organism shared between `PortfolioRiskTab` and `ResearchWorkbenchHost` rendering correlation heatmap + marginal Euler variance contribution before/after proposed trades.
+
+### 5.4 Derivatives Lab Suite — `Options Lab` & `Futures Lab` (`src/components/{atoms,molecules,organisms}/derivatives/` — **SHIPPED 2026-11-30**)
+- **6 Atoms**: `BuildupPhaseBadge`, `PcrSentimentGauge`, `DualOiDivergenceBar`, `GexPolarityChip`, `CycleStreakStrip`, `IvRankThermometer`.
+- **8 Molecules**: `PeCeDiffAndMultiStrikeChart`, `GammaExposureBarChart`, `SmartOiZoneCard`, `StraddleAndDecayCard`, `IvSkewAndGridCard`, `OptionTriggersTable`, `FuturesHeatmapGrid`, `FuturesCycleScannerTable`.
+- **2 Dual-Mount Organisms**: `OptionsLabWorkbench` (Dockview `"options-lab"` + embedded Research study `15`) and `FuturesLabWorkbench` (Dockview `"futures-lab"` + embedded Research study `16`), backed by pure-`Decimal` `options-lab.ts` and `futures-lab.ts` engines and upstream provider gaps `tantra-data` `0037`, `tantra-market` `0020`, `tantra-runtime` `0046`.
 
 ---
 
@@ -186,15 +185,15 @@ Full component props and state specification live in [`tantra-ui-web/docs/design
 
 | Duplicate / Monolith Surface | Current Fragmented Locations | Canonical Target Owner | Action Tracked In |
 |---|---|---|---|
-| **Position Sizing Math (4×)** | `tantra-core::sizing`, `tantra-agent-chat-tools/src/calc.rs` (buggy `<= 0.1` heuristic & uncapped `position_value`), `tantra-ui-core`, `tantra-strategies/strategies/sizing.py` | **L0 `tantra-core::sizing`** + **L1 `tantra-risk::sizing_gate`** | `tantra-agent` gap `0022`, `tantra-ui` gap `0012`, `tantra-strategies` gap `0011`/`0019` |
-| **Indian Statutory Costs (4×)** | `tantra-market-finance::india::costs` (canonical), `tantra-agent-chat-tools/src/calc.rs` (stale hardcoded rates), `tantra-ui-core`, `tantra-ui-web/src/lib/indian-charges.ts` | **L0 `FeeSchedulePort`** implemented once by **L2 `tantra-market-finance::india::costs`**, served via runtime/WASM | `tantra-core` gap `0012`, `tantra-market` gap `0017`, `tantra-agent` gap `0022`, `tantra-ui` gap `0012` |
-| **Portfolio Stores (3×)** | `tantra-ui-web` `portfolios-store.ts` (`localStorage`), `tantra-runtime` `portfolio_store.rs` (`501` + `f64` + sync fs), `SharedLedger` (`LedgerPortfolioReader`) | **L3B `tantra-runtime` SQLx-backed `PortfolioService`** + **L1 `tantra-ledger-portfolio`** valuation | Root gap `0030`, `tantra-runtime` gap `0040`, `tantra-ui-web` gap `0090` |
-| **Portfolio Risk, HHI & Euler Attribution (2×)** | `tantra-ui-web/src/lib/portfolio-risk-math.ts` + `/api/portfolio-risk` (TypeScript) vs `tantra-core::quant` + `tantra-ledger-allocation` | **L1 `tantra-ledger-allocation::concentration`** + **L0 `tantra-core::quant`**, exposed via `/api/v2/portfolios/{id}/risk` | `tantra-ledger` gap `0023`, `tantra-runtime` gap `0040`, `tantra-ui-web` gap `0090` |
-| **MPO Bounds Setup (2×)** | `tantra-ledger-allocation/src/mpo.rs::ordered_bounds` vs `src/lib.rs::prepare_input` | Single shared `prepare_constraints` helper in `tantra-ledger-allocation` | `tantra-ledger` gap `0024` |
-| **MCP vs Chat Tool Registration (2×)** | `tantra-agent-mcp/src/{tools,server}.rs` (28 tools) vs `tantra-agent-chat-tools` (36 tools) + direct R4-violating crates in `tantra-agent-mcp` | Unified **`ToolCatalog`** in `tantra-agent-core` + port adapters in `tantra-runtime` | Root gap `0031`, `tantra-agent` gap `0022`, `tantra-runtime` gap `0041` |
-| **Chat WebSocket vs ACP Protocol (2×)** | Bespoke `/ws/chat` + `/api/chat` in `AgentPane.tsx` vs canonical `/api/v2/acp` (`tantra-agent-acp`) | **`GET /api/v2/acp`** everywhere (`tantra-tui`, `tantra-cli`, `tantra-ui-web`, `tantra-ffi`) | `tantra-agent` plan `0019` + gap `0022`, `tantra-ui-web` gap `0089` |
+| **Position Sizing Math (4×)** | `tantra-core::sizing`, `tantra-agent-chat-tools/src/calc.rs`, `tantra-ui-core`, `tantra-strategies/strategies/sizing.py` | **L0 `tantra-core::sizing`** + **L1 `tantra-risk::sizing_gate`** | `tantra-agent` closed gap `0022`, `tantra-ui` gap `0012`, `tantra-strategies` gap `0011`/`0019` |
+| **Indian Statutory Costs (4×)** | `tantra-market-finance::india::costs` (canonical), `tantra-agent-chat-tools/src/calc.rs`, `tantra-ui-core`, `tantra-ui-web/src/lib/indian-charges.ts` | **L0 `FeeSchedulePort`** implemented once by **L2 `tantra-market-finance::india::costs`**, served via runtime/WASM | `tantra-core` closed gap `0012`, `tantra-market` closed gap `0017`, `tantra-agent` closed gap `0022`, `tantra-ui` gap `0012`, `tantra-ui-web` gap `0090` |
+| **Portfolio Stores (3×)** | `tantra-ui-web` `portfolios-store.ts` (`localStorage`), `tantra-runtime` `portfolio_store.rs` (resolved in `0040`), `SharedLedger` (`LedgerPortfolioReader`) | **L3B `tantra-runtime` SQLx-backed `PortfolioService`** + **L1 `tantra-ledger-portfolio`** valuation | Root gap `0030`, `tantra-runtime` closed gap `0040` (follow-up `0043`), `tantra-ui-web` gap `0090` |
+| **Portfolio Risk, HHI & Euler Attribution (2×)** | `tantra-ui-web/src/lib/portfolio-risk-math.ts` + `/api/portfolio-risk` (TypeScript) vs `tantra-core::quant` + `tantra-ledger-allocation` | **L1 `tantra-ledger-allocation::concentration`** + **L0 `tantra-core::quant`**, exposed via `/api/v2/portfolios/{id}/risk` | `tantra-ledger` closed gap `0023`, `tantra-runtime` closed gap `0040`, `tantra-ui-web` gap `0090` |
+| **MPO Bounds Setup (2×)** | `tantra-ledger-allocation/src/mpo.rs::ordered_bounds` vs `src/lib.rs::prepare_input` | Single shared `prepare_constraints` helper in `tantra-ledger-allocation` | `tantra-ledger` closed gap `0024` ✅ |
+| **MCP vs Chat Tool Registration (2×)** | `tantra-agent-mcp/src/{tools,server}.rs` vs `tantra-agent-chat-tools` | Unified **`ToolCatalog`** in `tantra-agent-core` + port adapters in `tantra-runtime` | Root gap `0031`, `tantra-agent` closed gap `0022`, `tantra-runtime` closed gap `0041` (follow-up `0045`) |
+| **Chat WebSocket vs ACP Protocol (2×)** | Bespoke `/ws/chat` + `/api/chat` in `AgentPane.tsx` vs canonical `/api/v2/acp` (`tantra-agent-acp`) | **`GET /api/v2/acp`** everywhere (`tantra-tui`, `tantra-cli`, `tantra-ui-web`, `tantra-ffi`) | `tantra-agent` plan `0019` + closed gap `0022`, `tantra-ui-web` gap `0089` |
 | **Hardcoded Float Mock Organism** | `tantra-ui-web/src/components/organisms/WatchlistResearch.tsx` (690 lines of `CRYPTO:BTCUSDT`/`NASDAQ:NVDA` float mocks) | **Delete/retire** in favor of live watchlist & `ResearchWorkbenchHost` components | `tantra-ui-web` gap `0090` (closes root gap `0012` violation) |
-| **1,266-Line `ExperimentalAnalysisTab` Monolith** | Inline KPI cards, SVG charts, and study tables inside one 1,266-line file | Extract shared `StatTileRow`, `DistributionBarChart`, `RegimeBanner`, and mount alongside `ResearchDossierWorkbench` | `tantra-ui-web` design `0003`, gap `0088` |
+| **1,266-Line `ExperimentalAnalysisTab` Monolith** | Inline KPI cards, SVG charts, and study tables inside one 1,266-line file | Extract shared `StatTileRow`, `DistributionBarChart`, `RegimeBanner`, and mount alongside `ResearchDossierWorkbench`, `OptionsLabWorkbench`, and `FuturesLabWorkbench` | `tantra-ui-web` design `0003`, gap `0088` |
 
 ---
 
@@ -204,8 +203,8 @@ Full component props and state specification live in [`tantra-ui-web/docs/design
    - `tantra-core` (L0) defines pure data contracts (`ResearchDossier`, `CashFlowSchedule`, `OptionsFeasibility`, `FeeSchedulePort`) with zero upward deps.
    - `tantra-agent-*` (L3A) removes direct `tantra-ledger-allocation` and `tantra-market-pricing` dependencies from `tantra-agent-mcp`, calling pure ports implemented in `tantra-runtime` (L3B).
 2. **Zero-Floats Everywhere**:
-   - Every capital input (`₹1,00,000`, `₹10,000`), cash-flow leg, option strike/premium/payoff, fee breakdown, HHI, weight, and `XIRR` uses `rust_decimal::Decimal` / `decimal.Decimal` / `decimal.js` string-serialized on the wire.
+   - Every capital input (`₹1,00,000`, `₹10,000`), cash-flow leg, option strike/premium/payoff, GEX, PCR, futures basis/carry, fee breakdown, HHI, weight, and `XIRR` uses `rust_decimal::Decimal` / `decimal.Decimal` / `decimal.js` string-serialized on the wire.
 3. **Zero Fabricated Data (`PortError::unavailable`)**:
-   - If F&O contract master, live option chain, sector classification, or AMFI NAV data is missing in the local lakehouse, tools return typed `PortError::Unavailable { capability, gap_ref }` rendered as an explicit `Unavailable` receipt badge—never synthetic quotes, fake IVs, or sine-wave bars.
+   - If F&O contract master, intraday OI timeseries, continuous futures OI history, sector classification, or AMFI NAV data is missing in the local lakehouse, tools and UI workbenches surface explicit provenance banners / `PortError::Unavailable { capability, gap_ref }`—never synthetic live quotes or silent fake feeds.
 4. **Non-Bypassable Pre-Trade Risk & Approval**:
    - Neither in-process Copilot nor external Claude/Gemini can auto-submit live orders from a research prompt. Research concludes at a verified `ResearchDossier` + risk-checked `TradePlan` staged into `ApprovalQueue` / `OrderPanelDock` requiring explicit human confirmation.
