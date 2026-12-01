@@ -1,7 +1,7 @@
 # 0025 — Crate Consolidation & Boundary Rationalization (72 → 45 Crates)
 
-**Status**: In Progress — **Phases 0–3 Complete (2026-12-01..02)**; Phases 4–6 Ready  
-**Scope**: All 9 Rust workspaces (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`) + `tantra-ui-web/wasm/tantra-ui-web-wasm` (72 Rust crates total)  
+**Status**: In Progress — **Tier A Complete (Phases 0–4, 2026-12-01..02; 72 → 57 Crates)**; Tier B (Phases 5–6) Ready  
+**Scope**: All 9 Rust workspaces (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`) + `tantra-ui-web/wasm/tantra-ui-web-wasm` (72 Rust crates baseline)  
 **Predecessor**: Plan `0003` & ADR [`docs/design/0001-crate-topology-audit-and-target.md`](../design/0001-crate-topology-audit-and-target.md) (removed 12 empty stubs; pinned §4.2 facade convention)  
 **Sequenced With**: Plan [`0019`](0019-codebase-audit-refactoring-unification-and-wiring.md) (`P2.2`, `P4.1`, `P4.2`, `P5.3`), Plan [`0021`](0021-workspace-design-review-2026-11.md), and Plan [`0024`](0024-autonomous-portfolio-aware-verifiable-research-platform.md)  
 **Governance References**: [`.agents/rules/architecture-and-coupling.md`](../../.agents/rules/architecture-and-coupling.md), [`.agents/rules/interface-first-and-modularity.md`](../../.agents/rules/interface-first-and-modularity.md), [`.agents/rules/testing-and-verification.md`](../../.agents/rules/testing-and-verification.md), [`.agents/rules/build-discipline.md`](../../.agents/rules/build-discipline.md), [`.agents/checklists/design-review.md`](../../.agents/checklists/design-review.md).
@@ -10,7 +10,7 @@
 
 ## 0. Executive Summary & Objective
 
-Plan `0003` (2026-11-13) eliminated 12 empty 1-line stub/shim crates while adding 5 repo-named umbrella facades, leaving the workspace at **72 Rust crates** across 9 Cargo workspaces + `tantra-ui-web-wasm`. Direct inspection of all 72 `Cargo.toml` manifests, `src/` trees, reverse-dependency edges, feature sets, and target constraints shows that **14 to 27 crates (19%–38%)** can be consolidated into cohesive Rust modules **without** weakening:
+Plan `0003` (2026-11-13) eliminated 12 empty 1-line stub/shim crates while adding 5 repo-named umbrella facades, leaving the workspace at **72 Rust crates** across 9 Cargo workspaces + `tantra-ui-web-wasm`. Direct inspection of all 72 `Cargo.toml` manifests, `src/` trees, reverse-dependency edges, feature sets, and target constraints shows that **15 to 28 crates** can be consolidated into cohesive Rust modules **without** weakening:
 - Strict downward L0–L6 Tier DAG coupling,
 - Agent Tier Rules `R1`–`R4` (`tantra-agent-chat/tests/dependency_rules.rs`),
 - Domain aggregate encapsulation (`pub(super)` / module-private internals),
@@ -19,8 +19,8 @@ Plan `0003` (2026-11-13) eliminated 12 empty 1-line stub/shim crates while addin
 - Hexagonal concrete-adapter isolation (`BrokerExecutor`, `MarketFeed`).
 
 The plan splits consolidation into two independently executable tiers so adopters can stop after **Tier A** or proceed through **Tier B**:
-1. **Tier A — Zero-Tradeoff Intra-Context Consolidations (`Phases 0–4`: `72 → 58`, −14 crates)**: Folds micro-crates that share the *exact* same bounded context, DAG tier, `wasm32`/I/O profile, and external dependency footprint into parent crates as submodules, while keeping all current ADRs intact.
-2. **Tier B — Cohesive Domain Unification & Umbrella-Facade Retirement (`Phases 5–6`: `58 → 45`, −13 crates)**: Unifies pure L1 `tantra-ledger` (`6 → 1` crate, matching single-crate `tantra-core` and `tantra-risk`), merges adjacent L2 pre-broker execution stages (`router` + `slicer`), feature-gates `tantra-runtime-client` onto `tantra-runtime-api`, and revises ADR `0001 §4.2` to retire the **6 zero-consumer umbrella facade crates** that currently bundle pure domain/WASM code together with concrete I/O adapters.
+1. **Tier A — Zero-Tradeoff Intra-Context Consolidations (`Phases 0–4`: `72 → 57`, −15 crates achieved)**: Folds micro-crates that share the *exact* same bounded context, DAG tier, `wasm32`/I/O profile, and external dependency footprint into parent crates as submodules, while keeping all current ADRs intact.
+2. **Tier B — Cohesive Domain Unification & Umbrella-Facade Retirement (`Phases 5–6`: `57 → 44`, −13 crates)**: Unifies pure L1 `tantra-ledger` (`6 → 1` crate, matching single-crate `tantra-core` and `tantra-risk`), merges adjacent L2 pre-broker execution stages (`router` + `slicer`), feature-gates `tantra-runtime-client` onto `tantra-runtime-api`, and revises ADR `0001 §4.2` to retire the **6 zero-consumer umbrella facade crates** that currently bundle pure domain/WASM code together with concrete I/O adapters.
 
 ---
 
@@ -41,27 +41,27 @@ Whenever two crates share **the same repository, the same DAG tier, the same `wa
 
 ### 1.2 Baseline vs. Target Crate Count by Workspace
 
-| Tier | Workspace | Current Crates | After Tier A (`Ph 0–4`) | After Tier A + B (`Ph 0–6`) | Net Delta |
+| Tier | Workspace | Current Crates | After Tier A (`Ph0–4`, Verified) | After Tier A + B (`Ph 0–6`) | Net Delta |
 |---|---|---:|---:|---:|---:|
 | **L0** | `tantra-core` | 1 | 1 | 1 | 0 |
 | **L1** | `tantra-risk` | 1 | 1 | 1 | 0 |
 | **L1** | `tantra-ledger` | 6 | 6 | **1** | **−5** |
 | **L2** | `tantra-market` | 10 | **7** | **6** | **−4** |
 | **L2** | `tantra-exec` | 10 | 10 | **8** | **−2** |
-| **L3** | `tantra-agent` | 18 | **15** | **14** *(or **13** w/ `0019 P4.2`)* | **−4** *(to −5)* |
+| **L3** | `tantra-agent` | 18 | **14** | **13** *(or **12** w/ `0019 P4.2`)* | **−5** *(to −6)* |
 | **L3** | `tantra-runtime` | 12 | **10** | **8** | **−4** |
 | **L4** | `tantra-ffi` | 3 | 3 | **2** | **−1** |
 | **L5** | `tantra-ui` + `tantra-ui-web-wasm` | 10 + 1 | **5** | **4** | **−7** |
-| | **Total Rust Crates** | **72** | **58 (−14)** | **45 (−27)** | **−27 (−37.5%)** |
+| | **Total Rust Crates** | **72** | **57 (−15)** | **44 (−28)** | **−28 (−38.9%)** |
 
 ```mermaid
 flowchart LR
     P0["Phase 0\nDependency Hygiene\n(0 crates, pre-gate)"] --> P1["Phase 1 (Tier A)\ntantra-market\n10 → 7 (−3)"]
-    P1 --> P2["Phase 2 (Tier A)\ntantra-agent\n18 → 15 (−3)"]
+    P1 --> P2["Phase 2 (Tier A)\ntantra-agent\n18 → 14 (−4)"]
     P2 --> P3["Phase 3 (Tier A)\ntantra-runtime\n12 → 10 (−2)"]
     P3 --> P4["Phase 4 (Tier A)\ntantra-ui + wasm\n11 → 5 (−6)"]
-    P4 --> P5["Phase 5 (Tier B)\nledger, exec, runtime-api\n58 → 51 (−7)"]
-    P5 --> P6["Phase 6 (Tier B)\nRetire 6 Unused Facades\n51 → 45 (−6)"]
+    P4 --> P5["Phase 5 (Tier B)\nledger, exec, runtime-api\n57 → 50 (−7)"]
+    P5 --> P6["Phase 6 (Tier B)\nRetire 6 Unused Facades\n50 → 44 (−6)"]
 ```
 
 ---
@@ -93,7 +93,7 @@ flowchart LR
 
 ---
 
-### Phase 2 (Tier A) — `tantra-agent` Pure Module Consolidation (`18 → 15`, −3 Crates) — **✅ Complete (2026-12-01)**
+### Phase 2 (Tier A) — `tantra-agent` Pure Module Consolidation (`18 → 14`, −4 Crates) — **✅ Complete (2026-12-01)**
 
 **Done**: `tantra-agent` `c0f767a`, `tantra-runtime` `1f4107b`, `tantra-ui` `b26dc04` (dead `tantra-agent-prompt` workspace entry), plus doc pointers in `tantra-docs` `6c8ae00`, `tantra-ffi` `32ad59c`, `tantra-examples` `e25f977`. The real result is `18 → 14` (−4), not −3: P2.3 folds two crates, and the `15` target counted them as one. The legacy duplicate `PromptTemplate` in `tantra-agent-prompt` was dropped in favour of `tantra-agent-core`'s identical-but-larger one. fmt, clippy `-D warnings`, the Agent Coupling Gate, tests for core/tools/analytics/mcp/chat/trader-loop/`tantra-agent`, and `make prod` (agent + runtime + ui) are green.
 **Complexity**: `2 / 5` · **Risk**: Low · **Invariants**: Agent Rules `R1`–`R4` (`dependency_rules.rs`) 100% preserved
@@ -118,18 +118,24 @@ flowchart LR
 
 ---
 
-### Phase 4 (Tier A) — `tantra-ui` & Browser WASM Consolidation (`11 → 5`, −6 Crates)
+### Phase 4 (Tier A) — `tantra-ui` & Browser WASM Consolidation (`11 → 5`, −6 Crates) — **✅ Complete (2026-12-02)**
+
+**Done**: `tantra-ui` `fbe6bd6`, `tantra-ui-web` `30982b9`.
+- **P4.1**: Folded `tantra-highlight`, `tantra-ui-charts`, `tantra-ui-assets`, and `tantra-ui-client` into `tantra-ui-core::{highlight, charts, assets, client}` and migrated their tests into `crates/tantra-ui-core/tests/` (zero inline `#[cfg(test)]`).
+- **P4.2**: Extracted `paper`, `studio_ee`, `simulator`, and `system` view models into `tantra-ui-core` (and `run_embedded_paper_demo` into `tantra-ui-api-wasm::paper`), retired `tantra-ui-app`, and re-exported modules on `tantra-ui` facade until Phase 6.
+- **P4.3**: Unified `tantra-ui-web/wasm/tantra-ui-web-wasm` into `tantra-ui/crates/tantra-ui-api-wasm` behind optional feature `browser` (`wasm-bindgen`/`js-sys`/`web-sys` + `charts` + `browser_bindings`), keeping `default = []` clean for native/CLI consumers (`rlib`, built as `--crate-type cdylib` for `wasm32` via `cargo rustc` in `tantra-ui-web`'s `npm run wasm:build` so `tantra-cli` `--profile prod` tests avoid `cdylib`/`panic=abort` filename collisions). Closed `tantra-ui-web` gap `0002` and deleted `tantra-ui-web/wasm/tantra-ui-web-wasm` and duplicate `pkg/` artifacts.
+- **Verification**: `cargo fmt --check`, `make check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `cargo clippy -p tantra-ui-api-wasm --features browser --all-targets --profile prod -- -D warnings`, `cargo check --target wasm32-unknown-unknown -p tantra-ui-core`, `cargo check --target wasm32-unknown-unknown -p tantra-ui-api-wasm --features browser`, `make prod`, sequential `cargo test --profile prod` across `tantra-ui-api-wasm --features browser` (59 tests), `tantra-ui-core`, `tantra-tui`, `tantra-ui`, and all 10 `tantra-cli` integration suites + `--bin tantra` (128 tests); `tantra-ui-web`: `npm run wasm:build`, `npx tsc --noEmit`, `npm run lint`, `npm test` (251/251), `npm run build`, and `cmp -s` WASM/JS parity check all green.
 **Complexity**: `3 / 5` · **Risk**: Moderate (coordinated with Plan `0019 P5.3`) · **Invariants**: `tantra-ui-core` remains 100% Zero-I/O & `wasm32-unknown-unknown`-compatible
 
 | ID | Source Crate(s) | Destination | Verified Evidence & Design |
 |---|---|---|---|
 | **P4.1** | `tantra-highlight` (1 file, 544 LOC, 0 deps) + `tantra-ui-charts` (10 files, 1,349 LOC) + `tantra-ui-assets` (6 files, 673 LOC) + `tantra-ui-client` (3 files, 233 LOC) | `tantra-ui-core::{highlight, charts, assets, client}` (**−4 crates**) | `tantra-ui-core` *already* depends on `tantra-ui-charts`; `ui-assets` and `ui-client` *already* depend on `ui-core` and perform zero I/O (pure event/theme/chart view models); `highlight` has zero external dependencies. Preserves `wasm32-unknown-unknown` targetability on `tantra-ui-core`. |
 | **P4.2** | `tantra-ui-app` (13 files, 2,138 LOC) | Import `paper`, `studio_ee`, `system`, `simulator` into `tantra-ui-core` / `tantra-tui`, then retire `tantra-ui-app` (**−1 crate**) | Executes Locked Decision 3 of Plan [`0019 §5.1`](0019-codebase-audit-refactoring-unification-and-wiring.md) (Leptos CSR shell superseded by `tantra-ui-web` Next.js + `tantra-tui` Ratatui). |
-| **P4.3** | `tantra-ui-web/wasm/tantra-ui-web-wasm` (20 files, 1,649 LOC) + `tantra-ui/crates/tantra-ui-api-wasm` (11 files, 817 LOC) | Single canonical WASM crate (`tantra-ui-wasm` / `tantra-ui-api-wasm`, `crate-type = ["cdylib", "rlib"]`, **−1 crate**) | Closes `tantra-ui-web` gap `0002` and Plan `0019 P5.3e`: unifies `wasm-bindgen` browser bindings (`web-sys` canvas/DOM optional feature for browser `cdylib`) with `tantra-exec-paper` / `tantra-ui-core` pure WASM compute. |
+| **P4.3** | `tantra-ui-web/wasm/tantra-ui-web-wasm` (20 files, 1,649 LOC) + `tantra-ui/crates/tantra-ui-api-wasm` (11 files, 817 LOC) | Single canonical WASM crate (`tantra-ui-api-wasm`, `--features browser` + `cargo rustc --crate-type cdylib`, **−1 crate**) | Closes `tantra-ui-web` gap `0002` and Plan `0019 P5.3e`: unifies `wasm-bindgen` browser bindings (`web-sys` canvas/DOM optional feature for browser `cdylib`) with `tantra-exec-paper` / `tantra-ui-core` pure WASM compute. |
 
 ---
 
-### Phase 5 (Tier B) — L1 `tantra-ledger` Unification, L2 Execution Pipeline & `runtime-api` Feature Gate (`58 → 51`, −7 Crates)
+### Phase 5 (Tier B) — L1 `tantra-ledger` Unification, L2 Execution Pipeline & `runtime-api` Feature Gate (`57 → 50`, −7 Crates)
 **Complexity**: `3.5 / 5` · **Risk**: Moderate · **Prerequisite**: Plan `0019 P4.1` (removes illegal `tantra-ledger-journal → tantra-market-finance` L1→L2 edge)
 
 | ID | Target Workspace | Consolidation | Crates Saved | Design & Encapsulation Guarantees |
@@ -140,7 +146,7 @@ flowchart LR
 
 ---
 
-### Phase 6 (Tier B) — ADR `0001 §4.2` Revision: Retire Zero-Consumer Umbrella Facades (`51 → 45`, −6 Crates)
+### Phase 6 (Tier B) — ADR `0001 §4.2` Revision: Retire Zero-Consumer Umbrella Facades (`50 → 44`, −6 Crates)
 **Complexity**: `2 / 5` · **Risk**: Low · **Prerequisite**: Plan `0019 P2.2` (deduplicates `tantra-agent` facade logic)
 
 1. **Empirical Audit Finding**:
@@ -165,7 +171,7 @@ flowchart LR
 
 ## 3. Protected Boundaries (Explicit Do-Not-Merge Guardrails)
 
-To preserve loose coupling, targetability, and build/test ergonomics, the following **45 target crates** are intentionally kept separate and **must not** be merged:
+To preserve loose coupling, targetability, and build/test ergonomics, the following **44 target crates** are intentionally kept separate and **must not** be merged:
 
 | Protected Boundary | Why Merging Is Forbidden |
 |---|---|
@@ -203,6 +209,6 @@ Every phase (`P0`–`P6`) must execute as an atomic per-repo (plus downstream co
      ```
    - Web & Wheel Consumers (Phase 4, 5, 6):
      - `tantra-ffi`: `cargo check --workspace --profile prod && maturin develop --profile prod && pytest -q`
-     - `tantra-ui-web`: `npx tsc --noEmit && npm run lint && npx vitest run && npm run build`
+     - `tantra-ui-web`: `npx tsc --noEmit && npm run lint && npm test && npm run build`
 4. **Closure & Cleanup (`.agents/rules/gap-tracking.md §4`)**:
    - Upon completing Phases `P0`–`P6`, remove this active plan file from `docs/plans/`, record it under `## Implemented Plans` in `docs/plans/README.md` with closing commit SHAs, and trim `.agents/HANDOFF.md` in the same commit.
