@@ -14,15 +14,17 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 
 - **Root Plan `0025` Phase 2 complete (2026-12-01)**: `tantra-agent` `18 → 14` crates. `prompt` now lives in `tantra-agent-core::prompt`, `plugins` in `tantra-agent-tools::plugins`, and `forecast`/`panel` in `tantra-agent-analytics` (`c0f767a`, runtime `1f4107b`). Agent Coupling Gate, clippy `-D warnings` and `make prod` (agent, runtime, ui) are green.
 
+- **Root Plan `0024` Phase 4 in progress (2026-12-01)**: `tantra-ui-web` plan `0019` Phases 1–2 done. Portfolios live in runtime `/api/v2/portfolios` (`tantra-runtime` plan `0015` A/B `c4da8c1`: document metadata, cash ledger, order blotter; ui-web `e4501d9`). AgentPane runs over caller-bound ACP (`tantra-agent` `b9db2ba` `SessionBinder`, `9b3dca0` `session/load`; runtime `5941de6`/`71a222e`; ui-web `5d966e9`) and renders every `DisplayBlock`; live `/api/v2/stream` dossier events open the Research tab (`381cc34`). Root gap `0031` closed. **Restart the runtime on :8000** to pick up portfolio migration 009/010 and the ACP changes.
+
 ## Prior Batches (2026-11-28..2026-11-30, collapsed per `.agents/rules/handoff-hygiene.md`)
 
 - **StockMojo-Inspired `Options Lab` & `Futures Lab` Dual-Mount Atomic Suite (`tantra-ui-web`, 2026-11-30)**: Pure-`Decimal` `options-lab.ts` + `futures-lab.ts`, 16 Atomic Design components (6 Atoms, 8 Molecules, 2 Dual-Mount Organisms `OptionsLabWorkbench` & `FuturesLabWorkbench`), and upstream provider gaps `tantra-data 0037`, `tantra-market 0020`, `tantra-runtime 0046`.
 - **Root Plan `0024` Phases 0–2 (2026-11-28..30)**: Landed `tantra-core` v12 `ResearchDossier` / `VerificationReceipt` / `CashFlowSchedule` / `FeeSchedulePort` (`f09f7ef`), `tantra-data` NSE F&O master + classifications (`e2a8465`/`07d148e`), `tantra-ledger` `GroupBounds` / `ConcentrationDelta` / `multi_period_cashflow_optimize` / `xirr` (`ebe0c4f`/`95e7f15`/`fe0d650`), `tantra-risk` `OptionsSuitabilityGate` & `PortfolioConcentrationGate` (`86f765d`/`191ee34`), `tantra-market` `IndiaFeeSchedule` (incl. MCX/CDS `b582ae5`) & `evaluate_option_structure` (`b35712d`/`eca937b`), `tantra-exec` `deposit_cash` & basket margin (`cebb4ba`/`5a2f242`), `tantra-agent` unified `ToolCatalog` + 4 specialist `AgentSpec`s (`plan 0022`), and `tantra-runtime` SQLx `/api/v2/portfolios`, `/api/v2/research/dossiers`, `/api/v2/mcp`, `/api/v2/stream` `research` channel, and `CashFlowSchedule` backtest (`plan 0014`).
 
 ## Immediate Next Step
-1. Continue **Root Plan `0025` Phase 3 (`tantra-runtime`: `12 → 10`)** or **Root Plan `0024` Phase 4** (then `tantra-docs` plan `0007`, which needs Phase 4 landed):
-   - **Plan `0025` Phase 3**: see the plan's Phase 3 table (runtime config & enhancer consolidation).
-   - **Plan `0024` Phase 4 (`tantra-ui-web` Plan `0019` Phases 1, 2 & 3B + `tantra-ui` Plan `0012`)**: Repoint `portfolios-store.ts` to `/api/v2/portfolios` & retire `WatchlistResearch.tsx`/`portfolio-risk-math.ts` (`gap 0090`), wire `WorkspaceBus` `/api/v2/stream` + `AgentPane` → `/api/v2/acp` (`gap 0089`), and build the UC1–UC3 `ResearchDossier` views (`gap 0088`).
+1. **Root Plan `0024` Phase 4 Slice 3B** (`tantra-ui-web` gap `0088`): Research Dossier atoms/molecules/organisms and `ResearchWorkbenchHost` on the `analysis` panel, driven by `WorkspaceBus.activeDossier` / `openResearchDossier` and `/api/v2/research/dossiers/{id}`; then `tantra-docs` plan `0007` (Phase 5). `tantra-ui` plan `0012` is being worked in another session.
+2. Or **Root Plan `0025` Phase 3** (`tantra-runtime`: `12 → 10`).
+3. Open follow-ups from this batch: `tantra-runtime` gap `0050` (time-series portfolio risk), `tantra-ui-web` gaps `0090` (fee dedup / time-series risk remainder) and `0091` (ACP approvals), `tantra-agent` gap `0028` (ACP images / tool I/O), `tantra-runtime` gap `0047` (research step progress).
 
 ## Operating Invariants
 - Toolchain: `cargo 1.97.1` / `rustc 1.97.1`; edition 2024, `rust-version = "1.85"`; canonical build profile is always `prod` (`--profile prod` / `make prod`). Run heavy Cargo test binaries one by one sequentially.
