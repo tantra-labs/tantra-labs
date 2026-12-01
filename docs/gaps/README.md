@@ -32,6 +32,7 @@ provider repo's own `docs/gaps/README.md` is the implementation tracker.
 | [0029](0029-generated-artifact-drift.md) | Generated-artifact drift: duplicate schemas, committed WASM, no regeneration check | `tantra-core`, `tantra-runtime` (consumers: `tantra-ffi`, `tantra-ui-web`) | 2026-11-23 |
 | [0030](0030-portfolio-state-fragmentation-across-ui-runtime-ledger.md) | Portfolio state fragmented across three disconnected stores (`localStorage` `portfolios-store.ts`, `501` runtime `/portfolio` + `f64` `portfolio_store.rs`, OMS-only `SharedLedger`) | `tantra-runtime`, `tantra-ledger` (consumers: `tantra-agent`, `tantra-ui-web`, `tantra-ffi`, `tantra-ui`) | 2026-11-28 |
 | [0032](0032-missing-cashflow-sip-simulation-and-options-capital-suitability.md) | Missing recurring cash-flow (`CashFlowSchedule` / SIP) simulation, `XIRR`, and small-capital options lot/margin/fee-drag suitability gate | `tantra-core`, `tantra-ledger`, `tantra-risk`, `tantra-market`, `tantra-exec`, `tantra-runtime`, `tantra-data`, `tantra-strategies` | 2026-11-28 |
+| [0033](0033-research-risk-and-basket-verification.md) | Pending verification: full runtime `make test`/`make prod` after gap 0050, Research dossier E2E UC1 under load, and manual checks of the Risk tab, dossier risk panel and basket staging | `tantra-runtime`, `tantra-ui-web`, `tantra-ui` | 2026-12-01 |
 
 ## Closed Gaps
 
