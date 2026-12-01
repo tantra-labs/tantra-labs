@@ -1,6 +1,6 @@
 # 0025 — Crate Consolidation & Boundary Rationalization (72 → 45 Crates)
 
-**Status**: In Progress — **Phase 0 Complete (2026-12-01)**; Phases 1–6 Ready  
+**Status**: In Progress — **Phases 0–3 Complete (2026-12-01..02)**; Phases 4–6 Ready  
 **Scope**: All 9 Rust workspaces (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`) + `tantra-ui-web/wasm/tantra-ui-web-wasm` (72 Rust crates total)  
 **Predecessor**: Plan `0003` & ADR [`docs/design/0001-crate-topology-audit-and-target.md`](../design/0001-crate-topology-audit-and-target.md) (removed 12 empty stubs; pinned §4.2 facade convention)  
 **Sequenced With**: Plan [`0019`](0019-codebase-audit-refactoring-unification-and-wiring.md) (`P2.2`, `P4.1`, `P4.2`, `P5.3`), Plan [`0021`](0021-workspace-design-review-2026-11.md), and Plan [`0024`](0024-autonomous-portfolio-aware-verifiable-research-platform.md)  
@@ -106,7 +106,9 @@ flowchart LR
 
 ---
 
-### Phase 3 (Tier A) — `tantra-runtime` Config & Enhancer Consolidation (`12 → 10`, −2 Crates)
+### Phase 3 (Tier A) — `tantra-runtime` Config & Enhancer Consolidation (`12 → 10`, −2 Crates) — **✅ Complete (2026-12-02)**
+
+**Done**: `tantra-runtime` `6bbf0a5`, `tantra-agent` `fc3cbd1`. Folded `tantra-runtime-config` into `tantra-runtime-strategy::config` (and dropped the unused `tantra-runtime-config` dep from `tantra-runtime-testing`), and folded `tantra-runtime-enhancer` into `tantra-runtime-backtest::enhancer` (adding `rand`, `rand_distr`, `rayon`, `statrs` to `backtest`). Re-exported `config` and `enhancer` on the `tantra-runtime` facade until Phase 6. Verified with `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `tantra-runtime-strategy`, `tantra-runtime-backtest`, `tantra-runtime-api`, `tantra-runtime-testing`, `tantra-runtime`, `tantra-runtime-api-rest` (`bootstrap`, `rest_backtest_l2`, `rest_backtest_l2_parquet`), `make prod` (`tantra-runtime` + `tantra-agent`), `tantra-agent-chat` `dependency_rules`, and `cargo check --workspace --profile prod` (`tantra-agent`, `tantra-ffi`, `tantra-ui`).
 **Complexity**: `2.5 / 5` · **Risk**: Low
 
 | ID | Source Crate(s) | Destination Module | Verified Evidence & Design |
