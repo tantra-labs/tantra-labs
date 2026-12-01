@@ -93,7 +93,9 @@ flowchart LR
 
 ---
 
-### Phase 2 (Tier A) — `tantra-agent` Pure Module Consolidation (`18 → 15`, −3 Crates)
+### Phase 2 (Tier A) — `tantra-agent` Pure Module Consolidation (`18 → 15`, −3 Crates) — **✅ Complete (2026-12-01)**
+
+**Done**: `tantra-agent` `c0f767a`, `tantra-runtime` `1f4107b`, `tantra-ui` `b26dc04` (dead `tantra-agent-prompt` workspace entry), plus doc pointers in `tantra-docs` `6c8ae00`, `tantra-ffi` `32ad59c`, `tantra-examples` `e25f977`. The real result is `18 → 14` (−4), not −3: P2.3 folds two crates, and the `15` target counted them as one. The legacy duplicate `PromptTemplate` in `tantra-agent-prompt` was dropped in favour of `tantra-agent-core`'s identical-but-larger one. fmt, clippy `-D warnings`, the Agent Coupling Gate, tests for core/tools/analytics/mcp/chat/trader-loop/`tantra-agent`, and `make prod` (agent + runtime + ui) are green.
 **Complexity**: `2 / 5` · **Risk**: Low · **Invariants**: Agent Rules `R1`–`R4` (`dependency_rules.rs`) 100% preserved
 
 | ID | Source Crate(s) | Destination Module | Verified Evidence & Design |
