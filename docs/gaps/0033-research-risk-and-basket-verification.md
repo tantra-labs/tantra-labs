@@ -21,7 +21,7 @@ The code is committed and its targeted checks passed, but these runs were stoppe
 
 ## Manual checks (running app: runtime on :8000 rebuilt from current `tantra-ui` + `tantra-runtime`, `next dev` on :3000)
 
-1. **Portfolio detail → Risk tab** (the Portfolio panel has no link to it: open the command palette, pick the portfolio under "portfolios", or go to `/workspace?open=portfolio-detail&portfolioId=<id>`; tabs are Overview / Holdings / Activity / Risk / Settings): switch ranges 3M…5Y. Metric cards fill from the runtime (no `/api/portfolio-risk`
+1. **Portfolio detail → Risk tab** (Portfolio panel → select a portfolio → "Open details & risk", or the command palette, or `/workspace?open=portfolio-detail&portfolioId=<id>`; tabs are Overview / Holdings / Activity / Risk / Settings): switch ranges 3M…5Y. Metric cards fill from the runtime (no `/api/portfolio-risk`
    call in the network tab; requests go to `/api/runtime/portfolios/{id}/risk?range=…`). Holdings without daily
    bars are listed as excluded with a reason, not shown as 0. The footer says "Computed by the runtime…".
 2. **Research tab with a dossier** (publish one from the Copilot or an MCP client): below the dossier view,
