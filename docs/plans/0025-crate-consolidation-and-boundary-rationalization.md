@@ -1,6 +1,6 @@
 # 0025 — Crate Consolidation & Boundary Rationalization (72 → 45 Crates)
 
-**Status**: In Progress — **Tier A Complete (Phases 0–4, 2026-12-01..02; 72 → 57 Crates)**; Tier B (Phases 5–6) Ready  
+**Status**: In Progress — **Phases 0–5 Complete (Tier A + Phase 5, 2026-12-01..02; 72 → 50 Crates)**; Phase 6 (Retire 6 Zero-Consumer Umbrella Facades) Ready  
 **Scope**: All 9 Rust workspaces (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`) + `tantra-ui-web/wasm/tantra-ui-web-wasm` (72 Rust crates baseline)  
 **Predecessor**: Plan `0003` & ADR [`docs/design/0001-crate-topology-audit-and-target.md`](../design/0001-crate-topology-audit-and-target.md) (removed 12 empty stubs; pinned §4.2 facade convention)  
 **Sequenced With**: Plan [`0019`](0019-codebase-audit-refactoring-unification-and-wiring.md) (`P2.2`, `P4.1`, `P4.2`, `P5.3`), Plan [`0021`](0021-workspace-design-review-2026-11.md), and Plan [`0024`](0024-autonomous-portfolio-aware-verifiable-research-platform.md)  
@@ -135,7 +135,13 @@ flowchart LR
 
 ---
 
-### Phase 5 (Tier B) — L1 `tantra-ledger` Unification, L2 Execution Pipeline & `runtime-api` Feature Gate (`57 → 50`, −7 Crates)
+### Phase 5 (Tier B) — L1 `tantra-ledger` Unification, L2 Execution Pipeline & `runtime-api` Feature Gate (`57 → 50`, −7 Crates) — **✅ Complete (2026-12-02)**
+
+**Done**: `tantra-ledger` `1631948`, `tantra-market` `e6fa36e`, `tantra-exec` `95fd78e`, `tantra-agent` `35a7e89`, `tantra-runtime` `1ed3517`, `tantra-ffi` `222df6c`, `tantra-ui` `cb55d99`.
+- **P5.1 & `0019 P4.1`**: Relocated `Decimal` India `segments` & `statutory` cost schedules from `tantra-market-finance` into `tantra-ledger::journal` (removing the L1 → L2 DAG inversion, with `tantra-market-finance` re-exporting from `tantra-ledger`), unified all 6 ledger crates (`oms`, `portfolio`, `journal`, `allocation`, `performance`, facade) into single L1 crate `tantra-ledger`, consolidated all integration suites/benches under `crates/tantra-ledger/{tests,benches}`, and updated all L2–L5 consumers (`tantra-market`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`).
+- **P5.2**: Folded `tantra-exec-slicer` into `tantra-exec-router::slicer` (`10 → 9` crates), preserving `wasm32`-clean `tantra-exec-core` + `tantra-exec-paper`.
+- **P5.3**: Folded `tantra-runtime-client` into `tantra-runtime-api::client` behind `client = ["dep:reqwest"]` and `client-blocking = ["client", "reqwest/blocking"]` (`default = []`; `cargo tree` confirms `reqwest`-free default server graph), and switched `tantra-cli` / `tantra-tui` onto `tantra-runtime-api` (`features = ["client"]`).
+- **Verification**: `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `make prod`, `wasm32-unknown-unknown` check (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-exec-core`, `tantra-exec-paper`, `tantra-market-finance`, `tantra-ui-core`, `tantra-ui-api-wasm --features browser`), `tantra-ledger` (all 34 test suites + doctests), `tantra-exec` (all suites incl. `router`+`exec` 61 tests), `tantra-agent` (`dependency_rules` R1–R4 + 55 `chat-tools`/`tantra-agent` tests), `tantra-runtime` (`api --all-features` 51/51, `strategy+actors`, `backtest+testing` 57/57, `api-rest` 71 passed / 1 ignored), `tantra-ffi` (`maturin develop --profile prod`, `pytest` 544/544, `tantra-ffi-codegen` 5/5), and `tantra-ui` (`tantra-ui-core` + `tantra-tui` + doctests, plus sequential `tantra-cli` `--test dossier_cli_test` 3/3, `--test study_loop_test` 3/3, `--test live_scan_test` 4/4, and `--test unit_tests` 46/46 with `.venv` on `PATH`) all green.
 **Complexity**: `3.5 / 5` · **Risk**: Moderate · **Prerequisite**: Plan `0019 P4.1` (removes illegal `tantra-ledger-journal → tantra-market-finance` L1→L2 edge)
 
 | ID | Target Workspace | Consolidation | Crates Saved | Design & Encapsulation Guarantees |

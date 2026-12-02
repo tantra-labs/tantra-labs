@@ -232,7 +232,7 @@ Every synthesized hedge reports: **Exact Legs (`BUY/SELL FUT/CE/PE`)**, **Lot-Ro
 | `T21.3` | `tantra-runtime` | ✅ Implemented — recorded in [`tantra-runtime/docs/plans/README.md`](../../tantra-runtime/docs/plans/README.md) (`0011`) |
 | `T21.4` | `tantra-ui` (`core`, `tui`, `cli`) | ✅ Implemented — recorded in [`tantra-ui/docs/plans/README.md`](../../tantra-ui/docs/plans/README.md) (`0009`) |
 | `T21.5` | `tantra-ui-web` | ✅ Implemented — ui-web `73ecd1e` (sub-pane strip), `4b5618b` (workbench, layer pills, hint inspector, scene bus), `8a1c7c9` (ChatRail Render on Chart + main-chart scene bar); Playwright tests not added (no Playwright in repo) |
-| `T21.6` | `tantra-agent`, `tantra-runtime`, `tantra-ui`, `tantra-docs` | ✅ Implemented — [`tantra-agent/docs/plans/0018`](../../tantra-agent/docs/plans/0018-generic-loop-sweep-hedge-and-scene-tools.md) (agent `9925588`, runtime `9d69b8c`, ui `b85eba1`, docs `cb81295`) |
+| `T21.6` | `tantra-agent`, `tantra-runtime`, `tantra-ui`, `tantra-docs` | ✅ Implemented — recorded in [`tantra-agent/docs/plans/README.md`](../../tantra-agent/docs/plans/README.md#implemented-plans) (`0018`, agent `9925588`, runtime `9d69b8c`, ui `b85eba1`, docs `cb81295`) |
 
 ---
 
