@@ -6,15 +6,16 @@
 
 ## What's stubbed or hardcoded
 
-The client order id that `tantra-core` defines still lacks durable restart recovery in `tantra-exec`, exec-id dedupe in `tantra-ledger`, and strategy-side `client_order_id` generation in `tantra-strategies`. Both wire-submission and no-blind-retry paths are now closed (`tantra-exec 0004` and `tantra-adapters 0008` closed 2026-11-25), leaving durable persistence, fill dedupe, and strategy-boundary ID generation open.
+The original repo trackers are closed. Wire submission and no-blind-retry closed 2026-11-25 (`tantra-exec 0004`, `tantra-adapters 0008`); stream attribution and reconcile, ledger fill dedupe and strategy-side ids closed 2026-12-02 (`tantra-exec 0005`, `tantra-ledger 0017`, `tantra-strategies 0010`). Still open: core id typing (step 1), the durable correlation store and live wiring (`tantra-runtime 0052`), and the shared golden lifecycle vectors (step 7).
 
 | Repo tracker | Severity | Status | What it covers |
 |---|---|---|---|
 | [tantra-exec 0004](../../tantra-exec/docs/gaps/README.md#closed-gaps) | critical | **closed (2026-11-25)** | `OrderTag` Base32 wire correlation, `BrokerError::OutcomeUnknown`, `find_by_client_order_id` reconciliation, no SOR failover/breaker trip on ambiguous outcome |
 | [tantra-adapters 0008](../../tantra-adapters/docs/gaps/README.md#closed-gaps) | critical | **closed (2026-11-25)** | Fail-closed Base32 wire tag emission across 7 brokers, `idempotent=False` non-retry & no 401 replay on POST orders, `AmbiguousOrderError`, order-book tag reconciliation |
-| [tantra-exec 0005](../../tantra-exec/docs/gaps/0005-durable-order-id-map-and-reconcile.md) | high | open | Broker-id to client-id map in memory only; no reconcile on reconnect |
-| [tantra-ledger 0017](../../tantra-ledger/docs/gaps/0017-fill-dedup-exec-id.md) | high | open | No exec-id dedupe; duplicate/replayed fills double-counted |
-| [tantra-strategies 0010](../../tantra-strategies/docs/gaps/0010-order-request-idempotency-key.md) | high | open | `OrderRequest` has no client order id; `SIM-n` counters |
+| [tantra-exec 0005](../../tantra-exec/docs/gaps/README.md#closed-gaps) | high | **closed (2026-12-02)** | `OrderCorrelationStore` port, `Unmatched` events instead of nil ids, `ReconcilingStream` order-book reconcile on start/reconnect, SOR ownership eviction + `rehydrate()` |
+| [tantra-ledger 0017](../../tantra-ledger/docs/gaps/README.md#closed-gaps) | high | **closed (2026-12-02)** | `process_fill(&FillReport)` idempotent by `(client_order_id, fill_id)`, Decimal VWAP and fees |
+| [tantra-strategies 0010](../../tantra-strategies/docs/gaps/README.md#closed-gaps) | high | **closed (2026-12-02)** | Deterministic UUIDv5 `client_order_id` on `OrderRequest`; duplicate submit is a no-op |
+| [tantra-runtime 0052](../../tantra-runtime/docs/gaps/0052-durable-order-correlation-and-reconcile-wiring.md) | medium | open | Durable `OrderCorrelationStore`, live wiring of `ReconcilingStream` / `rehydrate`, persisted OMS fill ids |
 
 ## Why
 
@@ -24,10 +25,10 @@ Scenario: a strategy places an order, the broker accepts it but the response tim
 
 1. `tantra-core`: make `ClientOrderId` and `AlgoId` the only id types on `OrderRequest`/`FillReport` and add an exec id to `FillReport` (see `tantra-core/docs/plans/0006-design-review-2026-11.md` R3/R5).
 2. `tantra-exec`: send the client order id (broker tag / idempotency header) from every executor; introduce an explicit `OutcomeUnknown` result; SOR must query by client id before failing over (`0004`, closed 2026-11-25).
-3. `tantra-exec`: persist the broker-id to client-id map and reconcile open orders on reconnect (0005).
-4. `tantra-ledger`: dedupe fills by `(broker, exec_id)` before applying (0017).
+3. `tantra-exec`: broker-id to client-id map and reconcile open orders on reconnect (`0005`, closed 2026-12-02); durable store and live wiring in `tantra-runtime` (0052).
+4. `tantra-ledger`: dedupe fills by exec id before applying (`0017`, closed 2026-12-02; keyed `(client_order_id, fill_id)`).
 5. `tantra-adapters`: add idempotency token and algo tag; never auto-retry POSTs; refresh on 401 without replaying order placement (`0008`, closed 2026-11-25).
-6. `tantra-strategies`: carry a client order id on `OrderRequest`; generate it at the strategy boundary (0010).
+6. `tantra-strategies`: carry a client order id on `OrderRequest`; generate it at the strategy boundary (`0010`, closed 2026-12-02).
 7. Parity: shared golden order-lifecycle vectors (submit, timeout, retry, duplicate fill) run by `tantra-exec`, `tantra-ledger` and `tantra-adapters`.
 
 **Verification**: negative tests in each repo (timeout then retry produces one broker order; duplicate fill leaves position unchanged); `tantra-exec` CI gate `cargo test -p tantra-exec-router --profile prod`; `pytest -q` in adapters/strategies.
