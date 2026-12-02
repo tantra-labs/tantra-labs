@@ -13,9 +13,29 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
   - **Completed Plan Cleanup (`gap-tracking.md §4`)**: Retired implemented plan docs `tantra-data/docs/plans/0009` (`c877cef`), `tantra-agent/docs/plans/{0018,0020}` (`35a7e89`), and `tantra-ui/docs/plans/0010` (`cb55d99`), and updated root cross-references (`docs/design/0004`, `docs/plans/0011`, `docs/plans/0015`, `docs/plans/0025`, `docs/plans/README.md`).
   - **Verification**: `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `make prod`, `wasm32-unknown-unknown` check (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-exec-core`, `tantra-exec-paper`, `tantra-market-finance`, `tantra-ui-core`, `tantra-ui-api-wasm --features browser`), `tantra-ledger` (34 suites + doctests), `tantra-exec` (`router`+`exec` 61 tests + all suites), `tantra-agent` (`dependency_rules` R1–R4 + 55 tests), `tantra-runtime` (`api --all-features` 51/51, `strategy+actors`, `backtest+testing` 57/57, `api-rest` 71 passed / 1 ignored), `tantra-ffi` (`maturin develop --profile prod`, `pytest` 544/544, `tantra-ffi-codegen` 5/5), and `tantra-ui` (`tantra-ui-core` + `tantra-tui` + doctests, plus sequential `tantra-cli` `dossier_cli_test` 3/3, `study_loop_test` 3/3, `live_scan_test` 4/4, and `unit_tests` 46/46 with `.venv` on `PATH`) all green.
 
-## Also 2026-12-02 — Root gap 0010 repo trackers closed
+## In Progress — Root gap 0010 (end-to-end order idempotency), 2026-12-02
 
-- `tantra-ledger` 0017 (`8e7c7c9`: fill dedupe by `(client_order_id, fill_id)`, VWAP, fees), `tantra-strategies` 0010 (`93cc923`: deterministic UUIDv5 client order ids, duplicate submit no-op), `tantra-exec` 0005 (`686d92f`, `8ce565e`, `35334df`, `f1dffbd`: correlation store port, `Unmatched` instead of nil ids, `ReconcilingStream`, SOR ownership eviction + `rehydrate`). Root gap 0010 stays open for core id typing, golden lifecycle vectors and `tantra-runtime` gap 0052 (durable store + live wiring). Gates: ledger/exec clippy + full test suites + `make prod`, strategies `pytest` 537 + ruff + mypy on changed files.
+Goal: close root `docs/gaps/0010`. Only `tantra-runtime` gap 0052 remains.
+
+- **Done**:
+  - Repo trackers: `tantra-ledger` 0017 (`8e7c7c9`), `tantra-strategies` 0010 (`93cc923`), `tantra-exec` 0005 (`686d92f`, `8ce565e`, `35334df`, `f1dffbd`).
+  - Step 1, core id typing: `tantra-core` `85d00dc` (UUID-backed `ClientOrderId` on `OrderRequest`/`OrderAck`/`FillReport`, `AlgoId` on `OrderRequest`/`FillReport`, `OrderRequest::new` and uuid `v4` removed; JSON wire and `domain_schema.json` unchanged). Downstream: risk `6e056f6`, ledger `3ce12a8`, exec `47141d3`, agent `e97bb0e` (replay order ids = UUIDv5 of prompt SHA-256), runtime `c9d7cd7` (`Dispatcher::with_id_seed`), ffi `222adc4`; market and ui needed no change.
+  - Step 7, golden vectors: `tantra-core/schema/golden/order_lifecycle_golden.json` (`287982c`), replayed by ledger `df80256`, exec `196482e`, adapters `4525795`.
+- **In flight (may be uncommitted in `tantra-runtime`)**: 0052 part 1, `SqlxOrderCorrelationStore` in `tantra-runtime-persistence`. Design: a write-through cache over `InMemoryOrderCorrelationStore`, plus a bounded mpsc to an async `CorrelationWriter`. The port is sync and must never block on Tokio. Adds migration `010_order_correlation` (sqlite + postgres) and `tests/order_correlation_tests.rs`. Check `git -C tantra-runtime status` first. If files are there, finish or verify them: clippy, then that one test binary.
+- **Discovery**: no production code builds the actor `Supervisor`, a live broker stream, or `ResilientRouter`; they are test-only. So 0052 has no live composition root to wire into. The scope agreed for the remaining parts is building blocks plus one assembled pipeline with a restart test.
+
+## Immediate Next Step (root gap 0010)
+
+1. Land 0052 part 1 (above).
+2. 0052 part 2: `tantra-runtime-persistence`, restore the OMS after a restart. Rebuild an `OrderStateMachine` from `OrderStore` + `FillStore`: open orders, with `exec_ids` taken from stored fills' `trade_id` (`OrderEntry` has pub fields, and `register_order` accepts a built entry). Also produce the `(broker_order_id, status, filled, avg_price)` seed for `ReconcilingStream::seed_known`.
+3. 0052 part 3: `tantra-runtime-actors`, let `ExecutionActor` consume broker execution events. Add an `ExecutionMsg` variant fed by a task that drains a `ReconcilingStream`. Fills go through `OrderStateMachine::process_fill`, where `Duplicate` is ignored. Optionally call `ResilientRouter::observe_event`. Then write the gap's restart test: place, kill, restart, replay a fill and a cancel; the fill must be a `Duplicate` and the cancel must reach the owning account.
+4. Close `tantra-runtime` 0052 and root 0010: delete both docs, record them in the indexes, trim this section.
+
+Process rules for this batch (the user had to kill 19 leftover background tasks):
+- Run subagent cargo commands in the foreground, one per Bash call.
+- Never run `cargo test --workspace` or `make test` in `tantra-runtime`. Run api-rest test binaries one at a time.
+- Stop with TaskStop any agent that hands back while its own background work is still running.
+- Commit with explicit file lists; `git add -u` is denied.
 
 ## Prior Batches (2026-11-28..2026-12-02, collapsed per `.agents/rules/handoff-hygiene.md`)
 
