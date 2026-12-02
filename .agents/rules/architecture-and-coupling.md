@@ -20,16 +20,17 @@ Dependencies must flow strictly downward toward `tantra-core`:
 
 1. **Zero Cross-Repo Cycles & Zero Upward Edges**:
    - **FORBIDDEN**: L2 crates importing L3 crates (e.g., `tantra-market-store` must NOT depend on `tantra-agent-analytics`). Shared DTOs belong in `tantra-core` or a dedicated L1/port trait.
-   - **FORBIDDEN**: L1 crates importing L2 crates (e.g., `tantra-ledger-journal` must NOT depend on `tantra-market-finance`).
+   - **FORBIDDEN**: L1 crates importing L2 crates (e.g., `tantra-ledger` must NOT depend on `tantra-market-finance`).
 2. **Enforce Agent Workspace Rules (`tantra-agent-chat/tests/dependency_rules.rs`)**:
    - **R1**: No `tantra-agent-*` crate may depend on `tantra-runtime-*`, `tantra-exec-*`, or `tantra-market-*`.
    - **R2**: `tantra-agent-chat` / `tantra-agent-chat-tools` and `tantra-agent-trader-loop` must remain mutually decoupled.
    - **R3**: `tantra-agent-tools` must never depend on `tokio`, `async-trait`, `reqwest`, or `sqlx`.
-   - **R4**: Only `tantra-agent-chat-tools` may depend on `tantra-ledger-*` inside Tier 3A. Any MCP wiring that needs allocation or market pricing belongs in the application composition layer (`tantra-runtime`), not `tantra-agent-mcp`.
+   - **R4**: Only `tantra-agent-chat-tools` may depend on `tantra-ledger` inside Tier 3A. Any MCP wiring that needs allocation or market pricing belongs in the application composition layer (`tantra-runtime`), not `tantra-agent-mcp`.
 3. **No Concrete Executors in Strategy / Domain Crates**:
    - Strategy and orchestration crates (such as `tantra-runtime-strategy`) must NEVER depend directly on concrete broker adapters (e.g., `tantra-exec-zerodha::ZerodhaExecutor`). Inject `Arc<dyn BrokerExecutor>` / `ExecutionGateway` from the binary composition root.
-4. **Workspace Facade Convention (`docs/design/0001` §4.2)**:
-   - Every multi-crate workspace exposes one repo-named thin re-export facade crate (`tantra-market`, `tantra-exec`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`). Do not add stub crates or re-export shims inside downstream workspaces.
+4. **Boundary-Scoped Crate Convention (`docs/design/0001` §4.2, revised 2026-12-02)**:
+   - Single-crate domain repos (`tantra-core`, `tantra-risk`, unified `tantra-ledger`) carry the repo name.
+   - Multi-crate workspaces (`tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`) expose explicit boundary-scoped crates (`-core`, `-store`, `-paper`, `-api`, etc.) with **no** kitchen-sink umbrella facade crate linking concrete brokers/native I/O with pure/`wasm32` crates. Do not add stub crates or re-export shims inside downstream workspaces.
 5. **Versioned UI ↔ Backend Contracts**:
    - Frontend clients (`vyapaar-ui-web`, `tantra-ui`) must target versioned REST (`/v1`, `/v2`) and WebSocket contracts derived from `tantra-core` / `tantra-runtime-api` schemas (`schemars`), never ad-hoc unversioned endpoints.
    - Do not shell out to generated Python scripts from Rust CLIs (`tantra-cli`) to run backtests; invoke `tantra-runtime` / `tantra-ffi` directly.

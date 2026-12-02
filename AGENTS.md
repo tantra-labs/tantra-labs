@@ -75,7 +75,7 @@ Full rules: `.agents/rules/architecture-and-coupling.md` & `.agents/config/proje
 * **DAG Only — Zero Cycles / Zero Upward Edges**: Dependencies flow strictly `L6 → L5 → L4 → L3 → L2 → L1 → L0`. Never introduce cross-repo cycles (e.g., `tantra-market` ↔ `tantra-agent`) or upward edges (`tantra-ledger` → `tantra-market`).
 * **Agent Tier Rules R1–R4**: Preserved as CI tests in `tantra-agent/crates/tantra-agent-chat/tests/dependency_rules.rs` (no `tantra-runtime-*`/`tantra-exec-*`/`tantra-market-*` deps in `tantra-agent-*`; chat and trader-loop isolated; `tantra-agent-tools` pure; only `tantra-agent-chat-tools` may depend on `tantra-ledger-*`).
 * **No Concrete Brokers in Strategy Code**: Strategy/orchestration crates (`tantra-runtime-strategy`) inject `Arc<dyn BrokerExecutor>` / ports; never wire concrete executors (`ZerodhaExecutor`) or spawn `tokio::runtime::Runtime` inside strategy dispatch.
-* **Facade Convention (`docs/design/0001` §4.2)**: Each multi-crate workspace exposes one repo-named thin re-export facade crate; avoid stub crates or downstream re-export shims.
+* **Boundary-Scoped Crate Convention (`docs/design/0001` §4.2, revised 2026-12-02)**: Single-crate domain repos (`tantra-core`, `tantra-risk`, unified `tantra-ledger`) carry the repo name; multi-crate workspaces (`tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`) expose explicit boundary-scoped crates (`-core`, `-store`, `-paper`, `-api`, etc.) with no kitchen-sink umbrella facade crate. Avoid stub crates or downstream re-export shims.
 
 ### 2.3 Event-Driven Pipeline
 ```mermaid

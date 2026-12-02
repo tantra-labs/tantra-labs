@@ -1,12 +1,10 @@
 # 0001 — Crate Topology Audit & Target Arrangement (tantra-labs)
 
-**Status**: **Implemented 2026-11-13** (Plan `0003` Complete; §4.2 facade ADR active; see [`docs/gaps/0001`](../gaps/0001-market-broker-feed-stubs.md) for remaining 3 market feeds)
-**Scope**: All 9 Rust workspaces and their crate inventories (72 crates); Python repos out of scope
-  except where their broker adapters overlap Rust broker crates.
+**Status**: **Implemented 2026-11-13** (Plan `0003` Complete; **§4.2 ADR revised 2026-12-02 by Plan `0025` Phase 6** — see [`docs/gaps/0001`](../gaps/0001-market-broker-feed-stubs.md) for remaining market feeds)
+**Scope**: All 9 Rust workspaces and their crate inventories (baseline 72 crates → 44 target crates after Plan `0025`); Python repos out of scope except where their broker adapters overlap Rust broker crates.
 **Inputs**: Verified by direct inspection of each workspace `Cargo.toml` and every crate's `src/`
   (line counts, imports, workspace.dependencies entries). See `docs/plans/0003-*.md` for the
-  consolidation plan that operationalizes this doc, and `docs/gaps/0001-*.md` … for the individual
-  items.
+  initial consolidation plan, `docs/plans/README.md` (`0025`) for Phase 0–6 boundary rationalization, and `docs/gaps/0001-*.md` … for the individual items.
 
 ---
 
@@ -23,7 +21,9 @@ inconsistent across repos. This inflates workspace member lists, `workspace.depe
 compile surface, and CI time for no functionality.
 
 Target: **72 → ~60 crates** (delete/absorb 12 stub or duplicate crates) and a single documented
-facade convention, without touching any real implementation.
+facade convention, without touching any real implementation. *(Later extended by Plan `0025` to
+**72 → 44 crates**, unifying `tantra-ledger` into a single crate and retiring the 6 zero-consumer
+umbrella facades under revised §4.2.)*
 
 ---
 
@@ -107,14 +107,14 @@ facade convention, without touching any real implementation.
 2. **One owner per concept.** Indicators live only in `tantra-market-indicators`. Market-data
    feed/store/lakehouse live only in `tantra-market-core` + `tantra-market-store`. Broker WS
    connectors either exist as real crates or do not exist at all.
-3. **One facade convention** (recommended: *"repo-named facade crate re-exports the context's
-   public API"* — matching ledger/agent). Applied uniformly to `tantra-market`,
-   `tantra-exec`, `tantra-runtime`, `tantra-ffi`; facade crates contain only re-exports.
+3. **One facade convention** (initially Plan `0003` Phase 4 added repo-named facades; **superseded
+   2026-12-02 by §4.2 revision under Plan `0025` Phase 6** — multi-crate workspaces expose explicit
+   boundary-scoped crates and single-crate domain repos carry the repo name).
 4. **No legacy alias entries** in any `workspace.dependencies`.
-5. **Keep the layering**: zero-I/O domain crates stay in `core`/`risk`/`ledger-*`; async I/O stays
+5. **Keep the layering**: zero-I/O domain crates stay in `core`/`risk`/`ledger`; async I/O stays
    in market-feed/store, exec-*, runtime-*, agent-*; WASM stays in `tantra-ui` web crates.
 
-### 4.1 Per-repo target counts
+### 4.1 Per-repo target counts (Plan `0003` initial target — later extended to 44 by Plan `0025`)
 
 | Repo | Current | Target | Action |
 | :--- | :---: | :---: | :--- |
@@ -124,19 +124,30 @@ facade convention, without touching any real implementation.
 | others | — | unchanged | — |
 | **Total** | **72** | **~60** | **−12 crates** |
 
-### 4.2 Pinned facade-crate convention (ADR, 2026-11-13 — plan 0003 Phase 4)
+### 4.2 Boundary-scoped crate convention (ADR Revised 2026-12-02 — Plan `0025` Phase 6; supersedes 2026-11-13 Plan `0003` Phase 4)
 
-Every multi-crate Rust workspace exposes a **repo-named facade crate** that contains only
-re-exports of the context's public API (member crates re-exported as short-named modules),
-matching the pre-existing `tantra-ledger` / `tantra-agent` facades. Facade crates land in
-`crates/<repo-name>` with `description = "Facade of the tantra-<context> bounded context…"`.
-
-- Conforming since plan 0001: `tantra-ledger`, `tantra-agent`.
-- Added by plan 0003 Phase 4 (2026-11-13): `tantra-market`, `tantra-exec`, `tantra-runtime`,
-  `tantra-ffi`, `tantra-ui`.
-- Consumers may keep importing member crates directly; the facade is the recommended
-  "import the whole context" path. A reverse decision (retire facades) would remove the
-  facades, not add member-crate imports.
+- **Single-crate domain repos** (`tantra-core`, `tantra-risk`, and unified `tantra-ledger` after
+  Plan `0025` Phase 5 `P5.1`) naturally carry the repo name.
+- **Multi-crate workspaces** (`tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`,
+  `tantra-ffi`, `tantra-ui`) expose **explicit boundary-scoped crates** (`-core`, `-store`,
+  `-paper`, `-api`, etc.) with **no** kitchen-sink repo-named umbrella facade crate.
+- **Rationale for exercising the reverse option** (retiring `tantra-market`, `tantra-exec`,
+  `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`):
+  1. **Zero production consumers**: An audit across the entire monorepo found zero `src/` imports
+     for any of the 6 umbrella facades.
+  2. **Hexagonal adapter isolation**: Re-exporting `tantra-exec` in one crate transitively links
+     concrete broker drivers (`zerodha` + `axum`, `upstox`, `angelone`, `keyring`) alongside
+     pure traits (`tantra-exec-core`) and paper simulation (`tantra-exec-paper`).
+  3. **WASM targetability**: Re-exporting `tantra-market` or `tantra-ui` mixes `wasm32`-clean
+     compute crates (`indicators`, `finance`, `tantra-ui-core`) with native-only `tokio`/`parquet`/
+     `ratatui`/`clap` crates, breaking `wasm32-unknown-unknown` compilation and inflating LTO
+     link memory.
+  4. **FFI packaging**: `tantra-ffi` holds a Python `cdylib` (`tantra-ffi-py`) and a schema CLI
+     binary (`tantra-ffi-codegen`) that no Rust consumer imports as a library.
+- **Migration executed**: Relocated unique `UserMemory` from `tantra-agent/src/memory/user.rs`
+  into `tantra-agent-core::memory::user` (Plan `0019 P2.2`), dropped duplicated facade modules,
+  retargeted remaining test imports to `tantra-agent-replay` / `tantra-market-finance`, and deleted
+  all 6 umbrella facade crates (bringing the Rust monorepo from **72 → 44 crates**).
 
 ---
 
@@ -157,9 +168,8 @@ matching the pre-existing `tantra-ledger` / `tantra-agent` facades. Facade crate
 
 ## 6. Referenced docs
 
-- `docs/plans/README.md` — plan 0003 (the phased plan, this audit's execution arm) is
-  **implemented 2026-11-13** and recorded in the Implemented table; §4.2 pins the facade
-  convention it delivered.
+- `docs/plans/README.md` — plan `0003` (initial consolidation, **implemented 2026-11-13**) and plan
+  `0025` (**implemented 2026-12-02**, revising §4.2 and bringing total crates from 72 → 44).
 - `docs/gaps/README.md` — the gap index; stub/duplicate items 0003–0008 are **closed** (plan
   0003, 2026-11-13) and 0001/0002 remain open as feature trackers.
 - `docs/design/architecture.md` — the bounded-context architecture this doc preserves.
