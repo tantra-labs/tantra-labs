@@ -38,4 +38,4 @@ A trader or an LLM agent reading "ALL PASSED", a zero margin, or a plausible-loo
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); relates to 0019 P5.1/P5.2 (wiring unwired crates).
-- Other root gaps: [0010](0010-order-idempotency-end-to-end.md), [0015](0015-pricing-and-quant-math-single-source.md).
+- Other root gaps: 0010 (closed), [0015](0015-pricing-and-quant-math-single-source.md).

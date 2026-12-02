@@ -37,4 +37,4 @@ A routine `tracing::debug!("{:?}", config)`, a panic message, a JSON error paylo
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); related 0019 P0 (honba to tantra renames).
-- Other root gaps: [0010](0010-order-idempotency-end-to-end.md), [0017](0017-broker-integration-consolidation.md).
+- Other root gaps: 0010 (closed), [0017](0017-broker-integration-consolidation.md).

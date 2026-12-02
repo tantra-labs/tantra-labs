@@ -33,4 +33,4 @@ A position opened under one `Product` meaning cannot be mapped losslessly to ano
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); overlaps 0019 P2.1 (paper/backtest clone) and 0019 P4.5, which covers only the Python models, not the Rust enums or DTOs.
-- Other root gaps: [0010](0010-order-idempotency-end-to-end.md), [0019](0019-calendar-instrument-master-corporate-actions-sources.md).
+- Other root gaps: 0010 (closed), [0019](0019-calendar-instrument-master-corporate-actions-sources.md).

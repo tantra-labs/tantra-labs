@@ -28,7 +28,7 @@ Today nothing owns the live session and no outbound client can pin its source ad
 ## Why
 
 - A rolling update or a research script using the live key logs the trading session out mid-order; in-flight
-  orders lose status and idempotency (see [0010](0010-order-idempotency-end-to-end.md)).
+  orders lose status and idempotency (see 0010 (closed)).
 - Cloud and Kubernetes pod egress changes with the node; orders from an unregistered IP are rejected or, worse,
   accepted from an unexpected source. Verify the current SEBI circular and broker notices for the exact rules.
 

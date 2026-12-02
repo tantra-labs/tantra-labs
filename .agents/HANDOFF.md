@@ -13,31 +13,9 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
   - **Completed Plan Cleanup (`gap-tracking.md §4`)**: Retired implemented plan docs `tantra-data/docs/plans/0009` (`c877cef`), `tantra-agent/docs/plans/{0018,0020}` (`35a7e89`), and `tantra-ui/docs/plans/0010` (`cb55d99`), and updated root cross-references (`docs/design/0004`, `docs/plans/0011`, `docs/plans/0015`, `docs/plans/0025`, `docs/plans/README.md`).
   - **Verification**: `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `make prod`, `wasm32-unknown-unknown` check (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-exec-core`, `tantra-exec-paper`, `tantra-market-finance`, `tantra-ui-core`, `tantra-ui-api-wasm --features browser`), `tantra-ledger` (34 suites + doctests), `tantra-exec` (`router`+`exec` 61 tests + all suites), `tantra-agent` (`dependency_rules` R1–R4 + 55 tests), `tantra-runtime` (`api --all-features` 51/51, `strategy+actors`, `backtest+testing` 57/57, `api-rest` 71 passed / 1 ignored), `tantra-ffi` (`maturin develop --profile prod`, `pytest` 544/544, `tantra-ffi-codegen` 5/5), and `tantra-ui` (`tantra-ui-core` + `tantra-tui` + doctests, plus sequential `tantra-cli` `dossier_cli_test` 3/3, `study_loop_test` 3/3, `live_scan_test` 4/4, and `unit_tests` 46/46 with `.venv` on `PATH`) all green.
 
-## In Progress — Root gap 0010 (end-to-end order idempotency), 2026-12-02
-
-Goal: close root `docs/gaps/0010`. Only `tantra-runtime` gap 0052 remains.
-
-- **Done**:
-  - Repo trackers: `tantra-ledger` 0017 (`8e7c7c9`), `tantra-strategies` 0010 (`93cc923`), `tantra-exec` 0005 (`686d92f`, `8ce565e`, `35334df`, `f1dffbd`).
-  - Step 1, core id typing: `tantra-core` `85d00dc` (UUID-backed `ClientOrderId` on `OrderRequest`/`OrderAck`/`FillReport`, `AlgoId` on `OrderRequest`/`FillReport`, `OrderRequest::new` and uuid `v4` removed; JSON wire and `domain_schema.json` unchanged). Downstream: risk `6e056f6`, ledger `3ce12a8`, exec `47141d3`, agent `e97bb0e` (replay order ids = UUIDv5 of prompt SHA-256), runtime `c9d7cd7` (`Dispatcher::with_id_seed`), ffi `222adc4`; market and ui needed no change.
-  - Step 7, golden vectors: `tantra-core/schema/golden/order_lifecycle_golden.json` (`287982c`), replayed by ledger `df80256`, exec `196482e`, adapters `4525795`.
-- **0052 part 1 done** (`tantra-runtime` `6e6a379`): `SqlxOrderCorrelationStore` = write-through cache + bounded `CorrelationWriter`; migration `order_correlation` (sqlite 010, postgres 011; postgres untested). `load(db, capacity, queue_depth, clock)`.
-- **Discovery**: no production code builds the actor `Supervisor`, a live broker stream, or `ResilientRouter`; they are test-only. So 0052 has no live composition root to wire into. The scope agreed for the remaining parts is building blocks plus one assembled pipeline with a restart test.
-
-## Immediate Next Step (root gap 0010)
-
-1. 0052 part 2: `tantra-runtime-persistence`, restore the OMS after a restart. Rebuild an `OrderStateMachine` from `OrderStore` + `FillStore`: open orders, with `exec_ids` taken from stored fills' `trade_id` (`OrderEntry` has pub fields, and `register_order` accepts a built entry). Also produce the `(broker_order_id, status, filled, avg_price)` seed for `ReconcilingStream::seed_known`.
-2. 0052 part 3: `tantra-runtime-actors`, let `ExecutionActor` consume broker execution events. Add an `ExecutionMsg` variant fed by a task that drains a `ReconcilingStream`. Fills go through `OrderStateMachine::process_fill`, where `Duplicate` is ignored. Optionally call `ResilientRouter::observe_event`. Then write the gap's restart test: place, kill, restart, replay a fill and a cancel; the fill must be a `Duplicate` and the cancel must reach the owning account.
-3. Close `tantra-runtime` 0052 and root 0010: delete both docs, record them in the indexes, trim this section.
-
-Process rules for this batch (the user had to kill 19 leftover background tasks):
-- Run subagent cargo commands in the foreground, one per Bash call.
-- Never run `cargo test --workspace` or `make test` in `tantra-runtime`. Run api-rest test binaries one at a time.
-- Stop with TaskStop any agent that hands back while its own background work is still running.
-- Commit with explicit file lists; `git add -u` is denied.
-
 ## Prior Batches (2026-11-28..2026-12-02, collapsed per `.agents/rules/handoff-hygiene.md`)
 
+- **Root gap `0010` closed (end-to-end order idempotency, 2026-12-02)**: core id typing `tantra-core` `85d00dc`, golden lifecycle vectors `287982c`, repo trackers exec 0004/0005, adapters 0008, ledger 0017, strategies 0010; last item `tantra-runtime` 0052 (`6e6a379` durable correlation store, `2ee3e37` `restore_oms`, `fd712a3` `ExecutionActor` broker events + restart test, ledger `84e3f74` `acknowledge_order`/`reject_order`). Production wiring of the live-execution pipeline is `tantra-runtime` gap 0053 (with 0026/0029).
 - **Plan `0025` Phases 0–4 (Tier A: `72 → 57`, 2026-12-01..02)**: Phase 0 (`tantra-runtime` `dc8aa6e`), Phase 1 (`tantra-market` `10 → 7`: `115e40e`/`9f8f9b3`, `tantra-runtime` `9e6cfeb`, `tantra-agent` `f2aae91`), Phase 2 (`tantra-agent` `18 → 14`: `c0f767a`, `tantra-runtime` `1f4107b`, `tantra-ui` `b26dc04`), Phase 3 (`tantra-runtime` `12 → 10`: `6bbf0a5`, `tantra-agent` `fc3cbd1`), Phase 4 (`tantra-ui` + WASM `11 → 5`: `tantra-ui` `fbe6bd6`, `tantra-ui-web` `30982b9`).
 - **StockMojo-Inspired `Options Lab` & `Futures Lab` Dual-Mount Atomic Suite (`tantra-ui-web`, 2026-11-30)**: Pure-`Decimal` `options-lab.ts` + `futures-lab.ts`, 16 Atomic Design components, and upstream provider gaps `tantra-data 0037`, `tantra-market 0020`, `tantra-runtime 0046`.
 - **Root Plan `0024` Phases 0–2 (2026-11-28..30)**: Landed `tantra-core` v12 (`f09f7ef`), `tantra-data` (`e2a8465`/`07d148e`), `tantra-ledger` (`ebe0c4f`/`95e7f15`/`fe0d650`), `tantra-risk` (`86f765d`/`191ee34`), `tantra-market` (`b582ae5`/`b35712d`/`eca937b`), `tantra-exec` (`cebb4ba`/`5a2f242`), `tantra-agent` (`plan 0022`), and `tantra-runtime` (`plan 0014`).
