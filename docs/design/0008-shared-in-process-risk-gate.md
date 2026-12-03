@@ -41,7 +41,13 @@ next to `tantra-risk`'s (20).
    after every control change and on a timer, and restores them on boot before serving.
 4. **Health.** `RiskEngine::status() -> RiskStatus` (halted, reduce-only, circuit, halted algos,
    strictness, reference-data counts) feeds the runtime readiness endpoint.
-5. **One OTR default.** `tantra_risk::otr::DEFAULT_MIN_ORDERS_BEFORE_ENFORCEMENT` is the only literal;
+5. **One kill switch.** The REST operator state (`PUT /trading-state`) is a view of the shared
+   engine's `GlobalState`: `Halted` → `halt_global`, `Reducing` → `set_reduce_only`, `Active` →
+   `resume_global`. ADR 0002's two layers stay: REST's position-aware `state_refusal` runs first,
+   and when it confirms an order only reduces a held position the route calls
+   `RiskEngine::check_order_reducing`, which lifts only the position-free side rule (a
+   short-covering Buy) under reduce-only. Every other path uses `check_order` and keeps the backstop.
+6. **One OTR default.** `tantra_risk::otr::DEFAULT_MIN_ORDERS_BEFORE_ENFORCEMENT` is the only literal;
    `tantra-exec-router` derives its account-balancing threshold from it.
 
 ## 4. Consequences
