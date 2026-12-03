@@ -1,6 +1,6 @@
 # 0013 — Pre-trade risk gate is not single, shared or fail-closed
 
-**Status**: open
+**Status**: open (narrowed 2026-12-03)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: design-flaw · **Severity**: critical
 **Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
 
@@ -8,20 +8,38 @@
 
 The risk gate is meant to be the one non-bypassable path for every order. Today it is none of single, shared or fail-closed. Missing reference data (price band, freeze limit, reference price, equity) skips the check instead of rejecting. `Decision::ModifyOrder` bypasses global halt, algo halt, registry and circuit checks. Several independent `RiskEngine` instances exist per process with no shared kill switch or persistence. The risk actor blocks its mailbox awaiting broker acks. The Python `tantra.risk` never reaches the compiled engine, strategies and the live adapter path have their own sizing and no gate, and `propose_trade` lets the model pick the algo id and a session-wide grant bypasses `Decision`/`RiskEngine`. Pre-trade checks are also duplicated: OTR `min_operations` defaults to 20 in `tantra-risk` but 25 in `tantra-exec-router`, with further copies for freeze limits, reduce-only and sizing.
 
-| Repo tracker | Severity | What it covers |
+**Done** (ADR [0008](../design/0008-shared-in-process-risk-gate.md))
+
+| Item | Commit | Repo |
 |---|---|---|
-| tantra-risk 0006 (closed `9bfb3c2`) | high | Missing reference data fails open — now `FailClosed` by default; runtime loader is tantra-runtime 0039 |
-| tantra-risk 0007 (closed `3408d9d`) | high | `ModifyOrder` bypasses halts and circuits — now runs the full gate |
-| tantra-exec (no gap; found 2026-12-03) | high | `RiskGatedExecutor` modify / bracket entry / stop widening bypassed the gate — now gated (`942df84`) |
-| tantra-risk 0010 (closed 2026-12-03, ADR 0008) | high | Per-process engines; kill switch not shared or persisted — now one SharedRiskEngine per process, persisted and restored restrictively |
-| tantra-runtime 0030 (closed `0875db1`) | high | Risk actor blocked on broker ack — ack wait now off the mailbox with timeout |
-| tantra-agent 0012 (closed 2026-11-28) | high | `propose_trade` bypasses `Decision`/`RiskEngine` |
-| [tantra-ffi 0003](../../tantra-ffi/docs/gaps/0003-python-risk-never-uses-native-engine.md) | high | `tantra.risk` never reaches native engine |
-| [tantra-ffi 0006](../../tantra-ffi/docs/gaps/0006-python-fallback-parity-vectors.md) | high | Python copies of Rust logic without parity vectors |
-| [tantra-strategies 0009](../../tantra-strategies/docs/gaps/0009-live-context-parity.md) | high | LiveContext breaks research/live parity |
-| [tantra-adapters 0011](../../tantra-adapters/docs/gaps/0011-live-order-gate.md) | high | Python live order path un-gated |
-| [tantra-agent 0019](../../tantra-agent/docs/gaps/0019-fail-closed-approval-gate-and-clock.md) | medium | Scheduler defaults fail open (`PermissiveApprovalGate`) |
-| tantra-strategies 0011 (closed `7351573`) | medium | Duplicated sizing and helpers |
+| Missing reference data fails closed (`FailClosed` default) — 0006 | `9bfb3c2` | tantra-risk |
+| `ModifyOrder` runs the full gate — 0007 | `3408d9d` | tantra-risk |
+| `SharedRiskEngine`, snapshot/`restore_restrictive`, `RiskStatus`, single OTR default — 0010 | `04f1962`, `7f8b576` | tantra-risk |
+| `check_order_reducing` (attested reductions) | `c0b6534` | tantra-risk |
+| `RiskGatedExecutor` over the shared engine; modify / bracket entry / stop widening gated; legacy routers deleted | `942df84` | tantra-exec |
+| Risk actor off the ack path — 0030 | `0875db1`, `68e360e` | tantra-runtime |
+| REST/chat/MCP share one engine; `/trading-state` is the engine kill switch; persisted snapshots (`RiskSnapshotStore`); `/health` risk | `a0504f1`, `6221dc3`, `afbb9e9` | tantra-runtime |
+| Price-band + freeze-limit loader, FailClosed when bands exist, 15-min refresher — 0039 | `7b3fe61` | tantra-runtime |
+| NSE price-band ingestion (`ingest-price-bands`, `reference/price_bands`) | `db8756a` | tantra-data |
+| `PriceBandProjectionReader`, exact-Decimal freeze quantities | `d1a89e0` | tantra-market |
+| `propose_trade` through closed `Decision` — 0012 | closed 2026-11-28 | tantra-agent |
+| Scheduler has no default gate; `AutoApproveGate` test-only — 0019 (narrowed) | `38abb26` | tantra-agent |
+| Live-order gate on `BaseRestAdapter` — 0011 | `5d2070e` | tantra-adapters |
+| Native `tantra.risk.RiskEngine`, no auto-register, golden vectors — 0003/0006 (narrowed) | `fac0343` | tantra-ffi |
+| `LiveContext` partial fills / events / cancel / resync, advisory bridges — 0009 (narrowed) | `c81cdba` | tantra-strategies |
+| Duplicated sizing and helpers — 0011 | `7351573` | tantra-strategies |
+
+**Remaining**
+
+| Tracker | Severity | What is left |
+|---|---|---|
+| [tantra-ffi 0003](../../tantra-ffi/docs/gaps/0003-python-risk-never-uses-native-engine.md) | high | Bind `RiskLimits`, `TradingState`, `RiskStage`, `Command`, `RiskDecision`; delete `_native_attr` / `_POSITION_EPS` fallbacks |
+| [tantra-ffi 0006](../../tantra-ffi/docs/gaps/0006-python-fallback-parity-vectors.md) | high | Non-risk parity (position, sizing, options, indicators, metrics, quant); freeze and OTR golden cases |
+| [tantra-strategies 0009](../../tantra-strategies/docs/gaps/0009-live-context-parity.md) | high | Resting stops, real order gateway (runtime 0055), host-driven fills, bridge simulator |
+| [tantra-agent 0019](../../tantra-agent/docs/gaps/0019-fail-closed-approval-gate-and-clock.md) | medium | Clock reads in stores/memory |
+| [tantra-runtime 0054](../../tantra-runtime/docs/gaps/0054-risk-reference-verification.md) | medium | Real NSE ingest + serve run, freeze-wins fixture, F&O dynamic band source, daily ingest scheduling |
+| tantra-risk 0008 / 0009 / 0011 / 0015 | medium | Bounded rate windows, trading-day rollover, operator audit/encapsulation, latency CI gate (not part of this slice) |
+| [tantra-exec 0017](../../tantra-exec/docs/gaps/0017-slicer-freeze-catalog-duplicates-risk-gate.md) | medium | Slicer `FreezeLimitCatalog` duplicates the gate's `freeze_limits`; also unfiled: REST `orders.rs` lot/tick/collar rules and paper MIS |
 
 ## Why
 
@@ -29,13 +47,14 @@ Scenario: the exchange price-band feed is briefly empty at open; the engine skip
 
 ## How to close it
 
-1. `tantra-risk`: reject (fail closed) on missing reference data; run halt checks for `ModifyOrder`; single OTR counter, freeze catalog and reduce-only logic (one `min_operations` default) (0006, 0007). Done (0006, 0007; single OTR default `DEFAULT_MIN_ORDERS_BEFORE_ENFORCEMENT`, `04f1962`/`942df84`).
-2. `tantra-risk`: shared, persisted state and kill switch behind a port; one engine instance per composition root (0010). Done (ADR [0008](../design/0008-shared-in-process-risk-gate.md)).
-3. `tantra-runtime`: make the broker ack asynchronous so the risk mailbox never blocks (0030); remove duplicated freeze/OTR checks in `tantra-exec-router`, `tantra-exec-slicer`, REST orders and paper MIS. 0030 done (`0875db1`); legacy router duplicates removed (`942df84`).
-4. `tantra-ffi`: route `tantra.risk` to the compiled engine; refuse instead of falling back to float Python (0003, 0006).
-5. `tantra-agent`: `propose_trade` emits a closed `Decision`; no model-chosen algo id; no blanket session grant; approval gate fails closed (0012, 0019).
-6. `tantra-strategies` / `tantra-adapters`: sizing via wheel; live orders refused unless they pass the gate (0009, 0011).
-7. Golden vectors for each check (band, freeze, OTR, reduce-only) shared between Rust and the wheel.
+1. `tantra-risk`: fail closed on missing reference data, full gate for `ModifyOrder`, single OTR default (0006, 0007). **Done.**
+2. `tantra-risk`: shared, persisted state and kill switch; one engine per composition root (0010, ADR 0008). **Done.**
+3. `tantra-runtime`: non-blocking ack (0030), reference-data loader (0039). **Done.** Remaining: verification (runtime 0054); duplicated freeze/OTR/sizing checks in the slicer (exec 0017), REST `orders.rs` and paper MIS.
+4. `tantra-ffi`: native `RiskEngine` facade, no float fallback for the engine. **Done** (`fac0343`). Remaining: bind the other risk types (0003) and non-risk parity (0006).
+5. `tantra-agent`: closed `Decision`, no model-chosen algo id (0012) **done**; approval gate fails closed (0019) **done**, clock reads remaining.
+6. `tantra-adapters`: live orders refused by default (0011) **done**. `tantra-strategies`: LiveContext events and advisory bridges **done**; resting stops, real gateway, host fills remain (0009).
+7. Golden vectors per check: risk module done; freeze and OTR cases remain.
+8. `tantra-risk` 0008 / 0009 / 0011 / 0015 (separate slice).
 
 **Verification**: negative tests per repo; `tantra-risk` CI `cargo test -p tantra-risk --profile prod`; parity pytest in `tantra-ffi`.
 
