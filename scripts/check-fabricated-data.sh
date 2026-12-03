@@ -46,10 +46,9 @@ check() {
 }
 
 # 1. Removed synthetic market-data generators (ui 0008, ui-web 0079, dashboard sparkline).
-#    Allowed: tantra-ui/crates/tantra-cli/src/backtest_gen.rs until tantra-ui gap 0014 closes.
 check "synthetic market-data generator" \
   '\b(generate_market_bars|synthetic_bars|deterministicOiProfile|buildOptionChainRows|syntheticPoints)\b' \
-  'tantra-ui/crates/tantra-cli/src/backtest_gen.rs' \
+  - \
   tantra-ui/crates tantra-ui-web/src tantra-runtime/crates tantra-agent/crates tantra-ffi/crates tantra-ffi/python/tantra
 
 # 2. Sine-wave "market" series in UI / strategy code. Polar-chart geometry is allowed.

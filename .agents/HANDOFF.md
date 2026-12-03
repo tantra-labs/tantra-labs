@@ -27,7 +27,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 - **Derivatives Lab (`tantra-ui-web`, 2026-11-30) & Plan `0024` Phases 0–2 (2026-11-28..30)**: Atomic `Options Lab` + `Futures Lab`; L0–L3 (`tantra-core` `f09f7ef`, `tantra-data` `e2a8465`/`07d148e`, `tantra-ledger` `fe0d650`, `tantra-risk` `191ee34`, `tantra-market` `eca937b`, `tantra-exec` `5a2f242`, `tantra-agent` `0022`, `tantra-runtime` `0014`).
 
 ## Immediate Next Step
-0. **Root 0012 follow-up** (high): `tantra-ui` gap 0014 (`tantra ask` backtest shells out to a Python script on `synthetic_bars`; allow-listed in the gate until closed). Restart the running `tantra serve` (:8000) so the UI sees the new options-chain contract.
+0. **Root 0012 follow-up** (high): `tantra-ui` gap 0014 (narrowed: `tantra ask` portfolio backtests now return an explicit unavailable error; remaining work is wiring `POST /api/v2/backtests` over real lakehouse bars). Restart the running `tantra serve` (:8000) so the UI sees the new options-chain contract.
 1. **Plan `0024` Phase 3**: `tantra-ffi` Plan `0006` (`v12` wheel codegen + portfolio/dossier/cashflow bindings) and `tantra-strategies` Plan `0007` (UC1–UC3 runnable manifests).
 2. **Plan `0024` Phase 4 (`tantra-ui-web` Plan `0019` Phases 1, 2 & 3B + `tantra-ui` Plan `0012`)**: Build the UC1–UC3 `ResearchDossier` Atomic Design workbench (`gap 0088`).
 
