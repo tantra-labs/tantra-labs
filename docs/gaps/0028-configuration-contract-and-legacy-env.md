@@ -52,4 +52,4 @@ documented; deprecation-shim tests asserting old and new names resolve identical
 ## Related
 
 - Plan 0019 P0 honba-to-tantra renames (source symbols); this gap covers env/runtime config contract.
-- [0027](0027-live-broker-session-gateway-and-static-egress.md), [0011](0011-secrets-leak-debug-logs-urls.md).
+- [0027](0027-live-broker-session-gateway-and-static-egress.md), 0011 (closed 2026-12-03: `TANTRA_{BROKER}_*` credential env with `_FILE` in `tantra-exec-auth` and `tantra-adapters`).

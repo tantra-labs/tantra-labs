@@ -4,18 +4,18 @@
 Date: 2026-12-03 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
-## Latest Batch — Root Gap `0012` Closed: No Fabricated Data Presented as Real (2026-12-03)
+## Latest Batch — Root Gap `0011` Closed: Credentials and Tokens No Longer Leak (2026-12-03)
 
-- **Runtime** `tantra-runtime` 0027 (`ed447c7`): `GET /api/v2/options/chain` serves `null` (never `0`) for unknown OI / OI change / LTP change / volume / greeks / PCR / max pain / IV percentile / spot change, with per-leg `ltp_source`/`iv_source` and `atm_iv_source`/`spot_source`; no spot + no contracts → 404. OpenAPI dangling `$ref` fix `490565d` (conformance test `every_schema_ref_resolves`); FFI client models regenerated (`d470eab`, `9af9bbb`).
-- **Web** `tantra-ui-web` 0079 (`01361fe`): explicit "Option chain unavailable" state (no locally fabricated chain), "—" for nulls, provenance markers, Options Lab OI analytics only from strikes with real OI; dashboard sparkline no longer invented (`3401622`).
-- **TUI/CLI** `tantra-ui` 0008 (`7d9fa39`): strategy run/tune/suggest on real runtime daily bars (`--server`, async TUI fetch), real equity curve; synthetic bars only in `tests/`.
-- **Adapters** `tantra-adapters` 0013 (`64cf83f`): all 7 brokers raise `MissingBrokerField`/`InstrumentNotFound` instead of zero defaults; cancel re-fetches the order.
-- **FFI** `tantra-ffi` 0009 (`3b4511b`, `2d5d9b3`): `RunSummary(processed)`, deadline/signals, required `ts_iso`, no zero-price market fills.
-- **Gate**: `make data-gate` (`scripts/check-fabricated-data.sh`, `1743f44`).
-- **Verification**: targeted test binaries per repo green (runtime `options_chain*`/`openapi_conformance`/`client_contract`; ui-core/tui/cli strategy tests; ui-web `npm test` 254 + `tsc` + lint; adapters `pytest` 295 + `mypy --strict`; ffi `runner_tests` + `pytest` 549); `make prod` green for runtime, ui, ffi. Not run: full `make test` suites and `next build` (user's `next dev` was running).
+- **Core** `95b1675`: `tantra_core::SecretString` (redacted `Debug`/`Display`, no `Serialize`, zeroize on drop) — the one secret type for exec, market and agent (L0, no lateral edges).
+- **Exec** 0007 `92dd2fa` (credentials, session tokens, executor/feed tokens, TOTP key), 0012 `c7879cc`/`abe3b8d` (`TANTRA_{BROKER}_{FIELD}[_FILE]` with deprecated `HONBA_*` alias, `FileCredentialStore`, `SessionStore` + ChaCha20-Poly1305 `EncryptedFileSessionStore` via `SessionManager::with_session_store`). Follow-up gap `exec 0016` (Vault store).
+- **Market** 0016 `a35f767`: `SecretString` `TokenProvider`, pooled snapshot client with 10 s timeout, 401/403 → `Auth`, 429 → `MdError::RateLimited`. Follow-up gap `market 0021` (quote rate limit).
+- **Agent** 0015 `c643684`/`2074ca0`: redacted provider key, request/response/SSE-line/tool-arg caps, 5xx bodies kept.
+- **Adapters** 0015 `9360b1c`/`d7e6a54`: `SecretStr` credentials, scrubbed repr/exceptions, `TANTRA_*` env loading, credential-file permission check.
+- **Verification**: per-repo fmt/clippy `-D warnings` + targeted test binaries green (exec-auth all binaries, market core/zerodha/dhan, agent-llm, adapters `pytest` 305 + `mypy --strict`); `make prod` green for core, exec, market, agent; `cargo check --workspace --profile prod` green for runtime, ffi, ui. Not run: full `make test` suites.
 
-## Prior Batches (2026-11-28..2026-12-02, collapsed per `.agents/rules/handoff-hygiene.md`)
+## Prior Batches (2026-11-28..2026-12-03, collapsed per `.agents/rules/handoff-hygiene.md`)
 
+- **Root gap `0012` (no fabricated data as real, 2026-12-03)**: runtime `ed447c7`, ui-web `01361fe`, ui `7d9fa39`, adapters `64cf83f`, ffi `3b4511b`/`2d5d9b3`, gate `make data-gate` `1743f44`.
 - **Plan `0025` Phase 6 + `0019 P2.2` (`50 → 44`, 2026-12-02)**: ADR `0001 §4.2` revised; 5 zero-consumer facades retired (`tantra-market` `be06375`, `tantra-exec` `5f33b5b`, `tantra-runtime` `237f1c2`, `tantra-agent` `e31fea6`); plan 0025 retired into `docs/plans/README.md`.
 - **Plan `0025` Phase 5 + `0019 P4.1` (`57 → 50`, 2026-12-02)**: Moved `Decimal` India `segments`/`statutory` cost tables into `tantra-ledger::journal` (fixing L1→L2 DAG inversion) and unified `tantra-ledger` (`1631948`); folded `tantra-exec-slicer` → `tantra-exec-router::slicer` (`95fd78e`); feature-gated `tantra-runtime-api::client` (`1ed3517`); updated consumers (`e6fa36e`, `35a7e89`, `222df6c`, `cb55d99`); retired implemented plans (`data 0009` `c877cef`, `agent 0018/0020` `35a7e89`, `ui 0010` `cb55d99`).
 - **Plan `0025` Phases 0–4 (Tier A: `72 → 57`, 2026-12-01..02)**: `tantra-runtime` `dc8aa6e`/`6bbf0a5`, `tantra-market` `115e40e`/`9f8f9b3`, `tantra-agent` `c0f767a`/`f2aae91`/`fc3cbd1`, `tantra-runtime` `9e6cfeb`/`1f4107b`, `tantra-ui` `b26dc04`/`fbe6bd6`, `tantra-ui-web` `30982b9`.
@@ -29,6 +29,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 ## Operating Invariants
 - Toolchain: `cargo 1.97.1` / `rustc 1.97.1`; edition 2024, `rust-version = "1.85"`; canonical build profile is always `prod` (`--profile prod` / `make prod`). Run heavy Cargo builds/tests **one workspace at a time** (with `.venv/bin` on `PATH` for `tantra-cli` `test_run_ask_backtest_synthesis`).
 - Zero inline `#[test]` / `#[cfg(test)]` in `src/**/*.rs` (Parallel Test Directory Rule).
+- Secrets: Rust holds credentials/tokens/API keys in `tantra_core::SecretString` (expose only at the header/payload/storage boundary); Python adapters use `pydantic.SecretStr`. Credential env contract is `TANTRA_{BROKER}_{FIELD}` with `_FILE` precedence (Rust and Python alike).
 - Wire compatibility: `Price`/`Quantity` remain string-encoded decimals (`serde-with-str`); `-0.00` parses to `Decimal::ZERO` semantics.
 - All `.agents/rules/`, `.agents/config/project-settings.json`, and `.agents/checklists/` are binding workspace-wide.
 - Plan & Gap discipline: cite upstream `docs/{plans,gaps}/XXXX-*.md` at stubs/fallbacks; clean up completed docs and update indexes on closure.

@@ -30,4 +30,4 @@ An order placed through the Python adapter can map product, order type or validi
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); overlaps 0019 P2.4 (adapters boilerplate) and 0019 P4.5 (Python models to wheel).
-- Other root gaps: 0010 (closed), [0011](0011-secrets-leak-debug-logs-urls.md), [0013](0013-risk-gate-single-shared-fail-closed.md).
+- Other root gaps: 0010 (closed), 0011 (closed), [0013](0013-risk-gate-single-shared-fail-closed.md).
