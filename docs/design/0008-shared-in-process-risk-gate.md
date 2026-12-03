@@ -51,3 +51,6 @@ next to `tantra-risk`'s (20).
 - Trading-day rollover (resetting loss/OTR at session start) is still `tantra-risk` gap 0009. Until it
   closes, the runtime picks `RestoreScope` by comparing the snapshot's IST date to today's.
 - Who may resume a halt (operator identity, audit record) is still `tantra-risk` gap 0011.
+- `OtrTracker`'s sliding-window events are not serialized, so a `Full` restore keeps the cumulative
+  OTR counts but starts the 1-minute / 5-minute enforcement windows empty. A restart within a window
+  can therefore admit up to one window of extra order actions.
