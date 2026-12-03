@@ -4,7 +4,7 @@ REPOS := tantra-core tantra-risk tantra-ledger tantra-market tantra-exec tantra-
 SSH_SOCK := $(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR),/run/user/$(shell id -u))/ssh-agent.sock
 export SSH_AUTH_SOCK ?= $(SSH_SOCK)
 
-.PHONY: default build build-dev build-prod build-release build-debug dev prod release debug check check-dev check-prod test fmt clippy clean prepare api-gate
+.PHONY: default build build-dev build-prod build-release build-debug dev prod release debug check check-dev check-prod test fmt clippy clean prepare api-gate data-gate
 
 # Default build is 'prod' (no debug build unless asked for specifically)
 default: prod
@@ -42,6 +42,11 @@ test:
 api-gate:
 	@scripts/check-api-paths.sh
 	@python3 tantra-docs/scripts/gen_api_reference.py --check && echo "api reference: OK (matches openapi.v2.json)"
+
+# Root gap 0012 CI gate: non-test source must not reintroduce fabricated market data
+# (synthetic bars, zero stand-ins for missing values, invented tool results).
+data-gate:
+	@scripts/check-fabricated-data.sh
 
 fmt:
 	@for r in $(REPOS); do (cd $$r && $(MAKE) fmt); done
