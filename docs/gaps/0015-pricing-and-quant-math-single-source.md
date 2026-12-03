@@ -34,4 +34,4 @@ The same input yields different p-values and greeks per surface (differences up 
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); 0019 P4.2 covers only the analytics erf/CDF and metrics move to `tantra-core::analytics`, not pricing, ui-core, ffi or TS copies.
-- Other root gaps: [0012](0012-fabricated-data-presented-as-real.md), [0016](0016-indicator-golden-parity-suite.md).
+- Other root gaps: 0012 (closed), [0016](0016-indicator-golden-parity-suite.md).

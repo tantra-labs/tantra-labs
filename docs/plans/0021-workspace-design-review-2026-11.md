@@ -45,7 +45,7 @@ The five critical gaps:
 |---|---|---|---|
 | 0010 | End-to-end order idempotency and unknown-outcome handling (closed 2026-12-02) | `tantra-exec` (+ ledger exec-id dedupe) | critical |
 | [0011](../gaps/0011-secrets-leak-debug-logs-urls.md) | Secrets leak via `Debug`, logs and URLs | `tantra-exec` secret types | high |
-| [0012](../gaps/0012-fabricated-data-presented-as-real.md) | Fabricated or synthetic data presented as real | each producing repo (`PortError::unavailable`) | high |
+| 0012 | Fabricated or synthetic data presented as real (closed 2026-12-03; follow-ups `tantra-ui` 0014, `tantra-exec` 0015) | each producing repo (`PortError::unavailable`) | high |
 | [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md) | Risk gate not single, shared or fail-closed | `tantra-risk` | critical |
 | [0014](../gaps/0014-unified-financial-enums-and-position-model.md) | Unified financial enums and position model | `tantra-core` + `tantra-ledger-portfolio` | high |
 | [0015](../gaps/0015-pricing-and-quant-math-single-source.md) | Pricing and quant math single source | `tantra-core::analytics`, `tantra-market-pricing` | high |

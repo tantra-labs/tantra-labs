@@ -41,4 +41,4 @@ Scenario: the exchange price-band feed is briefly empty at open; the engine skip
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); overlaps 0019 P4.2 only for analytics, not risk checks.
-- Other root gaps: 0010 (closed), [0012](0012-fabricated-data-presented-as-real.md).
+- Other root gaps: 0010 (closed), 0012 (closed).
