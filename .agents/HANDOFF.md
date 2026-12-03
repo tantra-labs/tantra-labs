@@ -4,6 +4,11 @@
 Date: 2026-12-03 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
+## Risk gate (root gap `0013`, ADR [`0008`](../docs/design/0008-shared-in-process-risk-gate.md)) — narrowed, open (2026-12-03)
+
+- **State**: one `SharedRiskEngine` per process (REST, chat, MCP, exec gate); snapshot persisted and restored restrictively; REST `/trading-state` is the engine kill switch; `RiskGatedExecutor` gates modify / bracket entry / stop widening; price bands (`tantra-data` `reference/price_bands` via `tantra-market`) and freeze limits load into it (FailClosed when bands exist); Python `tantra.risk.RiskEngine` is the native engine; `BaseRestAdapter` refuses live orders unless `allow_live`.
+- **Remaining** (see root gap 0013): ffi 0003 (bind other risk types) / 0006 (non-risk parity), strategies 0009 + runtime 0055 (real order gateway), agent 0019 (clock reads), runtime 0054 (manual NSE verification: `tantra-data ingest-price-bands`, then `/health` `risk.price_bands_loaded`), exec 0017 (slicer freeze catalog duplicate), tantra-risk 0008/0009/0011/0015.
+
 ## Latest Batch — Root Gap `0011` Closed: Credentials and Tokens No Longer Leak (2026-12-03)
 
 - **Core** `95b1675`: `tantra_core::SecretString` (redacted `Debug`/`Display`, no `Serialize`, zeroize on drop) — the one secret type for exec, market and agent (L0, no lateral edges).
