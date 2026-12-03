@@ -72,8 +72,10 @@ check "options-chain zero stand-in" \
   '\b(oi|oi_change_pct|ltp_change_pct|volume):\s*Decimal::ZERO' - \
   tantra-runtime/crates/tantra-runtime-api/src tantra-runtime/crates/tantra-runtime-api-rest/src
 
-# Not yet enforced: tantra-exec broker mappings `unwrap_or(Price::ZERO)` — tantra-exec gap 0015
-# adds that pattern (with an allow-list for documented wire zeros) when it closes.
+# 7. Broker mappings: missing wire price/quantity defaulted to zero (tantra-exec 0015, closed).
+check "broker mapping zero default" \
+  'unwrap_or\((tantra_core::)?(Price|Quantity)::ZERO\)' - \
+  tantra-exec/crates/tantra-exec-zerodha/src tantra-exec/crates/tantra-exec-upstox/src tantra-exec/crates/tantra-exec-angelone/src
 
 if [[ $status -eq 0 ]]; then
   echo "fabricated-data gate: OK"
