@@ -1,6 +1,6 @@
 # HANDOFF — tantra-labs
 
-**Status**: Root Plan `0025` (**Crate Consolidation & Boundary Rationalization**, Phases `0–6`, `72 → 44` Crates) **COMPLETE (2026-12-01..02; recorded in [`docs/plans/README.md`](../docs/plans/README.md))**; Root Plan [`docs/plans/0024`](../docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) **Phases 0–3 COMPLETE, Phase 4 built (verification pending, root gap `0033`)** + **`tantra-ui-web` Derivatives Lab Atomic Design Suite** shipped; **Plan `0024` Phase 5** (golden E2E UC1–UC3 over ACP/MCP, `tantra-docs` `0007`) is the next build.
+**Status**: Root Plan `0025` (**Crate Consolidation & Boundary Rationalization**, Phases `0–6`, `72 → 44` Crates) **COMPLETE (2026-12-01..02; recorded in [`docs/plans/README.md`](../docs/plans/README.md))**; Root Plan [`docs/plans/0024`](../docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) **Phases 0–3 and 5 COMPLETE, Phase 4 built (verification pending, root gap `0033`)** + **`tantra-ui-web` Derivatives Lab Atomic Design Suite** shipped; remaining work is the human verification pass.
 Date: 2026-12-03 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
@@ -29,7 +29,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 ## Immediate Next Step
 0. **Root 0012 follow-up** (high): `tantra-ui` gap 0014 (narrowed: `tantra ask` portfolio backtests now return an explicit unavailable error; remaining work is wiring `POST /api/v2/backtests` over real lakehouse bars). Restart the running `tantra serve` (:8000) so the UI sees the new options-chain contract.
 1. **Plan `0024` Phase 4**: nothing left to build — the UC1–UC3 workbench is implemented (`tantra-ui-web` gap `0088`, e2e `6d01a8b`). Human runs the root gap `0033` manual checklist (runtime tests one binary at a time); then close `0088` and index plans `tantra-ui-web 0019` / `tantra-ui 0012` (their header status lines are stale). Provider-first optional slices: `tantra-runtime` `0051` (re-verify route, enables the disabled drawer button), `0049` (blocked on `tantra-agent` `0027`).
-2. **Plan `0024` Phase 5**: `tantra-docs` `0007` + golden E2E replay identical across ACP and MCP.
+2. **Open observation** (file as a `tantra-agent`/`tantra-runtime` gap if confirmed): dossiers published via the real ACP server carry `session = None` (the headless chat path carries a session); see `tantra-agent-mcp/tests/research_workflow_replay.rs` ACP assertions.
 
 ## Operating Invariants
 - Toolchain: `cargo 1.97.1` / `rustc 1.97.1`; edition 2024, `rust-version = "1.85"`; canonical build profile is always `prod` (`--profile prod` / `make prod`). Run heavy Cargo builds/tests **one workspace at a time** (with `.venv/bin` on `PATH` for `tantra-cli` `test_run_ask_backtest_synthesis`).
