@@ -8,7 +8,11 @@
 
 **Product enums — fixed 2026-12-05** (tantra-core `Product` in `tantra-core`, ledger re-export, exec `ProductCodes` ACL): one canonical `tantra_core::Product {Delivery, Intraday, Normal, Mtf, CoverOrder, BracketOrder}`; ledger `portfolio::Product` is a re-export; exec-core `ProductType` is gone, broker tokens live in the `ProductCodes` trait (lossless-or-`None`/`Rejected`, cover/bracket have no token); journal `ProductType` is a documented charge-segment view (`TryFrom<Product>`, `Normal` has no lossless segment). Legacy serde names (`cnc_delivery`, `Delivery`, ...) still deserialize.
 
-**Still open — position/lot/account models**: Position, lot and account state appear at least five times: `PositionRecord` in `tantra-ledger/.../repository.rs:105`, `tantra-core/src/portfolio.rs:39`, `tantra-runtime-api/src/wire.rs:756`, (backtest private add-support fork removed 2026-12-05: engine now calls ledger `AccountState::apply_position_fill`; paper `AccountState` removed 2026-12-05: the paper exchange delegates to ledger `AccountState::apply_order_fill`), plus Python copies in `tantra-ffi/python/tantra/{position,portfolio,order_state}.py`. `TaxLot.lot_id` is now a typed `LotId` (core + ledger, 2026-12-05). Position DTOs are not derived from core via `schemars`. Remaining steps below: 1 (Position/TaxLot/`LotId`), 2, 4, 5, 6.
+**Position/lot models — fixed 2026-12-05** (tantra-core `957e06d`, ledger `92e26fa`, runtime `6433bb1`, ui-web `889238a`): core owns `TaxLot`, `MatchedLot` and `PositionRecord` (ledger re-exports them); `GET /positions` returns core `PortfolioPosition` (wire `Position` removed; schema key `Position` kept; UI `api-schema.d.ts` regenerated); backtest/paper already on ledger `AccountState`. The wire `PortfolioPosition` in tantra-runtime-api is a distinct account-valued projection for `GET /portfolio/positions` and stays.
+
+**Golden fixture — landed 2026-12-05** (ledger `6c6b81f`, ffi `2ceefd0`/`df20079`): `golden_fill_sequence.json` is consumed by a ledger test and pytest. Python `Position` diverges on 3 of 6 cases (0.01 avg-price quantize; avg zeroed when flat), strict-xfailed and tracked in [tantra-ffi 0014](../../tantra-ffi/docs/gaps/0014-python-position-wheel-binding.md).
+
+**Still open**: step 5 (Python models come from the wheel, i.e. tantra-ffi 0014 + 0006), plus step 6 consumers in backtest/paper tests (runtime) — the fixture exists but only ledger and pytest replay it.
 
 | Repo tracker | Severity | What it covers |
 |---|---|---|
