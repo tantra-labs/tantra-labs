@@ -6,7 +6,9 @@
 
 ## What's stubbed or hardcoded
 
-The same financial concepts are modelled several times with different shapes. There are three `Product` enums: `Product{Delivery,Intraday,CoverOrder,BracketOrder}` in `tantra-core` portfolio, `ProductType{Delivery,Intraday,Options,Futures}` in the ledger journal, and `ProductType{CncDelivery,MisIntraday,NrmlDerivative,MtfMargin}` in exec-core. Position, lot and account state appear at least five times: `PositionRecord` in `tantra-ledger/.../repository.rs:105`, `tantra-core/src/portfolio.rs:39`, `tantra-runtime-api/src/wire.rs:756`, `tantra-runtime-backtest/src/engine.rs:105`, and `AccountState` in `tantra-exec-paper/src/paper.rs:55`, plus Python copies in `tantra-ffi/python/tantra/{position,portfolio,order_state}.py`. `TaxLot.lot_id` is a `String`. (`Money::notional` hard-coding INR was fixed by tantra-core 0008.) Position DTOs are not derived from core via `schemars`.
+**Product enums — fixed 2026-12-05** (tantra-core `Product` in `tantra-core`, ledger re-export, exec `ProductCodes` ACL): one canonical `tantra_core::Product {Delivery, Intraday, Normal, Mtf, CoverOrder, BracketOrder}`; ledger `portfolio::Product` is a re-export; exec-core `ProductType` is gone, broker tokens live in the `ProductCodes` trait (lossless-or-`None`/`Rejected`, cover/bracket have no token); journal `ProductType` is a documented charge-segment view (`TryFrom<Product>`, `Normal` has no lossless segment). Legacy serde names (`cnc_delivery`, `Delivery`, ...) still deserialize.
+
+**Still open — position/lot/account models**: Position, lot and account state appear at least five times: `PositionRecord` in `tantra-ledger/.../repository.rs:105`, `tantra-core/src/portfolio.rs:39`, `tantra-runtime-api/src/wire.rs:756`, `tantra-runtime-backtest/src/engine.rs:105`, and `AccountState` in `tantra-ledger/.../portfolio.rs:1072` and `tantra-exec-paper/src/paper.rs:55`, plus Python copies in `tantra-ffi/python/tantra/{position,portfolio,order_state}.py`. `TaxLot.lot_id` is a `String`. Position DTOs are not derived from core via `schemars`. Remaining steps below: 1 (Position/TaxLot/`LotId`), 2, 4, 5, 6.
 
 | Repo tracker | Severity | What it covers |
 |---|---|---|
@@ -17,13 +19,13 @@ The same financial concepts are modelled several times with different shapes. Th
 
 ## Why
 
-A position opened under one `Product` meaning cannot be mapped losslessly to another: CNC/MIS/NRML versus Delivery/Intraday/Options/Futures drop information, so margin and tax treatment can differ between backtest, paper and live. Duplicate position logic in backtest and paper means PnL differs from the ledger for the same fills. Binding rules: `.agents/rules/interface-first-and-modularity.md` §1.4 (do not fork order/position types) and the single-source DTO rule in `AGENTS.md` §3.
+Duplicate position logic in backtest and paper means PnL differs from the ledger for the same fills. Binding rules: `.agents/rules/interface-first-and-modularity.md` §1.4 (do not fork order/position types) and the single-source DTO rule in `AGENTS.md` §3.
 
 ## How to close it
 
-1. `tantra-core`: define one canonical `Product`, `Position`, `TaxLot` (typed `LotId`) and currency-checked `Money` (done: core 0008); derive wire DTOs with `schemars` (0008).
+1. `tantra-core`: (`Product` done) define one canonical `Position`, `TaxLot` (typed `LotId`) and currency-checked `Money` (done: core 0008); derive wire DTOs with `schemars` (0008).
 2. `tantra-ledger`: `PositionRecord` and journal `ProductType` become views over the core types; `Portfolio::apply_fill` is the only position-mutation path.
-3. `tantra-exec`: map broker-specific products (CNC/MIS/NRML/MTF) to core `Product` in the ACL, with a lossless-or-error mapping.
+3. ~~`tantra-exec` product ACL~~ — done (`ProductCodes`).
 4. `tantra-runtime`: wire DTO re-exports core types; backtest and paper call `Portfolio::apply_fill` instead of private models.
 5. `tantra-ffi`: Python models come from the wheel; keep a thin typed wrapper with parity vectors (0006).
 6. Golden fixtures: a fill sequence with expected positions/lots/PnL consumed by ledger, backtest, paper and pytest.
