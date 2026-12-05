@@ -28,17 +28,23 @@ The risk gate is meant to be the one non-bypassable path for every order. Today 
 | Native `tantra.risk.RiskEngine`, no auto-register, golden vectors — 0003/0006 (narrowed) | `fac0343` | tantra-ffi |
 | `LiveContext` partial fills / events / cancel / resync, advisory bridges — 0009 (narrowed) | `c81cdba` | tantra-strategies |
 | Duplicated sizing and helpers — 0011 | `7351573` | tantra-strategies |
+| Bounded OTR windows and fail-closed capacity caps; gap 0008 closed | `65528a7`, `e2d360b` | tantra-risk |
+| IST trading-day rollover, halt-cause split, per-algo daily loss, `session_day` snapshot — 0009 (items 1-4, 6) | `9029093`, `5afe48e` | tantra-risk |
+| Alloc-free fast-path test, gated tracing, CI workflow (unrun) — 0015 (items 1-4) | `941f3e4` | tantra-risk |
+| Audited `_by` APIs, `RiskGate`/`RiskControl`, observer — 0011 (additive) | `1e28fd1` | tantra-risk |
+| `RiskLimits` bound, `RiskEngine(limits)` — 0003 | `b6de07d` | tantra-ffi |
+| Risk golden order-rate and OTR cases — 0006 (risk part) | `2fbe46f` | tantra-ffi |
 
 **Remaining**
 
 | Tracker | Severity | What is left |
 |---|---|---|
-| [tantra-ffi 0003](../../tantra-ffi/docs/gaps/0003-python-risk-never-uses-native-engine.md) | high | Bind `RiskLimits`, `TradingState`, `RiskStage`, `Command`, `RiskDecision`; delete `_native_attr` / `_POSITION_EPS` fallbacks |
-| [tantra-ffi 0006](../../tantra-ffi/docs/gaps/0006-python-fallback-parity-vectors.md) | high | Non-risk parity (position, sizing, options, indicators, metrics, quant); freeze and OTR golden cases |
+| [tantra-ffi 0003](../../tantra-ffi/docs/gaps/0003-python-risk-never-uses-native-engine.md) | high | Migrate the `tantra-examples` runner off `check_state` / `TradingState` / `RiskStage`, then retire those names and the `_native_attr` / `_POSITION_EPS` fallbacks (no Rust counterpart) |
+| [tantra-ffi 0006](../../tantra-ffi/docs/gaps/0006-python-fallback-parity-vectors.md) | high | Non-risk parity (position, sizing, options, indicators, metrics, quant); freeze golden cases (blocked by tantra-risk 0016) |
 | [tantra-strategies 0009](../../tantra-strategies/docs/gaps/0009-live-context-parity.md) | high | Resting stops, real order gateway (runtime 0055), host-driven fills, bridge simulator |
 | [tantra-agent 0019](../../tantra-agent/docs/gaps/0019-fail-closed-approval-gate-and-clock.md) | medium | Clock reads in stores/memory |
 | [tantra-runtime 0054](../../tantra-runtime/docs/gaps/0054-risk-reference-verification.md) | medium | Real NSE ingest + serve run, freeze-wins fixture, F&O dynamic band source, daily ingest scheduling |
-| tantra-risk 0008 / 0009 / 0011 / 0015 | medium | Bounded rate windows, trading-day rollover, operator audit/encapsulation, latency CI gate (not part of this slice) |
+| tantra-risk 0009 / 0011 / 0015 / 0016 | medium | 0009: unify cumulative vs windowed OTR; 0011: private fields and removal of unaudited resume (needs runtime, agent-mcp, ffi migrated first), stricter breach resume, `on_refusal` wiring; 0015: CI run, measured p99.99, route REST/actors to `check_order_fast`; 0016: `freeze_limits` string-key serde (0008 closed `e2d360b`) |
 | [tantra-exec 0017](../../tantra-exec/docs/gaps/0017-slicer-freeze-catalog-duplicates-risk-gate.md) | medium | Slicer `FreezeLimitCatalog` duplicates the gate's `freeze_limits`; also unfiled: REST `orders.rs` lot/tick/collar rules and paper MIS |
 
 ## Why
