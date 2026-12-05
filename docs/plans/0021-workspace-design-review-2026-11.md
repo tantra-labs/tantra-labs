@@ -47,7 +47,7 @@ The five critical gaps:
 | 0011 *(closed 2026-12-03)* | Secrets leak via `Debug`, logs and URLs | `tantra-exec` secret types | high |
 | 0012 | Fabricated or synthetic data presented as real (closed 2026-12-03; follow-ups `tantra-ui` 0014, `tantra-exec` 0015) | each producing repo (`PortError::unavailable`) | high |
 | [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md) | Risk gate not single, shared or fail-closed | `tantra-risk` | critical |
-| [0014](../gaps/0014-unified-financial-enums-and-position-model.md) | Unified financial enums and position model | `tantra-core` + `tantra-ledger-portfolio` | high |
+| 0014 (closed) | Unified financial enums and position model | `tantra-core` + `tantra-ledger-portfolio` | high |
 | [0015](../gaps/0015-pricing-and-quant-math-single-source.md) | Pricing and quant math single source | `tantra-core::analytics`, `tantra-market-pricing` | high |
 | [0016](../gaps/0016-indicator-golden-parity-suite.md) | Indicator golden-parity suite | `tantra-strategies` (`tantra_library`) | high |
 | [0017](../gaps/0017-broker-integration-consolidation.md) | Broker integration consolidation | `tantra-exec-*` / `tantra-market-*` | high |
@@ -125,7 +125,7 @@ The five critical gaps:
 **Gate**: per-repo gates green (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, targeted `cargo test -p <crate> --test <bin> --profile prod`, `make prod`; Python `ruff`, `mypy --strict`, `pytest -q`); restart-safe order state demonstrated.
 
 **Wave 2 — de-duplication and contracts**
-Root [0014](../gaps/0014-unified-financial-enums-and-position-model.md)–[0019](../gaps/0019-calendar-instrument-master-corporate-actions-sources.md), [0021](../gaps/0021-simulation-fill-model-unification.md), [0022](../gaps/0022-canonical-openapi-and-generated-clients.md), [0029](../gaps/0029-generated-artifact-drift.md), sequenced with 0019 P4.x (see §3).
+Root 0014 (closed)–[0019](../gaps/0019-calendar-instrument-master-corporate-actions-sources.md), [0021](../gaps/0021-simulation-fill-model-unification.md), [0022](../gaps/0022-canonical-openapi-and-generated-clients.md), [0029](../gaps/0029-generated-artifact-drift.md), sequenced with 0019 P4.x (see §3).
 
 **Gate**: each family in §2.2 has one owner and no surviving copy; golden-parity and OpenAPI drift checks run in CI.
 
