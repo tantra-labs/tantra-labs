@@ -1,6 +1,6 @@
 # 0015 — Pricing and quant math single source
 
-**Status**: open
+**Status**: open — partially closed 2026-12-05: steps 1 and 3 done (core `analytics::special` f64 `erf`/`norm_cdf`/`norm_inv`, tantra-core 967b60f; four Rust CDF copies deleted in tantra-agent e98c97d and tantra-ui 35ee5e9). Remaining: 2 (pricing/Black-76; `tantra-market-pricing` crate not found at the path cited), 4–7, Decimal wire scale (core 0010). Note: `rust_decimal` `norm_cdf` is only accurate to ~1e-7 in the tails (z≈3.5), so the f64 libm version is the reference; the proptest tolerance is 2e-6, not 1e-9.
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
 **Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
 
