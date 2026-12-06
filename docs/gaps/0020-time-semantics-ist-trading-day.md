@@ -26,7 +26,7 @@ same instant maps to different trading days depending on which repo reads it.
 | [runtime 0032](../../tantra-runtime/docs/gaps/0032-jobs-single-runner-and-ist-cron.md) | high | UTC-only cron, single JSON registry |
 | [ui-web 0087](../../tantra-ui-web/docs/gaps/0087-ist-dates-and-ids.md) | medium | UTC/browser-local "today"; `Math.random` ids |
 | [adapters 0016](../../tantra-adapters/docs/gaps/0016-timestamp-normalisation.md) | medium | Naive datetimes, mixed IST/UTC |
-| [data 0033](../../tantra-data/docs/gaps/0033-as-of-ist-clock.md) | medium | `date.today()` stamps `as_of_ist` |
+| ~~data 0033~~ *(closed 2026-12-06, `e7154b5`)* | medium | `ist_today(clock)` + `Clock` port, naive-datetime rejection, ruff `DTZ` enabled |
 
 ## Why
 

@@ -1,0 +1,72 @@
+name: Reusable Rust Repo CI
+
+on:
+  workflow_call:
+    inputs:
+      repo:
+        description: "Submodule directory name (e.g. tantra-core, tantra-runtime)"
+        required: true
+        type: string
+      run_prod:
+        description: "Also run `make -C <repo> prod` verification"
+        required: false
+        type: boolean
+        default: true
+      msrv:
+        description: "Also check MSRV 1.85 compatibility (for L0/L1 foundational crates)"
+        required: false
+        type: boolean
+        default: false
+      run_deny:
+        description: "Run cargo-deny advisory & license checks"
+        required: false
+        type: boolean
+        default: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTC_WRAPPER: sccache
+  SCCACHE_GHA_ENABLED: "true"
+
+jobs:
+  check-and-test:
+    name: "${{ inputs.repo }} (check / test / prod)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout superproject + siblings over HTTPS
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+      - name: Rust cargo cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "${{ inputs.repo }}"
+      - name: Format & Clippy & Tests (prod profile)
+        run: |
+          make -C "${{ inputs.repo }}" check
+          make -C "${{ inputs.repo }}" test
+      - name: Build canonical prod artifacts
+        if: ${{ inputs.run_prod }}
+        run: make -C "${{ inputs.repo }}" prod
+      - name: Cargo deny (advisories, licenses, bans)
+        if: ${{ inputs.run_deny }}
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check --config deny.toml
+          manifest-path: "${{ inputs.repo }}/Cargo.toml"
+
+  msrv:
+    name: "${{ inputs.repo }} (MSRV 1.85)"
+    if: ${{ inputs.msrv }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@1.85
+      - run: cargo check --manifest-path "${{ inputs.repo }}/Cargo.toml" --workspace --locked --profile prod

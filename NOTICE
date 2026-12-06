@@ -1,0 +1,19 @@
+Tantra Labs (व्यापार)
+Copyright (C) 2026 Tantra Labs Contributors
+
+This superproject and its Rust platform services, crates, and FFI wheel (`tantra`)
+are licensed under the GNU Affero General Public License v3.0 or later
+(SPDX-License-Identifier: AGPL-3.0-or-later). See `LICENSE` for the full text.
+
+Individual Python packages (`tantra-data`, `tantra-adapters`, `tantra-strategies`,
+`tantra-examples`) and `tantra-ui-web` carry `MIT` LICENSE files for their
+standalone pure-Python/TypeScript sources; when packaged or distributed together
+with the AGPL-3.0 `tantra` FFI extension or runtime services, the combined work
+is subject to the terms of AGPL-3.0-or-later.
+
+Documentation (`tantra-docs`) is licensed under Creative Commons Attribution
+4.0 International (CC-BY-4.0), with embedded code examples under MIT.
+
+See `THIRD_PARTY_NOTICES.md` and `docs/design/0009-licensing-and-attribution.md`
+for full third-party attributions, including non-commercial (CC BY-NC-SA)
+reference acknowledgements.

@@ -1,42 +1,42 @@
 [submodule "tantra-core"]
 	path = tantra-core
-	url = git@github.com-dev:tantra-labs/tantra-core.git
+	url = https://github.com/tantra-labs/tantra-core.git
 [submodule "tantra-ledger"]
 	path = tantra-ledger
-	url = git@github.com-dev:tantra-labs/tantra-ledger.git
+	url = https://github.com/tantra-labs/tantra-ledger.git
 [submodule "tantra-risk"]
 	path = tantra-risk
-	url = git@github.com-dev:tantra-labs/tantra-risk.git
+	url = https://github.com/tantra-labs/tantra-risk.git
 [submodule "tantra-market"]
 	path = tantra-market
-	url = git@github.com-dev:tantra-labs/tantra-market.git
+	url = https://github.com/tantra-labs/tantra-market.git
 [submodule "tantra-exec"]
 	path = tantra-exec
-	url = git@github.com-dev:tantra-labs/tantra-exec.git
+	url = https://github.com/tantra-labs/tantra-exec.git
 [submodule "tantra-runtime"]
 	path = tantra-runtime
-	url = git@github.com-dev:tantra-labs/tantra-runtime.git
+	url = https://github.com/tantra-labs/tantra-runtime.git
 [submodule "tantra-agent"]
 	path = tantra-agent
-	url = git@github.com-dev:tantra-labs/tantra-agent.git
+	url = https://github.com/tantra-labs/tantra-agent.git
 [submodule "tantra-ffi"]
 	path = tantra-ffi
-	url = git@github.com-dev:tantra-labs/tantra-ffi.git
+	url = https://github.com/tantra-labs/tantra-ffi.git
 [submodule "tantra-ui"]
 	path = tantra-ui
-	url = git@github.com-dev:tantra-labs/tantra-ui.git
+	url = https://github.com/tantra-labs/tantra-ui.git
 [submodule "tantra-strategies"]
 	path = tantra-strategies
-	url = git@github.com-dev:tantra-labs/tantra-strategies.git
+	url = https://github.com/tantra-labs/tantra-strategies.git
 [submodule "tantra-adapters"]
 	path = tantra-adapters
-	url = git@github.com-dev:tantra-labs/tantra-adapters.git
+	url = https://github.com/tantra-labs/tantra-adapters.git
 [submodule "tantra-data"]
 	path = tantra-data
-	url = git@github.com-dev:tantra-labs/tantra-data.git
+	url = https://github.com/tantra-labs/tantra-data.git
 [submodule "tantra-examples"]
 	path = tantra-examples
-	url = git@github.com-dev:tantra-labs/tantra-examples.git
+	url = https://github.com/tantra-labs/tantra-examples.git
 [submodule "tantra-docs"]
 	path = tantra-docs
-	url = git@github.com-dev:tantra-labs/tantra-docs.git
+	url = https://github.com/tantra-labs/tantra-docs.git

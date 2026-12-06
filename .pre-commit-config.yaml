@@ -1,0 +1,34 @@
+repos:
+  - repo: local
+    hooks:
+      - id: parallel-tests-dir
+        name: Enforce parallel tests/ (no #[cfg(test)] in src/)
+        entry: bash -c 'if rg -n "#\[cfg\(test\)\]" tantra-*/crates/*/src tantra-*/src --glob "!**/target/**" 2>/dev/null; then exit 1; fi'
+        language: system
+        pass_filenames: false
+
+      - id: api-path-gate
+        name: Canonical /api/v2 path gate
+        entry: bash scripts/check-api-paths.sh
+        language: system
+        pass_filenames: false
+
+      - id: fabricated-data-gate
+        name: Fabricated market-data guard
+        entry: bash scripts/check-fabricated-data.sh
+        language: system
+        pass_filenames: false
+
+      - id: ruff-check
+        name: Python lint (ruff)
+        entry: .venv/bin/ruff check tantra-adapters tantra-data tantra-strategies tantra-examples
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      - id: ruff-format
+        name: Python format (ruff)
+        entry: .venv/bin/ruff format --check tantra-adapters tantra-data tantra-strategies tantra-examples
+        language: system
+        pass_filenames: false
+        types: [python]

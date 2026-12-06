@@ -1,0 +1,104 @@
+name: Workspace CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  hygiene-and-policy:
+    name: Workspace Policy & Hygiene Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Check API path gate (/api/v2 only)
+        run: bash scripts/check-api-paths.sh
+      - name: Check fabricated-data gate
+        run: bash scripts/check-fabricated-data.sh
+      - name: Enforce parallel tests/ rule (no #[cfg(test)] in src/)
+        run: |
+          if rg -n '#\[cfg\(test\)\]' tantra-*/crates/*/src tantra-*/src --glob '!**/target/**' 2>/dev/null; then
+            echo "ERROR: inline #[cfg(test)] found inside src/; move tests to parallel tests/ directory." >&2
+            exit 1
+          fi
+      - name: Enforce canonical TANTRA_ env prefix (no new legacy env vars)
+        run: |
+          if rg -n '\b(HONBA|QUANTCEPT|VYAAPAAR)_[A-Z0-9_]+' \
+            tantra-*/src tantra-*/crates tantra-*/tantra_* tantra-ui-web/src \
+            --glob '!**/target/**' --glob '!**/tests/**' --glob '!**/node_modules/**' 2>/dev/null; then
+            echo "ERROR: legacy env prefix found in runtime source; migrate to TANTRA_*." >&2
+            exit 1
+          fi
+      - name: Verify root LICENSE, NOTICE, and toolchain files
+        run: |
+          test -f LICENSE
+          test -f NOTICE
+          test -f THIRD_PARTY_NOTICES.md
+          test -f rust-toolchain.toml
+          test -f deny.toml
+          test -f requirements-lock.txt
+
+  docs:
+    name: Documentation Site Gate (tantra-docs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install docs dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r tantra-docs/requirements.txt -r tantra-docs/requirements-dev.txt
+      - name: Run tantra-docs strict check
+        run: make -C tantra-docs check
+
+  python-data:
+    name: Python Gate — tantra-data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+          pip install --no-deps -e ./tantra-data
+      - name: Verify tantra-data
+        working-directory: tantra-data
+        run: |
+          ruff check .
+          ruff format --check .
+          mypy --strict tantra_data
+          pytest -q tests
+
+  python-adapters:
+    name: Python Gate — tantra-adapters
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies & tantra-data
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+          pip install --no-deps -e ./tantra-data -e ./tantra-adapters
+      - name: Verify tantra-adapters
+        working-directory: tantra-adapters
+        run: |
+          ruff check .
+          ruff format --check .
+          PYTHONPATH=../tantra-ffi/python:. mypy --strict tantra_adapters
+          PYTHONPATH=../tantra-ffi/python:. pytest -q tests

@@ -27,6 +27,9 @@ registry. Distinct env names in `src`: 16 `TANTRA_`, 2 `HONBA_`, 1 `QUANTCEPT_`,
 | `tantra-agent/crates/tantra-agent-mcp/src/frontier.rs` | n/a | `HONBA_SEBI_COMPLIANCE`, `HONBA_ENV` |
 | `tantra-cli/src/args.rs` | n/a | `QUANTCEPT_LOG_LEVEL` |
 
+- **`tantra-data` (partial 2026-12-06)**: `tantra_data/config.py` (`DataSettings.from_env()` with `TANTRA_DATA_*` + TOML overlay) now centralizes CLI/store settings and replaces the standalone `TANTRA_DATA_DIR` read in `tantra_data/store/mutual_funds.py`.
+- **`tantra-docs` & root CI (partial 2026-12-06, Agent B)**: `tantra-docs/docs/operations/configuration.md` documents canonical `TANTRA_*` variables and root `.github/workflows/ci.yml` enforces the `rg` guard rejecting new `HONBA_`/`QUANTCEPT_`/`VYAAPAAR_` env names in runtime source.
+
 ## Why
 
 - A compliance toggle with a retired brand is easy to miss in a container environment; operators cannot enumerate

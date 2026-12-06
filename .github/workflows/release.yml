@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to verify (dry-run)"
+        required: false
+        default: "v0.1.0-rc1"
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  manifest-and-sbom:
+    name: Lockstep Submodule Manifest & Supply-Chain Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Record exact submodule SHAs & lockfile hashes
+        run: |
+          mkdir -p dist/manifest
+          git submodule status --recursive > dist/manifest/submodules.txt
+          sha256sum requirements-lock.txt tantra-docs/requirements.txt > dist/manifest/lockfile-sha256.txt
+          cat dist/manifest/submodules.txt
+          cat dist/manifest/lockfile-sha256.txt
+      - name: Upload release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: dist/manifest/
+
+  wheel-manylinux:
+    name: Build tantra Wheel (manylinux_2_28 / abi3-py310)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build abi3 wheel with maturin
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: tantra-ffi
+          command: build
+          args: --release --out dist --manylinux 2_28 --profile prod
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tantra-wheels
+          path: dist/*.whl
+      - name: Attest build provenance
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.whl
+
+  cli-binaries:
+    name: Build CLI & Server Binaries (prod profile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+      - name: Build tantra CLI (prod)
+        run: make -C tantra-ui prod
+      - name: Package binary + SHA-256
+        run: |
+          mkdir -p dist/bin
+          cp tantra-ui/target/prod/tantra dist/bin/tantra-linux-x86_64
+          sha256sum dist/bin/tantra-linux-x86_64 > dist/bin/SHA256SUMS
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tantra-cli-linux-x86_64
+          path: dist/bin/
+      - name: Attest binary provenance
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/bin/tantra-linux-x86_64

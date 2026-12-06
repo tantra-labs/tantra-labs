@@ -25,6 +25,8 @@
 | `Makefile` (root) `prepare` | n/a | Unpinned tool install |
 
 ## Why
+- **Wave 1 root/Python/docs progress (2026-12-06, Agent B)**: Added root `rust-toolchain.toml` (`1.97.1` + `wasm32-unknown-unknown`), `pyproject.toml` + `uv.lock` + `requirements-lock.txt`, `.pre-commit-config.yaml`, `mk/{python,rust}.mk`, and pinned `ruff`/`mypy`/`pytest` + Python `3.11`/`3.12` CI matrices in `tantra-data` and `tantra-adapters`. Rust `Cargo.lock` tracking, `PYO3_PYTHON` removal in `tantra-ffi`, and `tantra-ui-web` `.nvmrc`/`engines` remain.
+
 
 - `tantra-runtime`, `tantra-exec`, `tantra-ui` and `tantra-agent` produce deployed binaries; two builds a day
   apart can differ, a yanked crate cannot be audited, and a rollback cannot be rebuilt bit for bit.

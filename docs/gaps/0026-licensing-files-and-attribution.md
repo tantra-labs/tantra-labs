@@ -25,6 +25,8 @@ This is a non-commercial project. Non-commercial third-party licences are accept
 | `tantra-adapters/pyproject.toml:11` | n/a | MIT declaration alongside AGPL dependency |
 
 ## Why
+- **Wave 1 root/Python/docs progress (2026-12-06, Agent B)**: Published ADR [0009](../design/0009-licensing-and-attribution.md), root `LICENSE` (`AGPL-3.0-or-later`), `NOTICE`, `THIRD_PARTY_NOTICES.md`, `deny.toml`, and per-repo `LICENSE` + `THIRD_PARTY_NOTICES.md` in `tantra-data` (`MIT`), `tantra-adapters` (`MIT`), and `tantra-docs` (`CC-BY-4.0`). Remaining repo `LICENSE` files, `tantra-strategies` provenance schema (`strategies 0014`), and CI `cargo-deny`/`pip-licenses`/`license-checker` wiring remain.
+
 
 - Without a LICENSE file, others have no stated permission even for the intended non-commercial use.
 - An MIT-labelled package that imports an AGPL extension is misleading about its effective terms when distributed.
