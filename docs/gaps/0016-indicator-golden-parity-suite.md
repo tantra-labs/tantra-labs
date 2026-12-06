@@ -1,6 +1,6 @@
 # 0016 — Indicator golden-parity suite
 
-**Status**: open
+**Status**: open — steps 2, 3 (SMA/EMA/RSI/Bollinger) and the CI half of 6 done 2026-12-06 (tantra-strategies `tools/gen_indicator_golden.py` + `tests/golden/indicator_parity.json`; tantra-market 06710c5 `tests/golden_indicator_parity.rs`). SMA/RSI/Bollinger match exactly at round_dp(20). **Open**: Rust `Ema` is SMA-seeded, `tantra_library` EMA seeds with the first value (parity test `#[ignore]`d; decide the canonical seed, then align); MACD/Supertrend vectors; steps 1, 4, 5 (fold `sdk/indicators.py`, ffi wrapper, retire TS copies); TS vitest consumer of the fixture.
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
 **Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
 
