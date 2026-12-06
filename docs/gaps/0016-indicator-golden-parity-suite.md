@@ -32,4 +32,4 @@ The same RSI/EMA/Bollinger inputs give different values on the chart, in the scr
 ## Related
 
 - Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); overlaps 0019 P4.4 (zero-floats indicators — closed 2026-11-24).
-- Other root gaps: [0015](0015-pricing-and-quant-math-single-source.md).
+- Other root gaps: 0015 (closed).

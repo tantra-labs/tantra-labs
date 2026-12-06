@@ -50,4 +50,4 @@ Python harness fills equal wheel fills; `make prod` plus targeted `cargo test -p
 
 - Extends root plan 0019 P2.1 (Rust clone only).
 - [0014](0014-unified-financial-enums-and-position-model.md) (shared position model) and
-  [0015](0015-pricing-and-quant-math-single-source.md) (single-source quant math).
+  0015 (closed) (single-source quant math).
