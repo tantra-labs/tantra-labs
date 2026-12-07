@@ -41,5 +41,5 @@ manifest schema test rejects library entries without provenance.
 
 ## Related
 
-- Plan [0023](../plans/0023-build-ci-release-engineering.md) (licensing and SBOM); [0016](0016-indicator-golden-parity-suite.md)
+- Plan [0023](../plans/0023-build-ci-release-engineering.md) (licensing and SBOM); 0016 (closed)
   (indicator provenance).

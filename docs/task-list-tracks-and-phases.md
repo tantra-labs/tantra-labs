@@ -491,7 +491,7 @@ Multi-asset empirical return, streak & `6×6` Markov regime equilibrium, percent
 | 1 | Risk 0008–0010; runtime 0021/0026/0029–0031 | `tantra-risk`, `tantra-runtime` | [`plan 0021`](plans/0021-workspace-design-review-2026-11.md) |
 | 1 | Stops leave `SimulatedContext`; Python `tantra.risk` reaches `RiskEngine` | `tantra-strategies` 0009/0010, `tantra-ffi` 0003 | [`root 0013`](gaps/0013-risk-gate-single-shared-fail-closed.md) |
 | 2 | One position/enums model; pricing and math single source | root 0014, 0015 | root 0014 (closed) |
-| 2 | Indicator parity; broker consolidation; fill-model unification | root 0016, 0017, 0021 | [`root 0016`](gaps/0016-indicator-golden-parity-suite.md) |
+| 2 | Indicator parity; broker consolidation; fill-model unification | root 0016, 0017, 0021 | root 0016 (closed) |
 | 2 | Lakehouse contract; OpenAPI clients; artifact drift | root 0018, 0022, 0029 | [`root 0018`](gaps/0018-lakehouse-manifest-ref-contract.md) |
 | 3 | Deployment architecture; build, CI, release engineering | root plans 0022, 0023 | [`plan 0023`](plans/0023-build-ci-release-engineering.md) |
 

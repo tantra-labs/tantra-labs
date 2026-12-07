@@ -49,7 +49,7 @@ The five critical gaps:
 | [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md) | Risk gate not single, shared or fail-closed | `tantra-risk` | critical |
 | 0014 (closed) | Unified financial enums and position model | `tantra-core` + `tantra-ledger-portfolio` | high |
 | 0015 (closed 2026-12-06) | Pricing and quant math single source | `tantra-core::analytics`, `tantra-market-pricing` | high |
-| [0016](../gaps/0016-indicator-golden-parity-suite.md) | Indicator golden-parity suite | `tantra-strategies` (`tantra_library`) | high |
+| 0016 (closed) | Indicator golden-parity suite | `tantra-strategies` (`tantra_library`) | high |
 | [0017](../gaps/0017-broker-integration-consolidation.md) | Broker integration consolidation | `tantra-exec-*` / `tantra-market-*` | high |
 | [0018](../gaps/0018-lakehouse-manifest-ref-contract.md) | Lakehouse manifest/ref contract | `tantra-market-store` | critical |
 | [0019](../gaps/0019-calendar-instrument-master-corporate-actions-sources.md) | Calendar, instrument master, corporate-action sources | `tantra-core` | medium |
