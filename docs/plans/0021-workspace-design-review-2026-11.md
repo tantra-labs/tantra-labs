@@ -1,6 +1,6 @@
 # 0021 — Workspace design review (2026-11): correctness, de-duplication and release readiness
 
-**Status**: In Progress (2026-11-25)
+**Status**: In Progress (Updated 2026-12-06 — Agent B Waves 1–3 landed; Agent A Rust/FFI/Runtime/UI in progress)
 **Scope**: all 15 repos + `tantra-ui-web` · **Siblings**: [0022](0022-future-deployment-architecture.md), [0023](0023-build-ci-release-engineering.md) · **Complements**: [0019](0019-codebase-audit-refactoring-unification-and-wiring.md)
 
 ## 0. Executive Summary & Objective
@@ -20,23 +20,23 @@ The five critical gaps:
 
 ### 1.1 Per-repo plans
 
-| Repo | Plan | Gaps | # | crit/high/med | Docs commit |
+| Repo | Plan | Gaps | # | crit/high/med | Docs / closure status |
 |---|---|---|---|---|---|
-| `tantra-core` | [0006](../../tantra-core/docs/plans/0006-design-review-2026-11.md) | 0003–0010 | 8 | 0/2/6 | 10ae923 |
-| `tantra-ledger` | [0006](../../tantra-ledger/docs/plans/0006-design-review-2026-11.md) | 0014–0022 | 9 | 1/5/3 | c56fd21 |
-| `tantra-risk` | [0003](../../tantra-risk/docs/plans/0003-design-review-2026-11.md) | 0006–0015 | 10 | 0/5/5 | a9ea033 |
-| `tantra-market` | [0006](../../tantra-market/docs/plans/0006-design-review-2026-11.md) | 0010–0016 | 7 | 1/5/1 | d68a16a |
-| `tantra-exec` | [0004](../../tantra-exec/docs/plans/0004-design-review-2026-11.md) | 0004–0012 | 9 | 1/5/3 | f7faa3e |
-| `tantra-runtime` | [0012 (API)](../../tantra-runtime/docs/plans/0012-api-design-review-2026-11.md), [0013 (engine)](../../tantra-runtime/docs/plans/0013-engine-design-review-2026-11.md) | 0018–0037 | 20 | 0/12/8 | 04e11c4 |
-| `tantra-agent` | [0021](../../tantra-agent/docs/plans/0021-design-review-2026-11.md) | 0011–0019 | 9 | 0/4/5 | a52c5fd |
-| `tantra-ffi` | [0005](../../tantra-ffi/docs/plans/0005-design-review-2026-11.md) | 0003–0011 | 9 | 0/4/5 | 0372490 |
-| `tantra-ui` | [0011](../../tantra-ui/docs/plans/0011-design-review-2026-11.md) | 0008–0011 | 4 | 0/1/3 | 293b465 |
-| `tantra-ui-web` | [0018](../../tantra-ui-web/docs/plans/0018-design-review-2026-11.md) | 0079–0087 | 9 | 0/6/3 | 6ff30f5 |
-| `tantra-strategies` | [0006](../../tantra-strategies/docs/plans/0006-design-review-2026-11.md) | 0009–0018 | 10 | 0/2/8 | c597bfb |
-| `tantra-adapters` | [0005](../../tantra-adapters/docs/plans/0005-design-review-2026-11.md) | 0008–0018 | 11 | 1/5/5 | 8642609 |
-| `tantra-data` | [0011](../../tantra-data/docs/plans/0011-design-review-2026-11.md) | 0027–0034 | 8 | 1/4/3 | 0741980 |
-| `tantra-examples` | [0006](../../tantra-examples/docs/plans/0006-design-review-2026-11.md) | 0009–0012 | 4 | 0/1/3 | 50775b0 |
-| `tantra-docs` | [0006](../../tantra-docs/docs/plans/0006-design-review-2026-11.md) | 0001–0006 | 6 | 0/2/4 | d38dcea |
+| `tantra-core` | [0006](../../tantra-core/docs/plans/0006-design-review-2026-11.md) | 0003–0010 | 8 | 0/2/6 | `10ae923` |
+| `tantra-ledger` | [0006](../../tantra-ledger/docs/plans/0006-design-review-2026-11.md) | 0014–0022 | 9 | 1/5/3 | `c56fd21` |
+| `tantra-risk` | [0003](../../tantra-risk/docs/plans/0003-design-review-2026-11.md) | 0006–0015 | 10 | 0/5/5 | `a9ea033` |
+| `tantra-market` | [0006](../../tantra-market/docs/plans/0006-design-review-2026-11.md) | 0010–0016 | 7 | 1/5/1 | `d68a16a` |
+| `tantra-exec` | [0004](../../tantra-exec/docs/plans/0004-design-review-2026-11.md) | 0004–0012 | 9 | 1/5/3 | `f7faa3e` |
+| `tantra-runtime` | [0012 (API)](../../tantra-runtime/docs/plans/0012-api-design-review-2026-11.md), [0013 (engine)](../../tantra-runtime/docs/plans/0013-engine-design-review-2026-11.md) | 0018–0037 | 20 | 0/12/8 | `04e11c4` |
+| `tantra-agent` | [0021](../../tantra-agent/docs/plans/0021-design-review-2026-11.md) | 0011–0019 | 9 | 0/4/5 | `a52c5fd` |
+| `tantra-ffi` | [0005](../../tantra-ffi/docs/plans/0005-design-review-2026-11.md) | 0003–0011 | 9 | 0/4/5 | `0372490` |
+| `tantra-ui` | [0011](../../tantra-ui/docs/plans/0011-design-review-2026-11.md) | 0008–0011 | 4 | 0/1/3 | `293b465` |
+| `tantra-ui-web` | [0018](../../tantra-ui-web/docs/plans/0018-design-review-2026-11.md) | 0079–0087 | 9 | 0/6/3 | `0079`–`0087` closed (`01361fe`/`1967b30`/`d847793`); `0088` impl., `0093` open |
+| `tantra-strategies` | [0006](../../tantra-strategies/docs/plans/0006-design-review-2026-11.md) | 0009–0018 | 10 | 0/2/8 | `0010`–`0018`, `0021` closed (`bda1ef0`); `0009` open (Wave 4) |
+| `tantra-adapters` | [0005](../../tantra-adapters/docs/plans/0005-design-review-2026-11.md) | 0008–0018 | 11 | 1/5/5 | `0008`, `0009`, `0011`–`0018` closed (`0aae3ad`); `0010`, `0019` open |
+| `tantra-data` | ~~[0011](../../tantra-data/docs/plans/README.md#implemented-plans)~~ *(Implemented)* | 0027–0034 | 8 | 1/4/3 | All closed (`f936266`/`d7af4de`); `0` open gaps |
+| `tantra-examples` | [0006](../../tantra-examples/docs/plans/0006-design-review-2026-11.md) | 0009–0012 | 4 | 0/1/3 | `0010`–`0012`, R1/R3/R4 closed (`3620c9a`); `0009` open (Wave 4) |
+| `tantra-docs` | ~~[0006](../../tantra-docs/docs/plans/README.md#implemented-plans)~~ *(Implemented)* | 0001–0006 | 6 | 0/2/4 | All closed (`e7e8458`); `0` open gaps |
 | **Total** | 16 plans | | **133** | **5/63/65** | |
 
 ### 1.2 Root tracker gaps (cross-repo; each lists its per-repo gaps)
@@ -103,13 +103,13 @@ The five critical gaps:
 ### 2.3 Waves
 
 **Wave 0 — stop the bleeding** (small, high-leverage fixes; no feature work lands before the gate)
-1. Data: ~~[tantra-data 0027](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-11-25)*; freeze `gc` until [0029](../../tantra-data/docs/gaps/0029-gc-reachability-and-grace.md) lands.
+1. Data: ~~[tantra-data 0027](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-11-25)*; ~~[0029](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-06; `tantra-data` Wave 1 gaps `0028`–`0034`, `0036`–`0037` closed)*.
 2. Orders: [exec 0004 (closed)](../../tantra-exec/docs/gaps/README.md#closed-gaps) and [adapters 0008 (closed)](../../tantra-adapters/docs/gaps/README.md#closed-gaps) — send client order ids; never auto-retry order POSTs.
 3. Secrets: ~~[market 0010 (closed)](../../tantra-market/docs/gaps/README.md#closed-gaps)~~ — redacted URL/error/`Debug` logging, `WsHandshake` auth rotation, dead-connection timeout, and resubscribe replay.
 4. Serving: ~~[runtime 0020 (closed)](../../tantra-runtime/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-11-25)* and [0028](../../tantra-runtime/docs/gaps/0028-strategy-crate-concrete-executor-and-nested-runtime.md).
 5. Risk: risk 0006 (closed `9bfb3c2`) and 0007 (closed `3408d9d`).
 6. Agent: agent 0011 (closed 2026-11-28) and 0012 (closed 2026-11-28).
-7. Fabricated data: [ui-web 0079](../../tantra-ui-web/docs/gaps/0079-option-chain-fabricated-fields.md) and [ui 0008](../../tantra-ui/docs/gaps/0008-synthetic-bars-in-run-tune-suggest.md) — remove or label.
+7. Fabricated data: ~~[ui-web 0079](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-03, `01361fe`)* and [ui 0008](../../tantra-ui/docs/gaps/0008-synthetic-bars-in-run-tune-suggest.md) — remove or label.
 8. Root: [0024](../gaps/0024-no-ci-for-rust-repos.md) and [0025](../gaps/0025-reproducible-builds-lockfiles-toolchain.md) — CI and lockfiles protect everything after.
 
 **Gate**: no known path loses data, double-submits an order, logs a credential or presents fabricated data as real; CI runs on every Rust repo; `Cargo.lock` tracked.
@@ -119,7 +119,7 @@ The five critical gaps:
 2. Risk 0008–0010.
 3. Exec 0005–0009 (durable order-id map, reconcile, secret types).
 4. Runtime 0021, 0026, 0029–0031.
-5. Strategies 0009, 0010 (stops leave `SimulatedContext`; order idempotency key).
+5. Strategies 0009 (Wave 4), ~~0010~~ *(closed `bda1ef0`)*.
 6. FFI 0003 (Python `tantra.risk` reaches the compiled `RiskEngine`).
 
 **Gate**: per-repo gates green (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, targeted `cargo test -p <crate> --test <bin> --profile prod`, `make prod`; Python `ruff`, `mypy --strict`, `pytest -q`); restart-safe order state demonstrated.
@@ -149,7 +149,7 @@ Overlap with root plan 0019 (0019 owns the code move; 0021 owns the correctness 
 
 Dependencies of active feature plans:
 - 0008 (TSG) and 0009 (Qullamaggie) live trading need root 0010, 0013 and 0027.
-- 0017 / 0018 (options) need root 0015 and ui-web 0079.
+- 0017 / 0018 (options) need root 0015 and ~~ui-web 0079~~ *(closed)*.
 - 0011 (lakehouse) needs root 0018.
 - 0014 (experimental analysis) needs root 0020.
 - Designs 0005 (agent orchestration over ACP) and 0006 (runtime API surface) stay in force; wave 1 runtime items must not regress 0006 R0–R3.

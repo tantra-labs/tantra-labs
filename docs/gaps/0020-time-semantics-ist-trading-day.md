@@ -1,6 +1,6 @@
 # 0020 — Time semantics: IST trading day vs UTC, naive datetimes, `date.today()`, missing day rollover
 
-**Status**: open
+**Status**: open (`tantra-data 0033`, `tantra-adapters 0016`, and `tantra-ui-web 0087` closed; Rust `core 0007`, `ledger 0020`, `risk 0009`, `runtime 0032` & cross-language golden vectors remain)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: design-flaw · **Severity**: high
 **Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
 
@@ -15,8 +15,6 @@ same instant maps to different trading days depending on which repo reads it.
   global and sticky.
 - Lot holding periods are hard-coded and dated in UTC, so lots opened near the IST midnight boundary classify wrongly.
 - The runtime jobs registry accepts UTC-only cron, so "09:20 IST" schedules need manual offset arithmetic.
-- Web "today" dates use UTC/browser-local time; ids use `Math.random`.
-- Python adapters mix naive datetimes with IST and UTC; `tantra-data` stamps `as_of_ist` from `date.today()` (host-local time).
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
@@ -24,9 +22,9 @@ same instant maps to different trading days depending on which repo reads it.
 | [ledger 0020](../../tantra-ledger/docs/gaps/0020-tax-lot-classification-and-dates.md) | medium | Holding period hard-coded and UTC-dated |
 | [risk 0009](../../tantra-risk/docs/gaps/0009-trading-day-rollover.md) | high | No rollover of daily loss, turnover, PnL, OTR; sticky global halt |
 | [runtime 0032](../../tantra-runtime/docs/gaps/0032-jobs-single-runner-and-ist-cron.md) | high | UTC-only cron, single JSON registry |
-| [ui-web 0087](../../tantra-ui-web/docs/gaps/0087-ist-dates-and-ids.md) | medium | UTC/browser-local "today"; `Math.random` ids |
-| [adapters 0016](../../tantra-adapters/docs/gaps/0016-timestamp-normalisation.md) | medium | Naive datetimes, mixed IST/UTC |
-| ~~data 0033~~ *(closed 2026-12-06, `e7154b5`)* | medium | `ist_today(clock)` + `Clock` port, naive-datetime rejection, ruff `DTZ` enabled |
+| ~~[ui-web 0087](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-07, `d847793`)* | ~~medium~~ | IST date formatting (`Asia/Kolkata`) & `crypto.randomUUID()` IDs implemented |
+| ~~[adapters 0016](../../tantra-adapters/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-06, `0aae3ad`)* | ~~medium~~ | Unified `parse_ts(..., naive_tz=IST)` and injected `today_ist(clock=...)` across all 7 adapters |
+| ~~data 0033~~ *(closed 2026-12-06, `e7154b5`)* | ~~medium~~ | `ist_today(clock)` + `Clock` port, naive-datetime rejection, ruff `DTZ` enabled |
 
 ## Why
 
@@ -45,9 +43,9 @@ same instant maps to different trading days depending on which repo reads it.
 2. `tantra-risk`: consume `SessionDate` as an explicit parameter; roll daily counters and make the daily-loss halt
    per-session (risk 0009). `tantra-ledger`: date lots by `SessionDate` (ledger 0020).
 3. `tantra-runtime`: IST-aware cron (runtime 0032); inject the `Clock` instead of calling the wall clock.
-4. Python (`tantra-adapters`, `tantra-data`, `tantra-strategies`): expose the same helper through the wheel
-   (zoneinfo `Asia/Kolkata`), reject naive datetimes at the ACL boundary, inject `as_of` instead of `date.today()`.
-5. `tantra-ui-web`: format and compute "today" in IST; use `crypto.randomUUID` for ids.
+4. Python (`tantra-adapters`, `tantra-data`, `tantra-strategies`): `tantra-data` (`0033`) and `tantra-adapters`
+   (`0016`) **done**; route through shared wheel helper in Wave 4 once `tantra-core` 0007 + `tantra-ffi` land.
+5. ~~`tantra-ui-web`: format and compute "today" in IST; use `crypto.randomUUID` for ids (`0087`)~~ — **Done 2026-12-07 (`d847793`)**.
 6. Add a cross-language golden vector set (instants around 18:29/18:30 UTC, holidays, month and year ends)
    consumed by Rust and Python tests.
 

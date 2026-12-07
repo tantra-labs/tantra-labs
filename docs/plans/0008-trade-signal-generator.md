@@ -63,7 +63,7 @@ Plans and gaps this work unblocks or partly closes:
 
 - Root [plan 0005](0005-elephant-edge-strategy-platform.md) (EE+ SL/TSL/partials/sizing)
 - Root [plan 0009](0009-qullamaggie-swing-trading-platform.md) (ADR% gate, partial exits, close-based trail, `equity()`: gap row 22; flag/VCP/Darvas detection)
-- Root [plan 0010](0010-screener-taxonomy-and-alerts.md) & [`tantra-data` plan 0008](../../tantra-data/docs/plans/0008-screen-dsl-catalog-qvm.md) (Candlestick/Darvas/Pattern screen presets aligned to `tantra-market-signals` codes)
+- Root [plan 0010](0010-screener-taxonomy-and-alerts.md) & [`tantra-data` plan 0008](../../tantra-data/docs/plans/README.md#implemented-plans) (implemented `e59b57f`; Candlestick/Darvas/Pattern screen presets aligned to `tantra-market-signals` codes)
 - [`tantra-risk` gap 0005](../../tantra-risk/docs/gaps/README.md) — **closed 2026-11-17** (T12.6): SL/TSL validation over `TradePlan` + weight/ADV sizing refusals in `trade_plan_gate`
 - [`tantra-exec` gap 0003](../../tantra-exec/docs/gaps/README.md) and [`tantra-ledger` gap 0012](../../tantra-ledger/docs/gaps/README.md) — **closed 2026-11-17** (T12.5/T12.7): multi-leg bracket contract & OMS lifecycle (`BracketTracker` / `BracketOrder`); runtime synthetic-OCO wiring remains a follow-on
 

@@ -21,7 +21,7 @@ Non-goals: the wiring of the 18 unwired crates and the `tantra-serve` compositio
 | `paper_serve` | `tantra-runtime/.../api-rest/src/bin/paper_serve.rs:21,134` | `127.0.0.1:8001` | second bootstrap of the same server |
 | `tantra-agent-acp`, MCP stdio/SSE | `tantra-agent` | stdio / ws; SSE `/health` is a static string, no auth | in-memory ACP sessions |
 | Library MCP child | spawned by runtime (`TANTRA_LIBRARY_MCP_CMD`) | stdio | Python; one per replica |
-| Next.js app | `tantra-ui-web` | `:3000` | BFF `/api/runtime/[...path]`; `NEXT_PUBLIC_TANTRA_RUNTIME_URL` baked at build |
+| Next.js app | `tantra-ui-web` | `:3000` | BFF `/api/runtime/[...path]`; runtime URL read at request time via `GET /api/config` (`ui-web 0082` closed) |
 | llama.cpp / vLLM | `scripts/start-llm.sh` | external OpenAI-compat HTTP | no quota or egress-proxy option |
 
 | State | Medium | Survives restart | Multi-replica safe |
@@ -52,10 +52,10 @@ Per-repo gaps this plan sequences (not duplicated here):
 - Broker session, secrets, egress: [exec 0008](../../tantra-exec/docs/gaps/0008-session-token-lifecycle.md), [exec 0012](../../tantra-exec/docs/gaps/0012-credential-sourcing-and-legacy-env.md).
 - Exposure and composition: [runtime 0020](../../tantra-runtime/docs/gaps/0020-fail-closed-bind-and-cors.md), [runtime 0026](../../tantra-runtime/docs/gaps/0026-single-composition-root-serve.md), [agent 0016](../../tantra-agent/docs/gaps/0016-mcp-network-transport-auth.md), [ui 0010](../../tantra-ui/docs/gaps/0010-state-dir-and-boot-recover.md).
 - Observability and audit: [runtime 0022](../../tantra-runtime/docs/gaps/0022-observability-health-readiness.md), [runtime 0033](../../tantra-runtime/docs/gaps/0033-audit-ledger-unification.md).
-- Web tier: [ui-web 0082](../../tantra-ui-web/docs/gaps/0082-runtime-url-runtime-config.md), [ui-web 0083](../../tantra-ui-web/docs/gaps/0083-server-wasm-loading.md).
-- Data at scale: [market 0013](../../tantra-market/docs/gaps/0013-store-memory-bounds-and-object-store.md), [data 0028](../../tantra-data/docs/gaps/0028-ref-cas-and-catalog-locking.md), [data 0031](../../tantra-data/docs/gaps/0031-provenance-scheduling-observability.md).
-- Wire compatibility: core 0004 (closed `tantra-core` `7926c59`: N-2 recursive schema gate, `WireEnvelope<T>`). Operator docs: [docs 0002](../../tantra-docs/docs/gaps/0002-operator-docs.md).
-- Root: [0011](../gaps/0011-secrets-leak-debug-logs-urls.md), [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md), [0018](../gaps/0018-lakehouse-manifest-ref-contract.md), [0020](../gaps/0020-time-semantics-ist-trading-day.md), [0023](../gaps/0023-tamper-evident-audit-trail-unification.md), [0027](../gaps/0027-live-broker-session-gateway-and-static-egress.md), [0028](../gaps/0028-configuration-contract-and-legacy-env.md).
+- Web tier: ~~[ui-web 0082](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed `d847793`)*, ~~[ui-web 0083](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed `d847793`)*.
+- Data at scale: [market 0013](../../tantra-market/docs/gaps/0013-store-memory-bounds-and-object-store.md), ~~[data 0028](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed)*, ~~[data 0031](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed `f936266`)*.
+- Wire compatibility: core 0004 (closed `tantra-core` `7926c59`: N-2 recursive schema gate, `WireEnvelope<T>`). Operator docs: ~~[docs 0002](../../tantra-docs/docs/gaps/README.md#closed-gaps)~~ *(closed `e7e8458` / `34f111d`)*.
+- Root: ~~[0011](../gaps/README.md#closed-gaps)~~ *(closed 2026-12-03)*, [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md), [0018](../gaps/0018-lakehouse-manifest-ref-contract.md), [0020](../gaps/0020-time-semantics-ist-trading-day.md), [0023](../gaps/0023-tamper-evident-audit-trail-unification.md), [0027](../gaps/0027-live-broker-session-gateway-and-static-egress.md), [0028](../gaps/0028-configuration-contract-and-legacy-env.md).
 
 Plan-only items (no standalone gap doc):
 
@@ -74,12 +74,12 @@ Plan-only items (no standalone gap doc):
 **(b) Single-node compose.**
 - Service split: `runtime` (axum; paper or live exec), `web` (Next standalone), `llm` (llama.cpp/vLLM), `library-mcp` (Python sidecar), optional `ingest` one-shot, `docs` static. Volumes `/data` (lakehouse, journals, profiles), `/state` (`jobs.json`, audit WAL), `/models`.
 - State externalisation: every path from env/flags under one root; `TANTRA_DATABASE_URL` to SQLite-on-volume or a Postgres container; WAL on its own volume.
-- Blockers: no images (R2); fail-open non-loopback bind ([runtime 0020](../../tantra-runtime/docs/gaps/0020-fail-closed-bind-and-cors.md)); build-time runtime URL and cwd-relative WASM read ([ui-web 0082](../../tantra-ui-web/docs/gaps/0082-runtime-url-runtime-config.md), [0083](../../tantra-ui-web/docs/gaps/0083-server-wasm-loading.md)); `tantra serve` cannot set JWT/risk flags ([runtime 0026](../../tantra-runtime/docs/gaps/0026-single-composition-root-serve.md)); no `/ready`; two serve entry points.
+- Blockers: no images (R2); fail-open non-loopback bind ([runtime 0020](../../tantra-runtime/docs/gaps/0020-fail-closed-bind-and-cors.md)); ~~build-time runtime URL and cwd-relative WASM read~~ (~~[ui-web 0082](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~, ~~[0083](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ closed `d847793`); `tantra serve` cannot set JWT/risk flags ([runtime 0026](../../tantra-runtime/docs/gaps/0026-single-composition-root-serve.md)); no `/ready`; two serve entry points.
 
 **(c) Multi-node / k8s multi-tenant.**
 - Service split: stateless API replicas behind Ingress; Postgres (`tantra-runtime-persistence`) for ledger/OMS events, approvals, halts, jobs, profiles, portfolios, chat sessions; object storage for the lakehouse with a single ingest writer; a singleton broker-session gateway per credential (Lease / `Recreate`); central or sharded risk state; worker pool for backtests; per-tenant LLM gateway.
 - State externalisation: each "No" row in the state table moves to SQL or object storage.
-- Blockers: no ledger event log ([ledger 0019](../../tantra-ledger/docs/gaps/0019-event-log-and-snapshots.md)); in-memory risk counters ([risk 0010](../../tantra-risk/docs/gaps/0010-shared-risk-state-and-kill-switch.md), [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md)); hard-coded `"default"` account versus `Caller` tenancy; file job registry ([runtime 0032](../../tantra-runtime/docs/gaps/0032-jobs-single-runner-and-ist-cron.md)); in-process permission `oneshot` ([agent 0017](../../tantra-agent/docs/gaps/0017-acp-session-lifecycle.md)); single-writer DuckDB ([data 0028](../../tantra-data/docs/gaps/0028-ref-cas-and-catalog-locking.md)); no readiness/metrics/tracing.
+- Blockers: no ledger event log ([ledger 0019](../../tantra-ledger/docs/gaps/0019-event-log-and-snapshots.md)); in-memory risk counters ([risk 0010](../../tantra-risk/docs/gaps/0010-shared-risk-state-and-kill-switch.md), [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md)); hard-coded `"default"` account versus `Caller` tenancy; file job registry ([runtime 0032](../../tantra-runtime/docs/gaps/0032-jobs-single-runner-and-ist-cron.md)); in-process permission `oneshot` ([agent 0017](../../tantra-agent/docs/gaps/0017-acp-session-lifecycle.md)); ~~single-writer DuckDB~~ (~~[data 0028](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ closed); no readiness/metrics/tracing.
 
 **(d) Exchange-proximate low-latency node.**
 - Service split: slim exec+risk+feed binary co-located near the broker/exchange (R5); in-process Rust or local Python strategy; remote asynchronous control plane; audit WAL on local NVMe with async shipping to object storage; market recorder with deferred compaction.
@@ -120,7 +120,7 @@ All figures are "verify the current SEBI circular and broker/exchange notices"; 
 
 | Constraint | Current code status | Gap to close |
 |---|---|---|
-| Static egress IP registered per API key | Not implemented; no exec/adapter/feed client has a bind-address or proxy option | R4; startup egress-IP self-check, fail-closed in live mode ([0027](../gaps/0027-live-broker-session-gateway-and-static-egress.md)) |
+| Static egress IP registered per API key | Python `tantra_adapters` transport supports `proxy_url` / `source_address` (`0aae3ad`); Rust exec/market still open | R4 (Rust side); startup egress-IP self-check, fail-closed in live mode ([0027](../gaps/0027-live-broker-session-gateway-and-static-egress.md)) |
 | Exchange algo-id tagging | Risk checks registry membership (`algo_registry.rs`, in-memory); exec carries `algo_id` in `AuditSpec`; REST gateway is sim only | Per-strategy algo-id binding from config mapped to the broker tag field and validated end to end |
 | Orders-per-second threshold | Risk limiter and exec token buckets both process-local, lost on restart; two processes on one key double the rate | Shared/leased counter or single gateway owner; threshold from config, never inferred; alert metric ([risk 0010](../../tantra-risk/docs/gaps/0010-shared-risk-state-and-kill-switch.md)) |
 | One session per API key | Broker login invalidates prior tokens; tokens in memory; research and trading on one key evict each other | Session-gateway service with a lease; research processes get market-data-only credentials ([exec 0008](../../tantra-exec/docs/gaps/0008-session-token-lifecycle.md)) |
@@ -132,7 +132,7 @@ All figures are "verify the current SEBI circular and broker/exchange notices"; 
 **Gate**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, `cargo test -p tantra-runtime-api-rest --test <bootstrap bin> --profile prod`, `make prod`.
 Exit: `tantra serve` from any cwd uses identical state; an open non-loopback bind is refused at startup.
 
-**D1 — Build and package.** R1 runtime-owned binary with `--version` build info; R2 Dockerfiles and compose with `/data /state /models`; web runtime URL read at request time, `output: "standalone"`, WASM under `public/`; wheel workflow (see 0023 B3).
+**D1 — Build and package.** R1 runtime-owned binary with `--version` build info; R2 Dockerfiles and compose with `/data /state /models`; web runtime URL read at request time, `output: "standalone"`, WASM under `public/` (**`tantra-ui-web` `0082`/`0083` closed `d847793`**); wheel workflow (see 0023 B3).
 **Gate**: image build in CI; `docker compose up` smoke on `/health` plus one paper order; `npx tsc --noEmit`, `npm run lint`, `npx vitest run`.
 Exit: a clean host reaches a working paper-mode stack from the compose file alone.
 
@@ -157,7 +157,7 @@ Exit: multi-replica k8s deployment on Postgres plus object storage passes soak a
 - 0019 P5.1 (`tantra-serve`) is the composition root every mode here depends on; this plan consumes it and adds R1 (a runtime-owned binary). 0019 P2.7 (persistence wiring) is the starting point of D2; P4.1/P4.2 edge removals and P4.6 `make verify-architecture` feed D5 and mode (e).
 - Design 0006 (API consolidation, `/api/v2`) fixes the client contract that D1 and D5 version against.
 - Plan [0023](0023-build-ci-release-engineering.md) supplies the CI, lockfiles, images, SBOM/signing and wasm32 gates that D1 and D5 exit criteria rely on.
-- Root gaps [0011](../gaps/0011-secrets-leak-debug-logs-urls.md), [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md), [0018](../gaps/0018-lakehouse-manifest-ref-contract.md), [0020](../gaps/0020-time-semantics-ist-trading-day.md), [0023](../gaps/0023-tamper-evident-audit-trail-unification.md), [0027](../gaps/0027-live-broker-session-gateway-and-static-egress.md), [0028](../gaps/0028-configuration-contract-and-legacy-env.md) are the cross-repo trackers; per-repo gaps in section 1.2 own the implementation.
+- Root gaps ~~[0011](../gaps/README.md#closed-gaps)~~ *(closed 2026-12-03)*, [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md), [0018](../gaps/0018-lakehouse-manifest-ref-contract.md), [0020](../gaps/0020-time-semantics-ist-trading-day.md), [0023](../gaps/0023-tamper-evident-audit-trail-unification.md), [0027](../gaps/0027-live-broker-session-gateway-and-static-egress.md), [0028](../gaps/0028-configuration-contract-and-legacy-env.md) are the cross-repo trackers; per-repo gaps in section 1.2 own the implementation.
 - Umbrella: [0021](0021-workspace-design-review-2026-11.md).
 
 ## 4. Exit Criteria
@@ -170,4 +170,4 @@ Exit: multi-replica k8s deployment on Postgres plus object storage passes soak a
 6. One verifiable audit chain covers signal, approval, order and fill, shipped off-box with a configured retention window.
 7. N runtime replicas on Postgres pass a concurrency and rolling-upgrade test with N-1 wire corpora.
 8. Compute crates build for `wasm32-unknown-unknown` in CI; the proximate-node latency budget is measured and published.
-9. Every SEBI/broker figure used in configuration was checked against the current circular and recorded in operator docs ([docs 0002](../../tantra-docs/docs/gaps/0002-operator-docs.md)).
+9. Every SEBI/broker figure used in configuration was checked against the current circular and recorded in operator docs (~~[docs 0002](../../tantra-docs/docs/gaps/README.md#closed-gaps)~~ *closed `e7e8458` / `34f111d`*).

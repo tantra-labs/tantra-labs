@@ -1,6 +1,6 @@
 # 0010 — Screener Taxonomy, QVM Score, Alpha-Style Group Alerts & Screener MCP (Trendlyne-inspired, native)
 
-**Status**: Active — **P1 Implemented 2026-11-17** (`tantra-core` 0004 + `tantra-ffi` + Rust DSL migrations); P2–P9 Proposed (revised 2026-11-16 after architectural review)
+**Status**: Active — **P1 Implemented 2026-11-17** (`tantra-core` 0004 + `tantra-ffi` + Rust DSL migrations); **P2–P5 & P8 Implemented 2026-12-06** (`tantra-data` `0007`/`0008`, `tantra-strategies` `0002`, `tantra-examples` `0005`); P6–P7, P9 & `tantra-data` gap 0024 residual remaining (revised 2026-11-16 after architectural review)
 
 Research basis: [`docs/research/trendlyne-screener-alerts-mcp.md`](../research/trendlyne-screener-alerts-mcp.md).
 Decision (2026-11-15): implement **natively**. Trendlyne is an idea source only; no Trendlyne
@@ -20,10 +20,10 @@ LLM agents as MCP tools that scan the full market, which Trendlyne's MCP cannot 
 ## 1. Context & Gaps Covered
 
 - **P1 Delivered (2026-11-17)**: Converged the four divergent screener DSLs onto one canonical recursive `Decimal` AST in [`tantra-core/src/screener.rs`](../../tantra-core/src/screener.rs), added slim market-agnostic classification value objects in [`tantra-core/src/classification.rs`](../../tantra-core/src/classification.rs), exported 12 new schemas via `tantra-ffi-codegen` and `tantra.wire.screener`, and migrated `tantra-market-indicators` (removing the `f64` fork), `tantra-runtime-api`, and `tantra-ui` onto the canonical contracts.
+- **P2–P5 & P8 Delivered (2026-12-06)**: `tantra-data` shipped instrument master / NSE 4-level classification / index membership / SEBI cap buckets (`plan 0007`, `4b47e7e`) and unified Screen DSL + TOML catalog + pure-`Decimal` QVM (`plan 0008`, `e59b57f`); `tantra-strategies` shipped `StrategyContext.universe / classification / screen` + `on_rebalance` (`plan 0002`, `bda1ef0`); `tantra-examples` migrated onto categorized examples and retired the universe mirror (`plan 0005`, `3620c9a`).
 - **Remaining Gaps**:
-  - Python `ScreenQuery`/`VectorizedScreener` only reads candle columns; `tantra-examples` has its own DuckDB screeners and a mirror that covers only Nifty50 and Alpha30.
   - Alerts are single-stock `PriceAlert` records stored in `ProfileStore` (and browser-polled in `tantra-ui-web`); there are no multi-universe group rules, no enter/exit edge detection, no corporate-event/filing/deal triggers, no digest engine, and no Web UI rule builder (UI foundation slice started in [`tantra-ui-web/docs/plans/0014-alpha-alerts-and-screener-ui.md`](../../tantra-ui-web/docs/plans/0014-alpha-alerts-and-screener-ui.md)).
-  - There is no instrument master and no universe in `StrategyContext`.
+  - Runtime/agent Alpha-Alerts & screener MCP endpoints (`P6`–`P7`) remain open.
 
 ### Architectural Boundary Decisions (2026-11-16 Review)
 
@@ -38,33 +38,33 @@ LLM agents as MCP tools that scan the full market, which Trendlyne's MCP cannot 
 | # | Capability | Plan / gap (provider repo) |
 |---|---|---|
 | F1 | Market-agnostic classification VOs (`Sector`, `Industry`, `IndexId`, bare `MarketCapBucket`) + converged recursive Screener DSL (`CrossesAbove/Below`, `RelativeTo`, `ClassificationFilter`) | [`tantra-core` plan 0004 (Implemented 2026-11-17)](../../tantra-core/docs/plans/README.md#implemented-plans) |
-| F2 | Instrument master, NSE 4-level classification, point-in-time index membership, SEBI/AMFI cap-bucket history & `from_rank` | [`tantra-data` plan 0007](../../tantra-data/docs/plans/0007-instrument-master-index-membership.md) |
-| F3 + F4 + F5 | Unified screen DSL mapping, screener v2 joins, TOML screen catalog (`ScreenCategory` taxonomy), QVM score | [`tantra-data` plan 0008](../../tantra-data/docs/plans/0008-screen-dsl-catalog-qvm.md) |
+| F2 | Instrument master, NSE 4-level classification, point-in-time index membership, SEBI/AMFI cap-bucket history & `from_rank` | **Implemented 2026-12-06** ([`tantra-data` plan 0007](../../tantra-data/docs/plans/README.md#implemented-plans), `4b47e7e`) |
+| F3 + F4 + F5 | Unified screen DSL mapping, screener v2 joins, TOML screen catalog (`ScreenCategory` taxonomy), QVM score | **Implemented 2026-12-06** ([`tantra-data` plan 0008](../../tantra-data/docs/plans/README.md#implemented-plans), `e59b57f`) |
 | F9 | Shareholding / pledge / SAST / analyst estimates (no source yet) | [`tantra-data` gap 0024 (closed — SAST/estimates stay open)](../../tantra-data/docs/gaps/README.md#closed-gaps) |
-| F6 | SDK `StrategyContext.universe / classification / screen`, `on_rebalance` | [`tantra-strategies` plan 0002](../../tantra-strategies/docs/plans/0002-universe-screen-context.md) |
+| F6 | SDK `StrategyContext.universe / classification / screen`, `on_rebalance` | **Implemented 2026-12-06** ([`tantra-strategies` plan 0002](../../tantra-strategies/docs/plans/README.md#implemented-plans), `bda1ef0`) |
 | F7 | Alpha-Alerts engine (`ScreenEdge` + `EventMatch` rules, multi-universe scoping, live + hourly/daily digests, preset notification packs, `/v1/alerts/*`) & MCP port wiring | [`tantra-runtime` plan 0007](../../tantra-runtime/docs/plans/0007-group-screener-alerts.md) |
 | F8 | Screener / universe / QVM / Alpha-Alerts / watchlist MCP & chat tools (async ports in `chat-tools`/`mcp`) | [`tantra-agent` plan 0013](../../tantra-agent/docs/plans/0013-screener-mcp-tools.md) |
 | UI (Web) | `/alerts` rule builder & Alpha-Pack subscriptions, "Create Alert from Screen", Watchlist/Portfolio alert drawers, categorized Screener & QVM UI, `AlertsPanel` upgrade | [`tantra-ui-web` plan 0014](../../tantra-ui-web/docs/plans/0014-alpha-alerts-and-screener-ui.md) |
-| — | Categorized examples and migration off the examples universe mirror | [`tantra-examples` plan 0005](../../tantra-examples/docs/plans/0005-categorized-examples.md) |
+| — | Categorized examples and migration off the examples universe mirror | **Implemented 2026-12-06** ([`tantra-examples` plan 0005](../../tantra-examples/docs/plans/README.md#implemented-plans), `3620c9a`) |
 
 Related: root [plan 0001](0001-fincept-quantcepts-gap-closure-and-feature-roadmap.md) §`screener`
 and §`workspace` (watchlists, multi-condition alerts). This plan is the concrete, per-repo
 breakdown of those areas. Root [plan 0009](0009-qullamaggie-swing-trading-platform.md) (cross-sectional
 leader rank, back watchlist) consumes F2/F3/F6. Examples gaps 0004/0006 (universe mirror) are
-superseded for their universe portion by `tantra-data` plan 0007.
+superseded/closed by `tantra-data` plan 0007 and `tantra-examples` plan 0005 (`3620c9a`).
 
 ## 2. Component Specifications & Phases (bottom-up build order)
 
 | Phase | Tier | Deliverable | Depends on |
 |---|---|---|---|
 | **P1** (**Implemented 2026-11-17**) | L0 | `tantra-core` 0004: slim classification VOs (`Sector`, `Industry`, `IndexId`, `MarketCapBucket`), DSL convergence (recursive `ScreenerFilterGroup`, unified `FilterOp`, `CrossesAbove/Below`, `RelativeTo`, `ClassificationFilter`), schemars, golden JSON, `tantra-ffi-codegen` export + Python SDK & downstream Rust migrations (`tantra-market`, `tantra-runtime`, `tantra-ui`) | — |
-| P2 | L6 | `tantra-data` 0007: instrument master, NSE 4-level hierarchy, SEBI cap-bucket `from_rank`, point-in-time universes (`UniverseReader.resolve(name, as_of)`), Parquet projections | P1 wire strings |
-| P3 | L6 | `tantra-data` 0008 A–C: DSL unification onto converged core schema, screener v2, TOML screen catalog (`ScreenCategory` taxonomy) | P1, P2 |
-| P4 | L6 | `tantra-data` 0008 D: QVM score (point-in-time, open weights, G/M/B combo labels) | P3 |
-| P5 | L6 | `tantra-strategies` 0002: SDK context surface + `SimulatedContext` seeding | P2, P3 (Protocol only; adapter at composition) |
+| **P2** (**Implemented 2026-12-06**) | L6 | `tantra-data` 0007 (`4b47e7e`): instrument master, NSE 4-level hierarchy, SEBI cap-bucket `from_rank`, point-in-time universes (`UniverseReader.resolve(name, as_of)`), Parquet projections | P1 wire strings |
+| **P3** (**Implemented 2026-12-06**) | L6 | `tantra-data` 0008 A–C (`e59b57f`): DSL unification onto converged core schema, screener v2, TOML screen catalog (`ScreenCategory` taxonomy) | P1, P2 |
+| **P4** (**Implemented 2026-12-06**) | L6 | `tantra-data` 0008 D (`e59b57f`): QVM score (point-in-time, open weights, G/M/B combo labels) | P3 |
+| **P5** (**Implemented 2026-12-06**) | L6 | `tantra-strategies` 0002 (`bda1ef0`): SDK context surface + `SimulatedContext` seeding | P2, P3 (Protocol only; adapter at composition) |
 | P6 | L3 | `tantra-runtime` 0007: Alpha-Alerts engine (`ScreenEdge` + `EventMatch`, multi-universe scoping, live + hourly/daily digest batcher, preset packs, SQLx persistence, `/v1/alerts/*`) + MCP port wiring | P1, P2 (projections), P3 (`ScreenerEvaluatorPort`) |
 | P7 | L3 | `tantra-agent` 0013: MCP & chat tool definitions over async ports in `tantra-agent-chat-tools` / `tantra-agent-mcp` | P1, P6 DTOs/ports |
-| P8 | L6 | `tantra-examples` 0005: categorized examples, rotation strategy, mirror removal | P2–P5 |
+| **P8** (**Implemented 2026-12-06**) | L6 | `tantra-examples` 0005 (`3620c9a`): categorized examples, rotation strategy, mirror removal | P2–P5 |
 | P9 | L5 | `tantra-ui-web` 0014: `/alerts` rule builder + Alpha Packs, `/screener` catalog/QVM + "Create Alert from Screen", Watchlist/Portfolio alert drawers, `AlertsPanel` upgrade over OpenAPI `api-schema.d.ts` | P3, P4, P6 (`/v1/alerts/*`, `/v1/screener/*`) |
 | Later | L6 | `tantra-data` gap 0024: shareholding / SAST / estimates, which unlock the Shareholding, Forecaster and Red-flag categories and insider/SAST big-deal alerts | data source |
 

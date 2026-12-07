@@ -21,7 +21,7 @@ Replace `tantra-labs`'s four divergent on-disk data layouts (`*.NSE.parquet`, `c
 | Deterministic backtest data pinning & `tantra serve` v3 | **Closed 2026-11-18** — `CatalogLoader` `data_ref`/alias/RowGroup pruning, `BacktestRequest.data_ref`, `RunManifest` provenance, `prepare_server` v3 detection | [`tantra-runtime` gap 0011 (closed)](../../tantra-runtime/docs/gaps/README.md#closed-gaps) |
 
 Dependencies & synergies:
-- Pairs with [`tantra-data` plan 0007](../../tantra-data/docs/plans/0007-instrument-master-index-membership.md) (supplies `instruments`, `aliases`, NSE 4-level classification, index membership, and SEBI/AMFI cap buckets stored under `reference/`).
+- Pairs with [`tantra-data` plan 0007](../../tantra-data/docs/plans/README.md#implemented-plans) (**Implemented 2026-12-06**, `4b47e7e` — supplies `instruments`, `aliases`, NSE 4-level classification, index membership, and SEBI/AMFI cap buckets stored under `reference/`).
 - Enforces ADR `0004` Zero-Floats (`Decimal128(18, 4)`), IST calendar boundaries, and point-in-time zero-lookahead invariants.
 
 ## 2. Component Specifications & Phases (Build Order)

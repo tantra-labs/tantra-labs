@@ -1,6 +1,6 @@
 # 0023 — Build, CI and release engineering
 
-**Status**: Proposed (2026-11-23)
+**Status**: In Progress (Updated 2026-12-06 — Wave 1 root CI/lockfiles/toolchain/ADR 0009 + Agent B repo CI/licensing/pins landed in `a1fc6dc`, `d7af4de`, `6b5352d`, `bda1ef0`, `8055eac`, `d847793`; Rust repo CI/wheel/SBOM/drift remains)
 **Scope**: workspace root (cross-repo) · **Umbrella**: [0021](0021-workspace-design-review-2026-11.md) · **Sibling**: [0022](0022-future-deployment-architecture.md)
 
 ## 0. Executive Summary & Objective
@@ -15,36 +15,36 @@ This plan makes builds reproducible, gives every repo a CI that actually builds 
 
 | Area | State |
 |---|---|
-| CI | `.github/workflows/ci.yml` only in adapters, data, docs, examples, ffi, strategies, ui, ui-web; none in core/ledger/risk/market/exec/runtime/agent; root `.github/workflows/` empty |
+| CI | `.github/workflows/ci.yml` only in adapters, data, docs, examples, ffi, strategies, ui, ui-web; none in core/ledger/risk/market/exec/runtime/agent; root reusable CI + `deny.toml` landed (`a1fc6dc`) |
 | Sibling checkout | ffi uses bare `actions/checkout@v4` against `path = "../tantra-core"` (`tantra-ffi/Cargo.toml:18`); ui uses `submodules: recursive` but its path deps are siblings, not submodules; `.gitmodules` URLs are `git@github.com-dev:...` (SSH alias) |
 | Python CI | `pip install tantra>=0.1.0`, which is published nowhere; unpinned ruff/mypy/pytest; Python 3.12 only while `requires-python` is `>=3.10` (ffi) and `>=3.11` (adapters) |
-| Lockfiles | `Cargo.lock` untracked in 8 of 9 Rust workspaces (only `tantra-ffi` tracks it); no `uv.lock`; only `tantra-docs` has requirements files |
-| Toolchain | no `rust-toolchain(.toml)`; CI uses floating `stable`; docs say 1.97.1; `rust-version = "1.85"` in core only |
+| Lockfiles | `Cargo.lock` untracked in 8 of 9 Rust workspaces (only `tantra-ffi` tracks it); root `uv.lock` / `requirements-lock.txt` landed (`a1fc6dc`) |
+| Toolchain | root `rust-toolchain.toml` landed (`a1fc6dc`); docs say 1.97.1; `rust-version = "1.85"` in core only |
 | Profiles | root `.cargo/config.toml` sets `[profile.dev]` and `[profile.test]` to opt-level 3 + thin LTO + codegen-units 1; dead/contradicting aliases (`test`, `t` using `release`); no CI job runs `make prod` or `--profile prod` |
 | Target dirs | 9 independent dirs, ~49 GB; root `make test`/`check` recompile shared deps 9 times; the runtime-api test link can OOM at 15 GiB |
 | Makefiles | 8 identical Rust copies; ui-web has none; `make test` skips Python/web; root loop does not fail on early repo errors |
-| Licences | no LICENSE file in any repo; Rust + wheel declare AGPL-3.0, adapters/data/examples/strategies declare MIT, docs and ui-web declare none |
+| Licences | ADR `0009` + root/Python/docs `LICENSE` + `THIRD_PARTY_NOTICES.md` landed (`a1fc6dc`, `d7af4de`, `6b5352d`, `bda1ef0`, `8055eac`); Rust crate headers/notices pending |
 | Versions/tags | all `0.1.0`, zero git tags, no CHANGELOG, no Dockerfile/cargo-dist/SBOM |
-| Hygiene tools | no `deny.toml`, dependabot/renovate, `.pre-commit-config.yaml` anywhere |
-| Generated artifacts | `domain_schema.json` committed twice and already differing (`tantra-core/schema/domain/` vs `tantra-ffi/schema/`); two OpenAPI copies (`openapi.v2.json` in runtime, `openapi.json` in ffi); `.pyi` stubs; `api-schema.d.ts` (`check:api-contract` not run in CI); the same `.wasm` committed three times in ui-web |
+| Hygiene tools | `deny.toml` at root (`a1fc6dc`); dependabot/renovate and `.pre-commit-config.yaml` pending |
+| Generated artifacts | `domain_schema.json` committed twice and already differing (`tantra-core/schema/domain/` vs `tantra-ffi/schema/`); two OpenAPI copies (`openapi.v2.json` in runtime, `openapi.json` in ffi); `.pyi` stubs; `api-schema.d.ts` (`check:api-contract` wired in `ui-web` `0084` `d847793`); duplicate `.wasm` copy retired in `ui-web 0002` |
 
 ### 1.2 Gaps covered
 
 | Gap | Title |
 |---|---|
-| [root 0024](../gaps/0024-no-ci-for-rust-repos.md) | No CI for Rust repos |
-| [root 0025](../gaps/0025-reproducible-builds-lockfiles-toolchain.md) | Reproducible builds: lockfiles and toolchain |
-| [root 0026](../gaps/0026-licensing-files-and-attribution.md) | Licensing files and attribution |
+| [root 0024](../gaps/0024-no-ci-for-rust-repos.md) | No CI for Rust repos *(root reusable CI + `tantra-ui-web` `0084` done; Rust repo wiring remains)* |
+| [root 0025](../gaps/0025-reproducible-builds-lockfiles-toolchain.md) | Reproducible builds: lockfiles and toolchain *(root `uv.lock`, `rust-toolchain.toml`, `strategies 0017` done; Rust `Cargo.lock` remains)* |
+| [root 0026](../gaps/0026-licensing-files-and-attribution.md) | Licensing files and attribution *(ADR `0009` + root/`data`/`adapters`/`docs`/`strategies` done; Rust repos remain)* |
 | [root 0029](../gaps/0029-generated-artifact-drift.md) | Generated-artifact drift |
 | core 0004 (closed `tantra-core` `7926c59`) | Wire-schema evolution gate |
 | [risk 0015](../../tantra-risk/docs/gaps/0015-latency-sla-ci-gate.md) | Latency SLA CI gate |
 | [ffi 0004](../../tantra-ffi/docs/gaps/0004-stub-and-codegen-drift-gate.md) | Stub and codegen drift gate |
 | [ffi 0005](../../tantra-ffi/docs/gaps/0005-wheel-release-matrix.md) | Wheel release matrix |
-| [ui-web 0084](../../tantra-ui-web/docs/gaps/0084-ci-gate-coverage.md) | CI gate coverage |
-| [examples 0009](../../tantra-examples/docs/gaps/0009-ci-installs-wheel-and-siblings.md) | CI installs wheel and siblings |
-| [docs 0001](../../tantra-docs/docs/gaps/0001-publish-and-versioning.md) | Publish and versioning |
-| [strategies 0016](../../tantra-strategies/docs/gaps/0016-package-data-and-py-typed.md) | Package data and `py.typed` |
-| [strategies 0017](../../tantra-strategies/docs/gaps/0017-dependency-pins-and-wheel-contract.md) | Dependency pins and wheel contract |
+| ~~[ui-web 0084](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ | CI gate coverage *(closed `d847793`)* |
+| [examples 0009](../../tantra-examples/docs/gaps/0009-ci-installs-wheel-and-siblings.md) | CI installs wheel and siblings *(deferred to Wave 4)* |
+| ~~[docs 0001](../../tantra-docs/docs/gaps/README.md#closed-gaps)~~ | Publish and versioning *(closed `e7e8458`)* |
+| ~~[strategies 0016](../../tantra-strategies/docs/gaps/README.md#closed-gaps)~~ | Package data and `py.typed` *(closed `bda1ef0`)* |
+| ~~[strategies 0017](../../tantra-strategies/docs/gaps/README.md#closed-gaps)~~ | Dependency pins and wheel contract *(closed `bda1ef0`)* |
 
 Plan-only items (no standalone gap doc):
 
@@ -69,17 +69,17 @@ Plan-only items (no standalone gap doc):
 
 ### Phase B0 — CI exists and builds (root gaps 0024, 0025)
 
-1. Reusable workflow at root (`workflow_call`, input `repo`) that checks out the superproject at a pinned SHA with `submodules: recursive` over HTTPS and a deploy token, then runs `make -C <repo> check test`.
+1. Reusable workflow at root (`workflow_call`, input `repo`) that checks out the superproject at a pinned SHA with `submodules: recursive` over HTTPS and a deploy token, then runs `make -C <repo> check test`. *(Root reusable workflows landed in `a1fc6dc`.)*
 2. Thin `ci.yml` in each of the 7 Rust repos without CI; fix ffi/ui/ui-web to use the reusable workflow instead of bare checkouts (R3).
 3. Track `Cargo.lock` everywhere (remove from `.gitignore`); add `rust-toolchain.toml` pinned to 1.97.1 (rustfmt, clippy, `wasm32-unknown-unknown`) at each repo and the root; CI reads it and builds with `--locked`.
-4. Python: `uv.lock` for the shared venv and a pinned lock for docs (R2); Python jobs build the wheel first (`maturin build`) and install it, so `tantra>=0.1.0` resolves ([examples 0009](../../tantra-examples/docs/gaps/0009-ci-installs-wheel-and-siblings.md)).
+4. Python: `uv.lock` for the shared venv and a pinned lock for docs (R2 — root `uv.lock`/`requirements-lock.txt` landed `a1fc6dc`; `tantra-data`/`adapters`/`strategies`/`docs` matrices updated); Python jobs build the wheel first (`maturin build`) and install it, so `tantra>=0.1.0` resolves ([examples 0009](../../tantra-examples/docs/gaps/0009-ci-installs-wheel-and-siblings.md)).
 
 **Gate**: a no-op PR in every repo goes green and all checks are required; `cargo build --locked` fails on a dirty lock; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, `make prod`.
 
 ### Phase B1 — Cost and supply-chain hygiene (root gap 0025, R1, R4, R5)
 
 1. Move LTO to `prod` only; `dev`/`test` get `opt-level=1, lto=false, debug=1`; delete dead aliases; set the shared `target-dir` and `RUSTC_WRAPPER=sccache`; add an lld/mold linker config and a documented low-memory test recipe.
-2. Root `deny.toml` (advisories, licences, duplicate-version bans, sources crates.io only) used by every repo; `cargo audit`, `pip-audit`, `npm audit --omit=dev` jobs; Dependabot or Renovate (cargo, pip, npm, github-actions) with grouped updates; `pre-commit` with fmt, ruff, clippy-fast and the `#[cfg(test)]` hygiene check.
+2. Root `deny.toml` (advisories, licences, duplicate-version bans, sources crates.io only — landed `a1fc6dc`) used by every repo; `cargo audit`, `pip-audit`, `npm audit --omit=dev` jobs; Dependabot or Renovate (cargo, pip, npm, github-actions) with grouped updates; `pre-commit` with fmt, ruff, clippy-fast and the `#[cfg(test)]` hygiene check.
 3. Shared `mk/*.mk` includes (R1); root `make verify` aggregates per-repo verification and fails fast.
 4. Add the MSRV 1.85 job and `--profile prod` verification (R5); risk latency gate per [risk 0015](../../tantra-risk/docs/gaps/0015-latency-sla-ci-gate.md).
 
@@ -87,7 +87,7 @@ Plan-only items (no standalone gap doc):
 
 ### Phase B2 — Drift gates (root gap 0029, ffi 0004, ui-web 0084, core 0004)
 
-1. `make verify-generated`: regenerate and `git diff --exit-code` for `tantra-core/schema/domain/domain_schema.json` (single source; the ffi copy is generated or dropped), `openapi.v2.json` (runtime dump, ffi copy dropped or generated), `_tantra.pyi`/`__init__.pyi`, `api-schema.d.ts` (`codegen:api --check`, wired into CI), and the ui-web `.wasm`.
+1. `make verify-generated`: regenerate and `git diff --exit-code` for `tantra-core/schema/domain/domain_schema.json` (single source; the ffi copy is generated or dropped), `openapi.v2.json` (runtime dump, ffi copy dropped or generated), `_tantra.pyi`/`__init__.pyi`, `api-schema.d.ts` (`check:api-contract` wired in `ui-web 0084`), and the ui-web `.wasm`.
 2. Stop committing three copies of the `.wasm`: build in CI and ship via release artifact, or keep one canonical copy with a hash check.
 3. `cargo check --target wasm32-unknown-unknown --profile prod` for core, indicators, ledger-portfolio, ui-core, run through `make verify-architecture` (0019 P4.6).
 4. Each consumer carries a golden test `schema hash == pinned hash`; wire corpora per released version (core 0004, closed: `tantra-core/schema/golden/v{N}/`).
@@ -99,17 +99,17 @@ Plan-only items (no standalone gap doc):
 - **Versioning**: lockstep release train at the superproject (`vX.Y.Z` tag on root, same tag on each submodule); wire contracts (`/api/v2`, domain schema) versioned independently and recorded in a git-cliff CHANGELOG; conventional commits enforced by hook. Inter-repo Rust crates stay path-linked inside a release.
 - **Trigger**: tag on root runs `release.yml` against pinned submodule SHAs and `make verify` (fmt, clippy, `make prod`, tests, drift gates, cargo-deny/pip-audit/npm audit).
 - **Binaries**: cargo-dist (`dist-workspace.toml`) for the `tantra` CLI/TUI and server on x86_64/aarch64 Linux and macOS, with shell installer and checksums.
-- **Wheels**: maturin-action or cibuildwheel for the `tantra` wheel, `manylinux_2_28`, x86_64 + aarch64 plus sdist; install-and-test in a clean venv; publish via trusted publishing (PyPI or private index). Decision to record here: keep abi3-py310 (one wheel per platform) versus per-version wheels for free-threaded builds; default is abi3-py310 and a separate free-threaded build only if a measured need appears. Downstream pins follow [strategies 0017](../../tantra-strategies/docs/gaps/0017-dependency-pins-and-wheel-contract.md) and package data per [strategies 0016](../../tantra-strategies/docs/gaps/0016-package-data-and-py-typed.md).
+- **Wheels**: maturin-action or cibuildwheel for the `tantra` wheel, `manylinux_2_28`, x86_64 + aarch64 plus sdist; install-and-test in a clean venv; publish via trusted publishing (PyPI or private index). Decision to record here: keep abi3-py310 (one wheel per platform) versus per-version wheels for free-threaded builds; default is abi3-py310 and a separate free-threaded build only if a measured need appears. Downstream pins follow ~~[strategies 0017](../../tantra-strategies/docs/gaps/README.md#closed-gaps)~~ and package data per ~~[strategies 0016](../../tantra-strategies/docs/gaps/README.md#closed-gaps)~~ *(both closed `bda1ef0`)*.
 - **Containers**: multi-stage Dockerfiles from plan [0022](0022-future-deployment-architecture.md) D1 (distroless, non-root, WASM built in the image), pushed to GHCR with provenance.
 - **Supply chain**: CycloneDX SBOMs (`cargo cyclonedx`, `cyclonedx-py`, `@cyclonedx/cyclonedx-npm`) on each release; `actions/attest-build-provenance` for binaries, wheels and images; cosign keyless signing for images and sigstore for wheels; release notes list lockfile hashes and exact submodule SHAs ("which code ran on date X").
-- **Docs**: `mkdocs build --strict` on tag, published versioned with `mike` ([docs 0001](../../tantra-docs/docs/gaps/0001-publish-and-versioning.md)).
+- **Docs**: `mkdocs build --strict` on tag, published versioned with `mike` (~~[docs 0001](../../tantra-docs/docs/gaps/README.md#closed-gaps)~~ *closed `e7e8458`*).
 - **Retention**: release artifacts and SBOMs kept for the audit horizon, mirrored to object storage.
 
 **Gate**: a dry-run tag on a fork produces all artifacts; the installed wheel passes `pytest -q python/tests`; SBOM and attestation verify; `make prod`.
 
 ### Phase B4 — Licences and attribution (root gap 0026)
 
-1. Add a LICENSE file and SPDX identifiers (`license-files`, Cargo `license`, `package.json` `license`) to every repo; pick one outbound licence per artifact class and label it consistently (Rust crates and wheel are AGPL-3.0 today; the MIT-declared Python packages that import the wheel must be reconciled).
+1. Add a LICENSE file and SPDX identifiers (`license-files`, Cargo `license`, `package.json` `license`) to every repo; pick one outbound licence per artifact class and label it consistently (ADR `0009` + root/`data`/`adapters`/`docs`/`strategies` landed in `a1fc6dc`, `d7af4de`, `6b5352d`, `bda1ef0`, `8055eac`; Rust crates remain).
 2. `THIRD_PARTY_NOTICES.md` and a root `NOTICE` for third-party components. Framing: this is a non-commercial project, so non-commercial third-party licences (for example CC BY-NC-SA indicator ideas) are acceptable with attribution; the work is accurate labelling and attribution, not avoidance. Keep such components identifiable (a clearly labelled package or module) so the labelling stays truthful.
 3. `cargo-deny` licence allow-list and `pip-licenses`/`license-checker` in CI with the non-commercial allowances explicit.
 

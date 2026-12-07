@@ -1,35 +1,31 @@
 # 0029 — Generated-artifact drift: duplicate schemas, committed WASM binaries, no regeneration check
 
-**Status**: open
+**Status**: open (`tantra-core 0004` and `tantra-ui-web 0002`, `0084` closed; `tantra-ffi 0004`, `openapi.json`, WASM hash check & root `make verify-generated` remain)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
 **Plan**: [0023](../plans/0023-build-ci-release-engineering.md)
 
 ## What's stubbed or hardcoded
 
-Generated files are committed in several repos and no CI step regenerates and compares them.
+Generated files are committed in several repos and no cross-repo root step regenerates and compares all of them:
 
 - Domain schema: `tantra-core/schema/domain/domain_schema.json` and `tantra-ffi/schema/domain_schema.json` already
   differ (`cmp` differs at byte 21); only ffi CI runs `cargo test -p tantra-ffi-codegen`.
 - OpenAPI: `tantra-runtime/crates/tantra-runtime-api-rest/schema/openapi.v2.json` and `tantra-ffi/schema/openapi.json`
   are independent copies (see [0022](0022-canonical-openapi-and-generated-clients.md)).
 - `tantra-ffi/python/tantra/{_tantra.pyi,__init__.pyi}`: `make codegen` is not followed by `git diff --exit-code`.
-- `tantra-ui-web/src/lib/api-schema.d.ts`: the `check:api-contract` script exists but is not run in
-  `tantra-ui-web/.github/workflows/ci.yml`.
-- WASM: three byte-identical committed copies of `tantra_ui_web_wasm_bg.wasm` (md5 prefix 4ee9e3a03730, about 308 KB each)
-  under `public/wasm`, `src/lib/wasm` and `wasm/tantra-ui-web-wasm/pkg`; nothing rebuilds and compares.
-- `tantra-ui-web` `test` is `node --test` while AGENTS.md mandates `npx vitest run`.
+- WASM: duplicate `wasm/tantra-ui-web-wasm` crate was removed (`ui-web 0002` closed `2026-12-02`), leaving canonical `tantra-ui/crates/tantra-ui-api-wasm` built into `src/lib/wasm` + `public/wasm`, still without an automated root rebuild-and-hash drift check.
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
 | core 0004 (closed `tantra-core` `7926c59`) | n/a | Wire-schema evolution gate — `tantra-core` now owns the generated `schema::domain_schema()` + `make schema-check`; `tantra-ffi-codegen` still builds its own copy (item 1 below) |
 | [ffi 0004](../../tantra-ffi/docs/gaps/0004-stub-and-codegen-drift-gate.md) | high | Stub codegen and no drift gate |
-| [ui-web 0084](../../tantra-ui-web/docs/gaps/0084-ci-gate-coverage.md) | n/a | CI gate coverage (`check:api-contract` missing) |
-| `tantra-ui-web/{public/wasm,src/lib/wasm,wasm/tantra-ui-web-wasm/pkg}/*.wasm` | n/a | Three identical binaries |
+| ~~[ui-web 0084](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-07, `d847793`)* | ~~n/a~~ | Wired `check:api-contract` (`codegen:api --check`) + lint/typecheck/tests in `tantra-ui-web/.github/workflows/ci.yml` |
+| `tantra-ui-web/{public/wasm,src/lib/wasm}/tantra_ui_api_wasm_bg.wasm` | n/a | Committed browser WASM copies (pending CI build/hash gate) |
 
 ## Why
 
 - Clients can compile against a schema the server no longer serves; the drift is already present for the domain schema.
-- Binary blobs add roughly 308 KB x 3 to history on each rebuild and can diverge from the Rust source.
+- Committed `.wasm` binaries add history on rebuilds and can diverge from `tantra-ui-api-wasm` Rust source without an automated check.
 - The class of failure the v2 API consolidation (design 0006) is meant to prevent returns through stale generated files.
 
 ## How to close it
@@ -37,8 +33,7 @@ Generated files are committed in several repos and no CI step regenerates and co
 1. `tantra-core` (owner): the single domain schema (with `compatibility/` history); `tantra-ffi` generates from it at
    build and stops committing a copy, or checks a pinned hash.
 2. `tantra-runtime`: single OpenAPI per 0022; consumers read it.
-3. `tantra-ui-web`: stop committing `.wasm` (build in CI, ship as a release artifact) or keep one canonical copy
-   with a hash check; run `check:api-contract` in CI; align `test` with the mandated runner.
+3. `tantra-ui-web`: `check:api-contract` CI gate is **done** (`0084` ✅ `2026-12-07`); finish retiring committed `.wasm` binaries or verifying hash against `tantra-ui-api-wasm`.
 4. Root: `make verify-generated` runs `tantra-codegen`, the runtime OpenAPI dump, `codegen:api --check` and the wasm
    build, then `git diff --exit-code`; wire it into the reusable workflow from [0024](0024-no-ci-for-rust-repos.md).
 5. Each consumer adds a golden test `schema hash == pinned hash`.

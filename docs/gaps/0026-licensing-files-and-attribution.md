@@ -9,23 +9,18 @@
 This is a non-commercial project. Non-commercial third-party licences are acceptable with attribution (decision
 2026-11-20); the goal here is accurate, consistent labelling and proper attribution, not a commercial gate.
 
-- No LICENSE or COPYING file exists in any of the 15 repos, so GitHub shows default all-rights-reserved.
-- Declared licences are inconsistent: Rust crates and the `tantra` wheel (`tantra-ffi/pyproject.toml`
-  `license = { text = "AGPL-3.0" }`) declare AGPL-3.0; adapters, data, examples and strategies declare `MIT`
-  (`tantra-adapters/pyproject.toml:11`); `tantra-docs` and `tantra-ui-web` declare none.
-- `tantra-adapters` depends on the AGPL wheel (`tantra>=0.1.0`).
-- `tantra-strategies` library carries ideas derived from third-party indicators (some under CC BY-NC-SA);
-  provenance and licence are optional free text.
-- No `THIRD_PARTY_NOTICES`, no `NOTICE`, no SPDX headers, no dependency licence scanning.
+- Remaining repos outside root, `tantra-data`, `tantra-adapters`, `tantra-docs`, and `tantra-strategies` still lack committed `LICENSE`/`THIRD_PARTY_NOTICES.md` files and aligned `Cargo.toml`/`package.json` metadata.
+- Declared licences remain to be reconciled across Rust/FFI (`AGPL-3.0-or-later`) vs MIT-declared Python adapters/SDK packages that import the wheel (`tantra-adapters`, `tantra-examples`).
+- CI dependency licence scanning (`cargo-deny`, `pip-licenses`, `license-checker`) is not yet wired across workflows.
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
-| [strategies 0014](../../tantra-strategies/docs/gaps/0014-library-provenance-and-licensing.md) | medium | Provenance/licence free text; no LICENSE |
+| ~~[strategies 0014](../../tantra-strategies/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-06, `bda1ef0`)* | ~~medium~~ | Added required `license_spdx`, `attribution`, `commercial_use` fields + `LICENSE`/`NOTICE`/`THIRD_PARTY_NOTICES.md` |
 | `tantra-ffi/pyproject.toml` | n/a | AGPL-3.0 declaration |
 | `tantra-adapters/pyproject.toml:11` | n/a | MIT declaration alongside AGPL dependency |
 
 ## Why
-- **Wave 1 root/Python/docs progress (2026-12-06, Agent B)**: Published ADR [0009](../design/0009-licensing-and-attribution.md), root `LICENSE` (`AGPL-3.0-or-later`), `NOTICE`, `THIRD_PARTY_NOTICES.md`, `deny.toml`, and per-repo `LICENSE` + `THIRD_PARTY_NOTICES.md` in `tantra-data` (`MIT`), `tantra-adapters` (`MIT`), and `tantra-docs` (`CC-BY-4.0`). Remaining repo `LICENSE` files, `tantra-strategies` provenance schema (`strategies 0014`), and CI `cargo-deny`/`pip-licenses`/`license-checker` wiring remain.
+- **Wave 1/2 root/Python/docs progress (2026-12-06, Agent B)**: Published ADR [0009](../design/0009-licensing-and-attribution.md), root `LICENSE` (`AGPL-3.0-or-later`), `NOTICE`, `THIRD_PARTY_NOTICES.md`, `deny.toml`, and per-repo `LICENSE` + `THIRD_PARTY_NOTICES.md` in `tantra-data` (`MIT`), `tantra-adapters` (`MIT`), `tantra-docs` (`CC-BY-4.0`), and `tantra-strategies` (`0014` closed: `LICENSE`/`NOTICE`/`THIRD_PARTY_NOTICES.md` + manifest provenance schema). Remaining Rust/examples/ui-web `LICENSE` files and CI `cargo-deny`/`pip-licenses`/`license-checker` wiring remain.
 
 
 - Without a LICENSE file, others have no stated permission even for the intended non-commercial use.
@@ -35,12 +30,10 @@ This is a non-commercial project. Non-commercial third-party licences are accept
 
 ## How to close it
 
-1. Decide one outbound licence for the SDK and one for services; record it in a root `docs/` note.
-2. Add `LICENSE` and SPDX `license-files` / headers to every repo; align `pyproject.toml`, `Cargo.toml` and
-   `package.json` licence fields.
-3. Add `THIRD_PARTY_NOTICES.md` per repo and a root `NOTICE` crediting third-party indicator sources with their
-   licence text; label non-commercial-licensed components clearly (for example a separate package or a `LICENSE-NC` note).
-4. `tantra-strategies`: make provenance and licence required library manifest fields (strategies 0014).
+1. ADR [0009](../design/0009-licensing-and-attribution.md) published ✅ (`a1fc6dc`); finish reconciling `MIT` vs `AGPL-3.0-or-later` labels for packages importing the wheel.
+2. Add `LICENSE` and SPDX `license-files` / headers to the remaining repos (`tantra-examples`, `tantra-ui-web`, and the 9 Rust workspaces); align `pyproject.toml`, `Cargo.toml` and `package.json` licence fields.
+3. Add `THIRD_PARTY_NOTICES.md` per remaining repo (`root`, `data`, `adapters`, `docs`, `strategies` done ✅).
+4. ~~`tantra-strategies`: make provenance and licence required library manifest fields (strategies 0014)~~ — **Done 2026-12-06 (`bda1ef0`)**.
 5. CI: `cargo-deny` licence allow-list, `pip-licenses`, `license-checker` (npm), publishing the report as an artifact.
 
 **Verification**: CI fails when a dependency licence is outside the allow-list or when a repo lacks LICENSE;

@@ -9,23 +9,17 @@
 - `Cargo.lock` is untracked in 8 of 9 Rust workspaces (agent, core, exec, ledger, market, risk, runtime, ui); only
   `tantra-ffi` tracks it. Each workspace resolves independently, so patch versions of tokio, axum, reqwest and
   rustls drift silently.
-- No `rust-toolchain(.toml)` anywhere. CI uses floating `stable`; docs mention 1.97.1; `tantra-core/Cargo.toml:5`
-  only has `rust-version = "1.85"`.
-- All dependencies are loose ranges (`tokio = "1"`, `reqwest = "0.12"`, `sha2 = "0.10"`).
-- Python: root `Makefile` `prepare` runs `pip install maturin pytest ruff mypy hypothesis pyarrow pydantic polars duckdb httpx`
-  with no versions; no `uv.lock`/poetry lock; only `tantra-docs` has requirements files; CI tests Python 3.12 only while
-  `requires-python` is `>=3.10` (ffi) and `>=3.11` (adapters).
 - `tantra-ffi/.cargo/config.toml:11` hardcodes `PYO3_PYTHON = "/usr/bin/python3"`.
 - `tantra-ui-web`: no `engines`, `.nvmrc` or `.npmrc`.
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
-| [strategies 0017](../../tantra-strategies/docs/gaps/0017-dependency-pins-and-wheel-contract.md) | medium | Unpinned `tantra`, unversioned `tantra-data`, no lock |
+| ~~[strategies 0017](../../tantra-strategies/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-06, `bda1ef0`)* | ~~medium~~ | Added `tantra~=0.1.0` / `tantra-data~=0.1.0` pins, `constraints.txt`, and typed wheel host protocols |
 | `.gitignore` in each Rust repo | n/a | `Cargo.lock` ignored |
 | `Makefile` (root) `prepare` | n/a | Unpinned tool install |
 
 ## Why
-- **Wave 1 root/Python/docs progress (2026-12-06, Agent B)**: Added root `rust-toolchain.toml` (`1.97.1` + `wasm32-unknown-unknown`), `pyproject.toml` + `uv.lock` + `requirements-lock.txt`, `.pre-commit-config.yaml`, `mk/{python,rust}.mk`, and pinned `ruff`/`mypy`/`pytest` + Python `3.11`/`3.12` CI matrices in `tantra-data` and `tantra-adapters`. Rust `Cargo.lock` tracking, `PYO3_PYTHON` removal in `tantra-ffi`, and `tantra-ui-web` `.nvmrc`/`engines` remain.
+- **Wave 1 root/Python/docs progress (2026-12-06, Agent B)**: Added root `rust-toolchain.toml` (`1.97.1` + `wasm32-unknown-unknown`), `pyproject.toml` + `uv.lock` + `requirements-lock.txt`, `.pre-commit-config.yaml`, `mk/{python,rust}.mk`, and pinned `ruff`/`mypy`/`pytest` + Python `3.11`/`3.12` CI matrices in `tantra-data`, `tantra-adapters`, and `tantra-strategies` (`0017` closed). Rust `Cargo.lock` tracking, per-Rust-repo `rust-toolchain.toml`, `PYO3_PYTHON` removal in `tantra-ffi`, and `tantra-ui-web` `.nvmrc`/`engines` remain.
 
 
 - `tantra-runtime`, `tantra-exec`, `tantra-ui` and `tantra-agent` produce deployed binaries; two builds a day
@@ -36,10 +30,8 @@
 ## How to close it
 
 1. Each Rust repo: remove `Cargo.lock` from `.gitignore`, commit it; CI builds with `--locked`.
-2. Add `rust-toolchain.toml` (pinned channel, rustfmt, clippy, wasm32 target) per repo and at root; CI reads it
-   instead of floating `stable`.
-3. Python: a root `uv` workspace with `uv.lock`, tools pinned in a dependency group; `requirements.lock` for docs;
-   CI matrix 3.10/3.12/3.13 for ffi and 3.11/3.12 for the rest; `uv sync --locked`.
+2. Add `rust-toolchain.toml` (pinned channel, rustfmt, clippy, wasm32 target) per repo (`root` done ✅) and read it in Rust CI.
+3. Python: root `uv.lock` + `requirements-lock.txt` **done** (`a1fc6dc`); `ffi` 3.10/3.12/3.13 CI matrix + `uv sync --locked` enforcement in Wave 4/5.
 4. `tantra-ui-web`: add `engines`, `.nvmrc`, commit `package-lock.json` policy (`npm ci` only).
 5. Root release record lists lockfile hashes and exact submodule SHAs (see plan 0023 release sketch).
 6. Remove the hardcoded `PYO3_PYTHON` or override it in CI and document it.

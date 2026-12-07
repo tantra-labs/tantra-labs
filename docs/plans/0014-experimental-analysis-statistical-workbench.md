@@ -1,6 +1,6 @@
 # 0014 — `Experimental-Analysis` Multi-Asset Statistical & Event Study Platform (Track T20)
 
-**Status**: Phase 1 Delivered; Phase 2–3 Planned (2026-11-18) — Track **T20** (`T20.1–T20.5`)
+**Status**: Phase 1 Delivered; **`T20.1` (`tantra-data` `0010`) Implemented 2026-12-06** (`970e427`); Phase 2–3 Rust/UI (`T20.2`–`T20.5`) Remaining — Track **T20** (`T20.1–T20.5`)
 
 **Architecture Rule**: **Zero edits to `tantra-core`**. Reuses existing `tantra_core::{Exchange, InstrumentId, InstrumentKind, Money, Price, Quantity}` and `tantra_runtime_api::wire::InstrumentKind` read-only.
 
@@ -23,7 +23,7 @@ The platform unifies:
 
 | Task | Layer / Repo | Deliverable | Plan Document |
 | :--- | :--- | :--- | :--- |
-| **T20.1** | `tantra-data` | ETF/F&O/FX/Commodity Lakehouse v3 continuity, **F&O bid-ask & futures basis spread datasets**, Buyback/Earnings/F&O-Exclusion event tables | [`tantra-data` plan 0010](../../tantra-data/docs/plans/0010-experimental-analysis-multi-asset-and-events.md) |
+| **T20.1** | `tantra-data` | ETF/F&O/FX/Commodity Lakehouse v3 continuity, **F&O bid-ask & futures basis spread datasets**, Buyback/Earnings/F&O-Exclusion event tables | **Implemented 2026-12-06** ([`tantra-data` plan 0010](../../tantra-data/docs/plans/README.md#implemented-plans), `970e427`) |
 | **T20.2** | `tantra-market` | Regime-aware `PeriodSchedule` + `tantra-market-finance::studies` pure `Decimal` statistical, Markov, **F&O spread/basis/cost**, ORB & option-spread/event evaluators | [`tantra-market` plan 0003](../../tantra-market/docs/plans/0003-experimental-analysis-period-and-markov-engine.md) |
 | **T20.3** | `tantra-runtime` | `tantra-runtime-api::experimental_analysis` OpenAPI DTOs + `/api/v2/experimental-analysis/*` REST handlers with **F&O spread & cost parameters** | [`tantra-runtime` plan 0009](../../tantra-runtime/docs/plans/0009-experimental-analysis-statistical-rest-api.md) |
 | **T20.4** | `tantra-agent` | `experimental_study_summary` & `historical_outlier_news` read-only chat/MCP tools | [`tantra-agent` plan 0016](../../tantra-agent/docs/plans/0016-experimental-analysis-copilot-and-event-news.md) |
@@ -34,5 +34,5 @@ The platform unifies:
 ## 2. Cross-Phase Rollout
 
 - **Phase 1 (Backend Foundation + Core Frontend Workbench — Delivered)**: `T20.2` core returns/streaks/Markov/distributions/outliers + `T20.3` `/catalog` & `/returns` + `T20.5` `Experimental-Analysis` tab (`ControlRail` + Tab 1 `Returns Analysis` + Tab 2 `Outliers` + `OHLC` view).
-- **Phase 2 (Intraday `5m`, F&O Spread/Basis Realism, Correlation & FX/Commodity Breadth)**: `T20.1` FX/Commodity & **F&O continuous futures basis / bid-ask spread** Lakehouse partitions + `T20.2`/`T20.3`/`T20.5` **Net-of-Spread / Statutory Cost & Futures Roll Basis toggle**, plus Tabs 3 (`Intraday Movement`), 4 (`Gap Up/Down`), 5 (`5-Day Move`), 6 (`Cycle Progress 0–100%`), 7 (`Cross-Asset Correlation`), and 10 (`15m ORB Flip Backtest` incl. F&O spread friction).
+- **Phase 2 (Intraday `5m`, F&O Spread/Basis Realism, Correlation & FX/Commodity Breadth)**: `T20.1` (`tantra-data` `0010`, **Implemented 2026-12-06** `970e427`) FX/Commodity & **F&O continuous futures basis / bid-ask spread** Lakehouse partitions + `T20.2`/`T20.3`/`T20.5` **Net-of-Spread / Statutory Cost & Futures Roll Basis toggle**, plus Tabs 3 (`Intraday Movement`), 4 (`Gap Up/Down`), 5 (`5-Day Move`), 6 (`Cycle Progress 0–100%`), 7 (`Cross-Asset Correlation`), and 10 (`15m ORB Flip Backtest` incl. F&O spread friction).
 - **Phase 3 (Multi-Leg Option Spreads, Covered Calls, Forecasting, Event Reactions & AI News)**: `T20.4` agent tools + live `tantra-adapters` option chains/orderbook bid-ask depth for Tabs 8 (`Covered Call & Multi-Leg Spreads` — vertical/calendar/iron condor with net credit after bid-ask spread), 9 (`Expiry Premium & Strike Lab` — live bid-ask spread width, IV–RV spread & slippage-adjusted breakevens), 11 (`Forecasting`), 12 (`F&O Inclusion/Exclusion`), `Buyback` / `Earnings & Macro` modes, and Tab 13 (`AI Study Assistant`).
