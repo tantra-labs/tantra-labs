@@ -1,34 +1,24 @@
 # Rule: Testing, TDD & Verification Gates (binding)
+Binding for every orchestrator, subagent and PR in all `tantra-labs` repos.
 
-**Status: binding for every orchestrator, subagent, and PR across all `tantra-labs` repositories.**
+## 1. Parallel test directory (ZERO EXCEPTIONS)
+All unit, integration, property tests, fuzzers and helpers live in `tests/` parallel to `src/` (Rust: `crates/<crate>/tests/*.rs`; Python: package `tests/`). Any `#[test]`/`#[cfg(test)]` in `src/**/*.rs`, or test functions inside Python library modules, is forbidden. Submodule `AGENTS.md` mentions of `src/tests/` are superseded.
 
-## 1. Parallel Test Directory Rule (ZERO EXCEPTIONS)
+## 2. TDD (Red → Green → Refactor)
+For every functional change/bug fix: write the failing test in `tests/` first (domain contract, security invariant or repro), then the minimal fix in `src/`, then refactor with tests green.
 
-- **MANDATORY**: All unit tests, integration tests, property tests, fuzzers, and test helpers MUST live in `tests/` parallel to `src/` (Rust) or package `tests/` (Python).
-- **STRICTLY FORBIDDEN**: Any `#[test]` or `#[cfg(test)]` block inside `crates/*/src/**/*.rs` (or inline test functions inside Python library modules).
-- Note: Any submodule `AGENTS.md` mentioning `src/tests/` is superseded by this workspace-wide rule; always use `crates/<crate>/tests/*.rs`.
+## 3. Required coverage
+- **Architectural CI guards** (e.g. `dependency_rules.rs`) are mandatory; never disable or weaken them.
+- **Property tests** (`proptest`/`hypothesis`): decimal quantization, tick rounding, FIFO lots, OMS transitions, rate limiters.
+- **Golden vectors** in `tests/`: broker binary protocols, statutory charge notes, Rust↔Python FFI parity, deterministic LLM prompt replay.
+- **Security regression tests** with explicit negatives: auth middleware, tenant isolation (`/ws/chat`, `/profile`, `/portfolio`), `POST /orders` idempotency, risk-gate fail-closed.
 
-## 2. Test-Driven Development (TDD)
-
-Follow **Red → Green → Refactor** for all functional changes and bug fixes:
-1. **Red**: Author a failing test in `tests/` encoding the domain contract, security invariant, or bug reproduction *before* changing `src/`.
-2. **Green**: Implement the minimal clean fix in `src/`.
-3. **Refactor**: Simplify and remove duplication while keeping tests green.
-
-## 3. Specialized Test Coverage Standards
-
-- **Architectural CI Guards**: Cross-crate tier rules (such as `tantra-agent-chat/tests/dependency_rules.rs`) are mandatory CI checks; never disable or weaken them to land a shortcut edge.
-- **Property-Based Testing**: Use `proptest` (Rust) and `hypothesis` (Python) for decimal quantization, tick rounding, FIFO lot matching, OMS transitions, and rate-limiter invariants.
-- **Golden Vector Testing**: Maintain golden byte/JSON/Arrow fixtures in `tests/` for broker binary protocols, statutory charge contract notes, Rust↔Python FFI parity, and deterministic LLM prompt replay.
-- **Security Regression Tests**: Auth middleware, tenant isolation (`/ws/chat`, `/profile`, `/portfolio`), idempotency handling (`POST /orders`), and risk-gate fail-closed behavior must have explicit negative tests.
-
-## 4. Verification Commands by Ecosystem
-
-| Ecosystem | Required Gates Before Completion |
+## 4. Gates before completion
+| Ecosystem | Gates |
 |---|---|
-| **Rust workspace** | `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `make check`, `make test`, `make prod` |
-| **Rust OOM fallback** | `tantra-runtime-api-rest` full test-bin LTO link can OOM at 15 GiB RAM; if it hits SIGKILL, run `make check` + targeted test binary (`cargo test -p <crate> --test <bin> --profile prod`) and record exact command run |
-| **Python packages** | `ruff check .`, `ruff format --check .`, `mypy --strict`, `pytest -v` |
-| **PyO3 FFI (`tantra-ffi`)** | `cargo check --workspace --profile prod`, `maturin develop --profile prod`, `pytest -q` |
-| **Web (`vyapaar-ui-web`)** | `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build` |
-| **Docs (`tantra-docs`)** | `mkdocs build --strict` |
+| Rust | `cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `make check`, `make test`, `make prod` |
+| Rust OOM fallback | If the `tantra-runtime-api-rest` full test-bin LTO link is SIGKILLed (15 GiB), run `make check` + targeted `cargo test -p <crate> --test <bin> --profile prod` and record the exact command |
+| Python | `ruff check .`, `ruff format --check .`, `mypy --strict`, `pytest -v` |
+| `tantra-ffi` | `cargo check --workspace --profile prod`, `maturin develop --profile prod`, `pytest -q` |
+| `tantra-ui-web` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build` |
+| `tantra-docs` | `mkdocs build --strict` |

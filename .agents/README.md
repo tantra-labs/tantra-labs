@@ -7,7 +7,7 @@ This directory is the **single source of truth** for AI coding agents, subagents
 ```text
 .agents/
 ├── README.md                              # This index & load-order guide
-├── AGENTS.md                              # Master instructions & subsystem map (mirrored at /AGENTS.md)
+├── AGENTS.md                              # Pointer to the canonical /AGENTS.md (single copy)
 ├── HANDOFF.md                             # Active cross-repo handoff state (trimmed per rules/handoff-hygiene.md)
 ├── settings.json                          # Tool permission allow/deny policy
 ├── scheduled_tasks.lock                   # Runtime scheduler lockfile (managed by tooling)

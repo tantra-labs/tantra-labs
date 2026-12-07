@@ -1,32 +1,14 @@
 # Rule: Interface-First Design & Modularity (binding)
+Binding for every orchestrator, subagent and PR in all `tantra-labs` repos.
 
-**Status: binding for every orchestrator, subagent, and PR across all `tantra-labs` repositories.**
+## 1. Interfaces first
+1. **Ports before implementations**: Rust object-safe `trait`s in `tantra-core/src/ports.rs` or crate-local `ports` modules, injected as `Arc<dyn Trait>`/generics at composition roots (`bootstrap.rs`, `supervisor.rs`); Python `@runtime_checkable Protocol`/ABC (`HttpTransport`, `WebSocketTransport`, `Adapter`, `StrategyContext`).
+2. **No concrete types across interfaces**: never `isinstance(ctx, SimulatedContext)` or downcast trait objects; add the capability to the Protocol/trait. Don't bind `AppState` solely to concrete fs/in-memory stores; put stores behind repository traits.
+3. **Typed errors**: ports return enums (`BrokerError`, `PortError`, `ReaderError`), never `Result<_, String>`. Missing upstream capability → `PortError::unavailable(...)` (plus a filed gap), never silent empty vectors/defaults.
+4. **Sync/async boundary**: `tantra-core/src/ports.rs` stays synchronous and I/O-free; wrap async drivers at L2/L3. Don't fork `Order`/`OrderStatus`/`OrderType`/`RejectReason` locally unless isolated behind a documented versioned serializer.
 
-## 1. Interface-First Contract Design
-
-1. **Define Ports Before Implementations**:
-   - Rust: Define object-safe `trait` ports in `tantra-core/src/ports.rs` or crate-local `ports` modules before implementing concrete adapters; inject via `Arc<dyn Trait>` or generic bounds at composition roots (`bootstrap.rs`, `supervisor.rs`).
-   - Python: Define `@runtime_checkable` `typing.Protocol` (or `ABC`) interfaces (e.g., `HttpTransport`, `WebSocketTransport`, `Adapter`, `StrategyContext`).
-2. **Never Leak Concrete Types Across Interfaces**:
-   - **FORBIDDEN**: `isinstance(context, SimulatedContext)` or downcasting trait objects to branch behavior. Add the required capability as a method on the `Protocol` / `trait`.
-   - **FORBIDDEN**: Binding REST/runtime `AppState` fields exclusively to concrete filesystem/in-memory stores when persistence backends may vary; place stores behind repository/port traits.
-3. **Typed Error Contracts**:
-   - Port/adapter traits must return typed error enums (`BrokerError`, `PortError`, `ReaderError`), **never** stringly-typed `Result<_, String>`.
-   - Missing upstream capabilities must return explicit `PortError::unavailable(...)` (paired with a filed `docs/gaps/XXXX-*.md`), **never** silent empty vectors or fake defaults.
-4. **Canonical Sync/Async Boundary**:
-   - Keep `tantra-core/src/ports.rs` synchronous and I/O-free; wrap async network/storage drivers at L2/L3 port boundaries rather than redefining divergent wire DTOs.
-   - Do **not** fork `Order`, `OrderStatus`, `OrderType`, or `RejectReason` locally in handlers with divergent semantics from `tantra_core::order` unless explicitly isolated behind a documented versioned API serializer.
-
-## 2. Domain Purity & Retargetability
-
-1. **Zero-I/O Crates**:
-   - `tantra-core`, `tantra-ledger`, `tantra-risk`, `tantra-runtime-strategy`, and `tantra-agent-tools` must contain **zero** network sockets, filesystem calls (`std::fs`, `tokio::fs`), database clients, or `tokio::runtime::Runtime` creation.
-   - Network WebSocket clients and reconnect loops belong in feed/adapter modules/crates, never mixed with pure domain types or tick-coalescing logic.
-2. **Zero-Clock Determinism**:
-   - Domain engines, risk checks, routers, and audit journals must accept explicit `DateTime<Utc>` / timestamp parameters from their caller/adapter boundary.
-   - **FORBIDDEN in domain `src/`**: `Utc::now()`, `SystemTime::now()`, or `Instant::now()`.
-3. **Zero-Floats Financial Invariant**:
-   - **FORBIDDEN** in prices, quantities, balances, positions, PnL, slippage, fees, statutory charges, price collars, or margin calculations: `f32`, `f64`, and Python `float` (including `Decimal::to_f64()` before financial serialization/arithmetic).
-   - Always use `rust_decimal::Decimal` (Rust), `decimal.Decimal` (Python), and `Decimal128(38, 8)` (Arrow).
-4. **WASM & Cross-Arch Targetability**:
-   - Compute crates (`tantra-core`, `tantra-market-indicators`, `tantra-ledger-portfolio`, `tantra-ui-core`) must remain `wasm32-unknown-unknown`-compatible and free of OS threads/syscalls.
+## 2. Domain purity
+1. **Zero I/O**: `tantra-core`, `tantra-ledger`, `tantra-risk`, `tantra-runtime-strategy`, `tantra-agent-tools` have no sockets, `std::fs`/`tokio::fs`, DB clients or `Runtime` creation. WS clients/reconnect loops live in feed/adapter crates.
+2. **Zero clock**: domain engines, risk checks, routers, audit journals take explicit `DateTime<Utc>` from the caller; no `Utc::now()`/`SystemTime::now()`/`Instant::now()` in domain `src/`.
+3. **Zero floats**: no `f32`/`f64`/Python `float` (nor `Decimal::to_f64()`) in prices, quantities, balances, positions, PnL, slippage, fees, charges, collars or margin. Use `rust_decimal::Decimal` / `decimal.Decimal` / Arrow `Decimal128(38, 8)`.
+4. **WASM-targetable**: `tantra-core`, `tantra-market-indicators`, `tantra-ledger-portfolio`, `tantra-ui-core` compile to `wasm32-unknown-unknown`, with no OS threads/syscalls.
