@@ -1,6 +1,6 @@
 # 0021 — Workspace design review (2026-11): correctness, de-duplication and release readiness
 
-**Status**: In Progress (Updated 2026-12-06 — Agent B Waves 1–3 landed; Agent A Rust/FFI/Runtime/UI in progress)
+**Status**: In Progress (Updated 2026-12-07 — Agent B non-gated Waves 1–3 landed; Agent A Rust/FFI/Runtime/UI + Wave 4 downstream sync in progress)
 **Scope**: all 15 repos + `tantra-ui-web` · **Siblings**: [0022](0022-future-deployment-architecture.md), [0023](0023-build-ci-release-engineering.md) · **Complements**: [0019](0019-codebase-audit-refactoring-unification-and-wiring.md)
 
 ## 0. Executive Summary & Objective
@@ -31,13 +31,13 @@ The five critical gaps:
 | `tantra-agent` | [0021](../../tantra-agent/docs/plans/0021-design-review-2026-11.md) | 0011–0019 | 9 | 0/4/5 | `a52c5fd` |
 | `tantra-ffi` | [0005](../../tantra-ffi/docs/plans/0005-design-review-2026-11.md) | 0003–0011 | 9 | 0/4/5 | `0372490` |
 | `tantra-ui` | [0011](../../tantra-ui/docs/plans/0011-design-review-2026-11.md) | 0008–0011 | 4 | 0/1/3 | `293b465` |
-| `tantra-ui-web` | [0018](../../tantra-ui-web/docs/plans/0018-design-review-2026-11.md) | 0079–0087 | 9 | 0/6/3 | `0079`–`0087` closed (`01361fe`/`1967b30`/`d847793`); `0088` impl., `0093` open |
+| `tantra-ui-web` | [0018](../../tantra-ui-web/docs/plans/0018-design-review-2026-11.md) | 0079–0087 | 9 | 0/6/3 | `0079`–`0087` closed + R2 journal `/profile` sync + R3 `/api/stream/depth` + `.nvmrc`/`engines`; `0088` impl., `0093` open (Wave 4) |
 | `tantra-strategies` | [0006](../../tantra-strategies/docs/plans/0006-design-review-2026-11.md) | 0009–0018 | 10 | 0/2/8 | `0010`–`0018`, `0021` closed (`bda1ef0`); `0009` open (Wave 4) |
-| `tantra-adapters` | [0005](../../tantra-adapters/docs/plans/0005-design-review-2026-11.md) | 0008–0018 | 11 | 1/5/5 | `0008`, `0009`, `0011`–`0018` closed (`0aae3ad`); `0010`, `0019` open |
+| `tantra-adapters` | [0005](../../tantra-adapters/docs/plans/0005-design-review-2026-11.md) | 0008–0019 | 12 | 1/5/6 | `0008`, `0009`, `0011`–`0019` closed; `0010` open (Wave 4) |
 | `tantra-data` | ~~[0011](../../tantra-data/docs/plans/README.md#implemented-plans)~~ *(Implemented)* | 0027–0034 | 8 | 1/4/3 | All closed (`f936266`/`d7af4de`); `0` open gaps |
-| `tantra-examples` | [0006](../../tantra-examples/docs/plans/0006-design-review-2026-11.md) | 0009–0012 | 4 | 0/1/3 | `0010`–`0012`, R1/R3/R4 closed (`3620c9a`); `0009` open (Wave 4) |
+| `tantra-examples` | [0006](../../tantra-examples/docs/plans/0006-design-review-2026-11.md) | 0009–0012 | 4 | 0/1/3 | `0010`–`0012`, R1/R3/R4 + `VYAAPAAR_` cleanup closed; `0009` open (Wave 4) |
 | `tantra-docs` | ~~[0006](../../tantra-docs/docs/plans/README.md#implemented-plans)~~ *(Implemented)* | 0001–0006 | 6 | 0/2/4 | All closed (`e7e8458`); `0` open gaps |
-| **Total** | 16 plans | | **133** | **5/63/65** | |
+| **Total** | 16 plans | | **134** | **5/63/66** | |
 
 ### 1.2 Root tracker gaps (cross-repo; each lists its per-repo gaps)
 
@@ -49,7 +49,7 @@ The five critical gaps:
 | [0013](../gaps/0013-risk-gate-single-shared-fail-closed.md) | Risk gate not single, shared or fail-closed | `tantra-risk` | critical |
 | 0014 (closed) | Unified financial enums and position model | `tantra-core` + `tantra-ledger-portfolio` | high |
 | 0015 (closed 2026-12-06) | Pricing and quant math single source | `tantra-core::analytics`, `tantra-market-pricing` | high |
-| 0016 (closed) | Indicator golden-parity suite | `tantra-strategies` (`tantra_library`) | high |
+| [0016](../gaps/0016-indicator-golden-parity-suite.md) | Indicator golden-parity suite | `tantra-strategies` (`tantra_library`) | high |
 | [0017](../gaps/0017-broker-integration-consolidation.md) | Broker integration consolidation | `tantra-exec-*` / `tantra-market-*` | high |
 | [0018](../gaps/0018-lakehouse-manifest-ref-contract.md) | Lakehouse manifest/ref contract | `tantra-market-store` | critical |
 | [0019](../gaps/0019-calendar-instrument-master-corporate-actions-sources.md) | Calendar, instrument master, corporate-action sources | `tantra-core` | medium |

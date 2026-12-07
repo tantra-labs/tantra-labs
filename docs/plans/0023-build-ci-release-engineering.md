@@ -1,6 +1,6 @@
 # 0023 — Build, CI and release engineering
 
-**Status**: In Progress (Updated 2026-12-06 — Wave 1 root CI/lockfiles/toolchain/ADR 0009 + Agent B repo CI/licensing/pins landed in `a1fc6dc`, `d7af4de`, `6b5352d`, `bda1ef0`, `8055eac`, `d847793`; Rust repo CI/wheel/SBOM/drift remains)
+**Status**: In Progress (Updated 2026-12-07 — Wave 1–3 root/Python/docs/web CI, lockfiles, toolchain, ADR 0009, `.nvmrc`/`engines` landed; Rust repo CI/wheel/SBOM/drift remains)
 **Scope**: workspace root (cross-repo) · **Umbrella**: [0021](0021-workspace-design-review-2026-11.md) · **Sibling**: [0022](0022-future-deployment-architecture.md)
 
 ## 0. Executive Summary & Objective
@@ -18,7 +18,7 @@ This plan makes builds reproducible, gives every repo a CI that actually builds 
 | CI | `.github/workflows/ci.yml` only in adapters, data, docs, examples, ffi, strategies, ui, ui-web; none in core/ledger/risk/market/exec/runtime/agent; root reusable CI + `deny.toml` landed (`a1fc6dc`) |
 | Sibling checkout | ffi uses bare `actions/checkout@v4` against `path = "../tantra-core"` (`tantra-ffi/Cargo.toml:18`); ui uses `submodules: recursive` but its path deps are siblings, not submodules; `.gitmodules` URLs are `git@github.com-dev:...` (SSH alias) |
 | Python CI | `pip install tantra>=0.1.0`, which is published nowhere; unpinned ruff/mypy/pytest; Python 3.12 only while `requires-python` is `>=3.10` (ffi) and `>=3.11` (adapters) |
-| Lockfiles | `Cargo.lock` untracked in 8 of 9 Rust workspaces (only `tantra-ffi` tracks it); root `uv.lock` / `requirements-lock.txt` landed (`a1fc6dc`) |
+| Lockfiles | `Cargo.lock` untracked in 8 of 9 Rust workspaces (only `tantra-ffi` tracks it); root `uv.lock` / `requirements-lock.txt` landed (`a1fc6dc`); `tantra-ui-web` `.nvmrc`/`engines` landed |
 | Toolchain | root `rust-toolchain.toml` landed (`a1fc6dc`); docs say 1.97.1; `rust-version = "1.85"` in core only |
 | Profiles | root `.cargo/config.toml` sets `[profile.dev]` and `[profile.test]` to opt-level 3 + thin LTO + codegen-units 1; dead/contradicting aliases (`test`, `t` using `release`); no CI job runs `make prod` or `--profile prod` |
 | Target dirs | 9 independent dirs, ~49 GB; root `make test`/`check` recompile shared deps 9 times; the runtime-api test link can OOM at 15 GiB |
@@ -33,7 +33,7 @@ This plan makes builds reproducible, gives every repo a CI that actually builds 
 | Gap | Title |
 |---|---|
 | [root 0024](../gaps/0024-no-ci-for-rust-repos.md) | No CI for Rust repos *(root reusable CI + `tantra-ui-web` `0084` done; Rust repo wiring remains)* |
-| [root 0025](../gaps/0025-reproducible-builds-lockfiles-toolchain.md) | Reproducible builds: lockfiles and toolchain *(root `uv.lock`, `rust-toolchain.toml`, `strategies 0017` done; Rust `Cargo.lock` remains)* |
+| [root 0025](../gaps/0025-reproducible-builds-lockfiles-toolchain.md) | Reproducible builds: lockfiles and toolchain *(root `uv.lock`, `rust-toolchain.toml`, `strategies 0017`, `ui-web` `.nvmrc`/`engines` done; Rust `Cargo.lock` remains)* |
 | [root 0026](../gaps/0026-licensing-files-and-attribution.md) | Licensing files and attribution *(ADR `0009` + root/`data`/`adapters`/`docs`/`strategies` done; Rust repos remain)* |
 | [root 0029](../gaps/0029-generated-artifact-drift.md) | Generated-artifact drift |
 | core 0004 (closed `tantra-core` `7926c59`) | Wire-schema evolution gate |
@@ -72,7 +72,7 @@ Plan-only items (no standalone gap doc):
 1. Reusable workflow at root (`workflow_call`, input `repo`) that checks out the superproject at a pinned SHA with `submodules: recursive` over HTTPS and a deploy token, then runs `make -C <repo> check test`. *(Root reusable workflows landed in `a1fc6dc`.)*
 2. Thin `ci.yml` in each of the 7 Rust repos without CI; fix ffi/ui/ui-web to use the reusable workflow instead of bare checkouts (R3).
 3. Track `Cargo.lock` everywhere (remove from `.gitignore`); add `rust-toolchain.toml` pinned to 1.97.1 (rustfmt, clippy, `wasm32-unknown-unknown`) at each repo and the root; CI reads it and builds with `--locked`.
-4. Python: `uv.lock` for the shared venv and a pinned lock for docs (R2 — root `uv.lock`/`requirements-lock.txt` landed `a1fc6dc`; `tantra-data`/`adapters`/`strategies`/`docs` matrices updated); Python jobs build the wheel first (`maturin build`) and install it, so `tantra>=0.1.0` resolves ([examples 0009](../../tantra-examples/docs/gaps/0009-ci-installs-wheel-and-siblings.md)).
+4. Python & Web: `uv.lock` for the shared venv and a pinned lock for docs (R2 — root `uv.lock`/`requirements-lock.txt` landed `a1fc6dc`; `tantra-data`/`adapters`/`strategies`/`docs` matrices updated) + `tantra-ui-web` `.nvmrc`/`engines`; Python jobs build the wheel first (`maturin build`) and install it, so `tantra>=0.1.0` resolves ([examples 0009](../../tantra-examples/docs/gaps/0009-ci-installs-wheel-and-siblings.md)).
 
 **Gate**: a no-op PR in every repo goes green and all checks are required; `cargo build --locked` fails on a dirty lock; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `make check`, `make prod`.
 
@@ -92,7 +92,7 @@ Plan-only items (no standalone gap doc):
 3. `cargo check --target wasm32-unknown-unknown --profile prod` for core, indicators, ledger-portfolio, ui-core, run through `make verify-architecture` (0019 P4.6).
 4. Each consumer carries a golden test `schema hash == pinned hash`; wire corpora per released version (core 0004, closed: `tantra-core/schema/golden/v{N}/`).
 
-**Gate**: CI fails when any generated artifact is stale; `npx tsc --noEmit`, `npm run lint`, `npx vitest run`; `ruff check .`, `ruff format --check .`, `mypy --strict`, `pytest -q`.
+**Gate**: CI fails when any generated artifact is stale; `npx tsc --noEmit`, `npm run lint`, `node --test`; `ruff check .`, `ruff format --check .`, `mypy --strict`, `pytest -q`.
 
 ### Phase B3 — Release pipeline (ffi 0005, docs 0001, strategies 0016/0017)
 
