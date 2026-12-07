@@ -3,7 +3,7 @@
     "allow": [
       "Bash(cargo check --workspace --profile prod*)",
       "Bash(cargo clippy --workspace --all-targets --profile prod*)",
-      "Bash(cargo fmt --check*)",
+      "Bash(cargo fmt*)",
       "Bash(cargo metadata *)",
       "Bash(cargo test *--profile prod*)",
       "Bash(maturin develop --profile prod*)",
