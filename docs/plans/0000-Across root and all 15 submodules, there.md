@@ -1,68 +1,38 @@
-Across root and all 15 submodules, baseline audit counted **65 plan files** (`19` root, `46` per-repo; `7` already marked implemented/deferred/reference) and **158 open gap files** (`19` root, `139` per-repo).
+Baseline audit across root and 15 submodules: **65 plan files** and **158 open gap files**. Two agents run in parallel with no overlapping edits, honoring the `L0 -> L6` DAG, one Rust workspace at a time (LTO RAM limit, [HANDOFF](../../.agents/HANDOFF.md)) and OpenAPI/WASM lineage.
 
-The cleanest way to run **2 parallel agents with zero serious overlapping edits**—while honoring Tantra's `L0 → L6` DAG, single-workspace Cargo build/LTO RAM limit ([`.agents/HANDOFF.md`](file:///home/pmallapp/Devel/Finance/tantra-labs/.agents/HANDOFF.md#L37)), and OpenAPI/WASM artifact lineage—is to split by **runtime plane & dependency wave**:
+- **Agent A (Rust plane)**: `tantra-core/risk/ledger/market/exec/agent/runtime/ffi/ui`; owns `Cargo.toml`, cargo builds, `openapi.v2.json`, WASM, wheel.
+- **Agent B (Python/Web/Docs/root CI)**: all non-gated Waves 1-3 done (2026-12-07, 41+ gaps closed); only upstream-gated Wave 4 items remain.
 
-* **Agent A — Rust Platform Plane** (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`): **28 plans, 93 repo gaps** (ordered bottom-up `L0 → L5A`). Owns all `Cargo.toml`, `cargo` builds, and generated contracts (`openapi.v2.json`, WASM, wheel).
-* **Agent B — Python, Web-UI, Docs & Root CI Plane** (`tantra-data`, `tantra-adapters`, `tantra-strategies`, `tantra-examples`, `tantra-ui-web`, `tantra-docs`, plus root CI/licensing): baseline **16 plans, 46 repo gaps + 4 root-only infra gaps** (`0024`–`0026`, `0028` partially). Runs **zero `cargo` builds** during Waves 1–3 (`ruff`, `mypy`, `pytest`, `tsc`, `next lint`, `node --test`, `mkdocs` only).
-  * **Agent B Status (as of 2026-12-07)**: **All non-gated Waves 1–3 Agent B slices complete** (**41+ closed/implemented**; only **5 upstream-gated repo gaps** remain for Wave 4 alongside Rust/FFI items in root `0024`–`0026`, `0028`). Zero legacy `HONBA_`/`QUANTCEPT_`/`VYAAPAAR_` env vars remain in Agent B source (`tantra-data`, `tantra-adapters`, `tantra-strategies`, `tantra-examples`, `tantra-ui-web`, `tantra-docs`).
+## Waves
 
----
+### Wave 1 (L0-L1)
+- Agent A: [core](../../tantra-core/docs/gaps) `0006`-`0014` implemented in-repo (schema v13-v18; downstream consumer migration remains); ledger `0027` sl. 1-2 `18fb197`, `0016` C `225b452`, `0018` C `4a38652`.
+- Agent A: [risk](../../tantra-risk/docs/gaps) `0009`, `0011`-`0016`; [ledger](../../tantra-ledger/docs/gaps) `0015`-`0016`, `0018`-`0022`, `0025`-`0027`; plan `0026` Ph 0-1.
+- Agent B: done (non-gated).
+- Keep Agent A on one Rust workspace at a time; freeze core first.
 
-### Partitioned Execution List (Waves 1–5)
+### Wave 2 (L2/L3A)
+- Agent A: [market](../../tantra-market/docs/gaps) `0003`, `0011`-`0015`, `0019`-`0021`; [exec](../../tantra-exec/docs/gaps) `0006`, `0008`-`0011`, `0014`, `0016`-`0017`.
+- Agent A: [agent](../../tantra-agent/docs/gaps) `0013`-`0014`, `0016`-`0021`, `0024`-`0025`, `0027`-`0028`; plan `0026` Ph 2-3.
+- Agent B: done (non-gated).
 
-#### Wave 1 — Foundations (0% Repo or Build Overlap)
-| Agent | Repos & Scope | Active / Completed Plans | Open / Closed Gaps |
-|---|---|---|---|
-| **Agent A** *(Rust L0–L1)* | [`tantra-core`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-core/docs/gaps), [`tantra-risk`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-risk/docs/gaps), [`tantra-ledger`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-ledger/docs/gaps) + [Plan `0026`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0026-ddd-crate-consolidation-thinkorswim-stocksharp.md) Ph 0–1 | `tantra-core` `0006` · `tantra-risk` `0003` · `tantra-ledger` `0006` | **Core (6)**: `0006`–`0010`, `0013`–`0014` · **Risk (7)**: `0009`, `0011`–`0016` · **Ledger (10)**: `0015`–`0016`, `0018`–`0022`, `0025`–`0027` |
-| **Agent B** *(Data + Adapters + Docs + Root CI — **Done**)* | [`tantra-data`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-data/docs/gaps), [`tantra-adapters`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-adapters/docs/gaps), [`tantra-docs`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-docs/docs/gaps), root `.github/` & `LICENSE` | **Done**: `tantra-data` `0007`, `0008`, `0010`, `0011` · `tantra-docs` `0006` · **Partial**: `tantra-adapters` `0005`, root [`0023`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0023-build-ci-release-engineering.md) *(root/Python/docs CI, `uv.lock`, `rust-toolchain.toml`, ADR `0009` `LICENSE`/`NOTICE`/`deny.toml` landed)* | **Data**: **0 open** (`0028`–`0034`, `0036`–`0037` closed) · **Docs**: **0 open** (`0001`–`0006` closed) · **Adapters (1 remains)**: `0009`, `0012`, `0014`, `0016`–`0019` closed; **`0010`** *(Wave 4 vector sync)* remains · **Root CI (Rust/Wave 4 items remain)**: [`0024`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/gaps/0024-no-ci-for-rust-repos.md), [`0025`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/gaps/0025-reproducible-builds-lockfiles-toolchain.md), [`0026`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/gaps/0026-licensing-files-and-attribution.md), [`0028`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/gaps/0028-configuration-contract-and-legacy-env.md) |
+### Wave 3 (runtime split)
+- Agent A: [runtime](../../tantra-runtime/docs/gaps) `0018`-`0019`, `0021`-`0026`, `0029`, `0031`-`0038`, `0043`-`0044`, `0046`-`0047`, `0049`, `0053`-`0056`; plan `0026` Ph 4; root plan `0022`.
+- Agent B: done (non-gated).
+- **Sync checkpoint**: Agent A commits canonical `openapi.v2.json` from `tantra-runtime` before Wave 4.
 
-> **Note**: Inside Wave 1, once Agent A freezes `tantra-core` (`L0`), `tantra-risk` and `tantra-ledger` have no downward dependency on `tantra-market`/`tantra-exec`. Keep Agent A on one Rust workspace at a time to stay under LTO RAM limits.
+### Wave 4 (FFI/TUI/WASM vs downstream consumers)
+- Agent A: [ffi](../../tantra-ffi/docs/gaps) `0003`-`0008`, `0010`-`0011`, `0015`; [ui](../../tantra-ui/docs/gaps) `0009`-`0015`; plan `0026` Ph 5.
+- Agent B (all upstream-gated): adapters `0010` (golden vectors); strategies `0009` (runtime `0055` + ffi); examples `0009` (CI wheel install).
+- Agent B: ui-web `0088` (root `0033` manual verification), `0093` (runtime `0056` + ui `0015`); regenerate TS/Python/docs stubs after schema/wheel freeze.
+- Agent B root CI Rust items: root gaps `0024`, `0025`, `0026`, `0028`.
 
-#### Wave 2 — L2/L3A Rust vs Python SDK & Web-UI Infrastructure (0% Overlap)
-| Agent | Repos & Scope | Active / Completed Plans | Open / Closed Gaps |
-|---|---|---|---|
-| **Agent A** *(Rust L2 + L3A)* | [`tantra-market`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-market/docs/gaps), [`tantra-exec`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-exec/docs/gaps), [`tantra-agent`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-agent/docs/gaps) + Plan `0026` Ph 2–3 | `tantra-market` `0002`, `0003`, `0006` *(0005 deferred)* · `tantra-exec` `0004` · `tantra-agent` `0007`, `0012`–`0014`, `0016`, `0019`, `0021` | **Market (9)**: `0003`, `0011`–`0015`, `0019`–`0021` · **Exec (8)**: `0006`, `0008`–`0011`, `0014`, `0016`–`0017` · **Agent (12)**: `0013`–`0014`, `0016`–`0021`, `0024`–`0025`, `0027`–`0028` |
-| **Agent B** *(Python SDK + Examples + Web Infra — **Done**)* | [`tantra-strategies`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-strategies/docs/gaps), [`tantra-examples`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-examples/docs/gaps), [`tantra-ui-web`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-ui-web/docs/gaps) | **Done**: `tantra-strategies` `0002` (`0005` done), `tantra-examples` `0005` · **Partial (Wave 4 remains)**: `tantra-strategies` `0003` (Ph 1–3 done), `0006` (R1–R3 done) · `tantra-examples` `0006` (R1/R3/R4/`05_deployment.py` done; R2 deferred) · `tantra-ui-web` `0018` (Ph A/C/R1 + R2 journal `/profile` sync + R3 `/api/stream/depth` + `.nvmrc`/`engines` done; remaining Ph B/R2–R4 upstream-gated) | **Strategies (1 remains)**: `0012`–`0018`, `0021` closed (+ golden parity batches 5–7); **`0009`** deferred to Wave 4 · **Examples (1 remains)**: `0010`–`0012` closed (+ Decimal/typing/lint pass + `VYAAPAAR_` cleanup); **`0009`** deferred to Wave 4 · **UI-Web**: `0080`, `0082`–`0087`, `0092` closed (`tsc`, `next lint`, `344` `npm test`, `next build` green) |
+### Wave 5 (single writer: Agent A, one repo at a time)
+- Run manual checklist `docs/gaps/0033`; retire implemented plans `0012`, `0015`, `0016`, `0020` once browser smoke lands.
+- Clean `docs/plans/README.md`, `docs/gaps/README.md` (drop stale open `0015` row), `docs/task-list-tracks-and-phases.md`, `.agents/HANDOFF.md`.
 
-#### Wave 3 — Runtime Monolith Split vs Web Workbenches & Deployment Docs (0% Overlap)
-| Agent | Repos & Scope | Active / Completed Plans | Open / Closed Gaps |
-|---|---|---|---|
-| **Agent A** *(Rust L3B)* | [`tantra-runtime`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-runtime/docs/gaps) + Plan `0026` Ph 4 (`engine`/`server` split) | `tantra-runtime` `0006`, `0007`, `0009`, `0012`, `0013`, `0015` · root [`0022`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0022-future-deployment-architecture.md) | **Runtime (26)**: `0018`–`0019`, `0021`–`0026`, `0029`, `0031`–`0038`, `0043`–`0044`, `0046`–`0047`, `0049`, `0053`–`0056` |
-| **Agent B** *(Web Workbenches + Docs — **Non-gated Done**)* | `tantra-ui-web` & `tantra-docs` | **Done**: `tantra-docs` `docs/operations/` standalone web/BFF deployment runbooks (companion to root `0022`, `34f111d`) & script lint/chmod (`636eeb7`); `tantra-ui-web` `0016` Phase 1–3 UI views & client shipped · **Upstream-gated**: `tantra-ui-web` `0014` (`runtime 0007`), `0016` backend verification (`runtime 0009`), `0019` (`0088` implemented, verification in Wave 4) | **Docs**: `0` open · **UI-Web (2 remain)**: `0078` closed; **`0088`** implemented (verification pending root `0033`), **`0093`** upstream-gated on Wave 3/4 OpenAPI & `runtime 0056` |
-
-> **Sync Checkpoint (End of Wave 3)**: Agent A generates and commits canonical `openapi.v2.json` from `tantra-runtime` before Wave 4 begins.
-
-#### Wave 4 — FFI/TUI/WASM vs Downstream Contract Consumers
-| Agent | Repos & Scope | Active Plans | Open Gaps |
-|---|---|---|---|
-| **Agent A** *(Rust L4 + L5A)* | [`tantra-ffi`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-ffi/docs/gaps), [`tantra-ui`](file:///home/pmallapp/Devel/Finance/tantra-labs/tantra-ui/docs/gaps) + Plan `0026` Ph 5 | `tantra-ffi` `0004`, `0005` · `tantra-ui` `0006` (Ph 2–4), `0007`, `0011`, `0012` *(0001–0003 done/ref)* | **FFI (9)**: `0003`–`0008`, `0010`–`0011`, `0015` · **UI (7)**: `0009`–`0015` |
-| **Agent B** *(Downstream Schema & Wheel Parity)* | `tantra-ui-web` generated client + `tantra-adapters` / `tantra-strategies` / `tantra-examples` parity + `tantra-docs` stub/OpenAPI re-sync (`sync_stubs.py`, `gen_api_reference.py`) | Remaining downstream slices of `tantra-adapters` `0005`, `tantra-strategies` `0003` (Ph 4–5) & `0006`, `tantra-examples` `0006` (R2), `tantra-ui-web` `0014`, `0016` (runtime E2E), `0018` (Ph B/R2–R4 remaining), `0019`, and root [`0005`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0005-elephant-edge-strategy-platform.md), [`0008`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0008-trade-signal-generator.md), [`0009`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0009-qullamaggie-swing-trading-platform.md), [`0010`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0010-screener-taxonomy-and-alerts.md), [`0014`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0014-experimental-analysis-statistical-workbench.md), [`0017`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0017-options-training-and-strategy-builder.md), [`0018`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0018-quantsapp-tool-models-and-ai-analysis-page.md), [`0024`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) | **Adapters (1)**: `0010` *(golden vectors)* · **Strategies (1)**: `0009` *(`runtime 0055` + `ffi`)* · **Examples (1)**: `0009` *(CI wheel install)* · **UI-Web (2)**: `0088` *(root `0033` verification)*, `0093` *(`runtime 0056` + `ui 0015`)* |
-
-#### Wave 5 — Single-Writer Convergence, Index Cleanup & Final Matrix
-Assign **Agent A only** (or serialize 1 repo at a time) for shared root coordination files so no merge conflicts occur:
-1. Run final manual verification checklist ([`docs/gaps/0033`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/gaps/0033-research-risk-and-basket-verification.md)) and Retire/Clean root index files:
-   - [docs/plans/README.md](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/README.md) (retire already-implemented [`0012`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0012-remaining-gap-closure-and-independent-fixes.md), [`0015`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0015-elephant-edge-outer-buffer-strategy-and-agent-workbench.md), [`0016`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0016-concept-indicator-library-for-agents.md), [`0020`](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/plans/0020-dockview-vibeprompts-ui-web-migration.md) once browser smoke lands).
-   - [docs/gaps/README.md](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/gaps/README.md) (including removing the stale open row for already-closed `0015` at line 14).
-   - [docs/task-list-tracks-and-phases.md](file:///home/pmallapp/Devel/Finance/tantra-labs/docs/task-list-tracks-and-phases.md) and [`.agents/HANDOFF.md`](file:///home/pmallapp/Devel/Finance/tantra-labs/.agents/HANDOFF.md).
-
----
-
-### Root Cross-Cutting Trackers (`docs/gaps/`) Split Rules
-
-Root gaps span multiple repos; use this ownership rule so Agent A and Agent B never edit the same consumer side concurrently:
-
-| Root Gap | Agent A Owns (Rust Provider) | Agent B Owns (Python / Web / CI Consumer) |
-|---|---|---|
-| `0001`, `0017`, `0027` *(Feeds & Brokers)* | `tantra-market`, `tantra-exec`, `tantra-runtime` | `tantra-adapters` (Wave 1 hardening + `0019` closed; `0010` parity tests in Wave 4) |
-| `0013`, `0016`, `0021`, `0023` *(Risk, Indicators, Sim, Audit)* | `tantra-risk`, `tantra-exec`, `tantra-market`, `tantra-ffi` | `tantra-strategies` (golden batches 5–7 & SDK `0018` done), `tantra-examples` (Decimal/backtest `0010`/`0012` done; Wave 4 wheel update remaining) |
-| `0018`, `0019`, `0020`, `0028` *(Lakehouse, Calendar, IST, Config)* | `tantra-core`, `tantra-ledger`, `tantra-market-store`, `tantra-runtime` | `tantra-data` (`0028`–`0037` + `config.py` done), `tantra-adapters` (`0012`/`0016` done), `tantra-examples` (`VYAAPAAR_` cleanup done), `tantra-ui-web` (`0082`/`0087` done), `tantra-docs` + `rg` guard (`0028` Agent B side done); legacy Rust/`ffi` env renames remain |
-| `0022`, `0029`, `0030`, `0032` *(OpenAPI, Drift, Portfolio SSOT, SIP)* | `tantra-core`, `tantra-ledger`, `tantra-runtime`, `tantra-ffi-codegen`, `tantra-ui` (`0015`) | `tantra-ui-web` (`0084` + R2 journal `/profile` sync + R3 `/api/stream/depth` done; `0093` Wave 4), `tantra-strategies` (`0021` done), `tantra-docs` (`0003`, `0004` done; Wave 4 OpenAPI/stub re-sync) |
-| `0024`–`0026`, `0033` *(CI, Lockfiles, Licenses, Verification)* | Workspace Rust CI, `Cargo.lock` tracking, `PYO3_PYTHON` fix, `cargo-deny` & Wave 5 verification matrix | **Waves 1–3 root/Python/docs/web done** (`.github/workflows/`, `uv.lock`, `rust-toolchain.toml`, ADR `0009`, `LICENSE`/`NOTICE`/`deny.toml`, `tantra-ui-web` `.nvmrc`/`engines`); Wave 4 wheel CI & `0033` web verification remain |
-
----
-
-### Hard Guardrails to Avoid Overlapping Edits
-1. **Strict Repo Lock**: Never schedule both agents inside the same submodule directory in the same wave.
-2. **Zero Concurrent Root Index Edits**: Neither agent touches root `docs/plans/README.md`, `docs/gaps/README.md`, `docs/task-list-tracks-and-phases.md`, `Makefile`, or `.agents/HANDOFF.md` during Waves 1–4—save those solely for Wave 5 consolidation.
-3. **One Contract Producer**: Only **Agent A** edits `tantra-core`, `schema/openapi.v2.json`, `tantra-ffi`, and `tantra-ui-wasm`; **Agent B** only regenerates downstream TS/Python artifacts (`api-schema.d.ts`, `tantra-strategies`/`tantra-examples` parity, `tantra-docs/stubs/`) at Wave 4 after Agent A freezes the schema/wheel.
-4. **If Two Agents Must Parallelize Inside Rust**: Only run mutually independent **same-tier siblings** after `tantra-core` is frozen—e.g. `tantra-risk` vs `tantra-market`, or `tantra-agent` vs `tantra-market-store`—and avoid building `tantra-runtime` + `tantra-ffi` concurrently due to LTO link memory.
+## Guardrails
+1. Never schedule both agents in the same submodule in the same wave.
+2. Neither touches root indexes, `Makefile` or `HANDOFF.md` in Waves 1-4.
+3. Only Agent A edits `tantra-core`, `openapi.v2.json`, `tantra-ffi`, `tantra-ui-wasm`; Agent B regenerates downstream artifacts at Wave 4.
+4. Rust parallelism only for independent same-tier siblings after core freeze; never build `tantra-runtime` + `tantra-ffi` together.
