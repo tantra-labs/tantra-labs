@@ -1,0 +1,16 @@
+# Tier map for the workspace architectural fitness gates (plan 0026 section 6).
+[repos]
+tantra-core = 0
+tantra-risk = 1
+tantra-ledger = 1
+tantra-market = 2
+tantra-exec = 2
+tantra-agent = 3
+tantra-runtime = 3
+tantra-ffi = 4
+tantra-ui = 5
+
+# Per-crate overrides: pure L1 crates living inside L2 repos.
+[crates]
+tantra-market-compute = 1
+tantra-exec-paper = 1

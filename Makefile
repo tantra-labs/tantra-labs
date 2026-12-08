@@ -4,7 +4,7 @@ REPOS := tantra-core tantra-risk tantra-ledger tantra-market tantra-exec tantra-
 SSH_SOCK := $(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR),/run/user/$(shell id -u))/ssh-agent.sock
 export SSH_AUTH_SOCK ?= $(SSH_SOCK)
 
-.PHONY: default build build-dev build-prod build-release build-debug dev prod release debug check check-dev check-prod test fmt clippy clean prepare api-gate data-gate
+.PHONY: default build build-dev build-prod build-release build-debug dev prod release debug check check-dev check-prod fitness test fmt clippy clean prepare api-gate data-gate
 
 # Default build is 'prod' (no debug build unless asked for specifically)
 default: prod
@@ -33,6 +33,9 @@ check-prod:
 
 check-dev:
 	@for r in $(REPOS); do echo "==> checking $$r (dev)"; (cd $$r && $(MAKE) check-dev); done
+
+fitness:
+	@python3 scripts/fitness/check_fitness.py
 
 test:
 	@for r in $(REPOS); do echo "==> test $$r"; (cd $$r && $(MAKE) test); done

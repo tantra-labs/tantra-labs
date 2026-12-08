@@ -1,0 +1,402 @@
+# Fitness gate allowlist (plan 0026 section 6). Every entry names the phase that removes it.
+# Entries whose violation disappears are STALE and must be deleted. max_count is a ratchet.
+
+[[allow]]
+gate = "A1"
+key = "up:tantra-exec-paper->tantra-exec-core"
+reason = "Optional broker-adapter feature pulls L2 exec-core into L1 exec-paper; split adapter out during exec consolidation."
+phase = "Phase 2"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-exec-paper->tantra-ledger"
+reason = "Legacy: exec-paper (L1) depends on risk/ledger sibling L1 repos; resolved by L2 exec consolidation."
+phase = "Phase 2"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-exec-paper->tantra-risk"
+reason = "Legacy: exec-paper (L1) depends on risk/ledger sibling L1 repos; resolved by L2 exec consolidation."
+phase = "Phase 2"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-persistence->tantra-agent-core"
+reason = "Legacy: runtime-persistence depends on agent-core across L3 repos; resolved by agent consolidation."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-acp"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-analytics"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-chat"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-chat-tools"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-core"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-llm"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-api-rest->tantra-agent-mcp"
+reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A2"
+key = "tantra-risk:src/metrics.rs:Instant::now"
+reason = "UNTRIAGED: Instant::now in L1 risk metrics violates zero-clock; needs a Clock port or move out of risk."
+phase = "Phase 5"
+max_count = 1
+
+[[allow]]
+gate = "A2"
+key = "tantra-exec-paper:crates/tantra-exec-paper/src/executor.rs:Utc::now"
+reason = "Legacy: paper executor stamps wall-clock time; inject a clock during exec consolidation."
+phase = "Phase 2"
+max_count = 4
+
+[[allow]]
+gate = "A2"
+key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/memory_store.rs:Utc::now"
+reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
+phase = "Phase 3"
+max_count = 1
+
+[[allow]]
+gate = "A2"
+key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/spec.rs:Utc::now"
+reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
+phase = "Phase 3"
+max_count = 1
+
+[[allow]]
+gate = "A2"
+key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/sqlite_store.rs:Utc::now"
+reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
+phase = "Phase 3"
+max_count = 1
+
+[[allow]]
+gate = "A2"
+key = "tantra-agent-core:crates/tantra-agent-core/src/memory/mod.rs:Utc::now"
+reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
+phase = "Phase 3"
+max_count = 1
+
+[[allow]]
+gate = "A2"
+key = "tantra-agent-core:crates/tantra-agent-core/src/ref_store.rs:Utc::now"
+reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
+phase = "Phase 3"
+max_count = 1
+
+[[allow]]
+gate = "A4"
+key = "dep:tantra-ffi-py:axum"
+reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
+phase = "Phase 4"
+
+[[allow]]
+gate = "A4"
+key = "dep:tantra-ffi-py:tower"
+reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
+phase = "Phase 4"
+
+[[allow]]
+gate = "A6"
+key = "tantra-agent-mcp:crates/tantra-agent-mcp/src/transport.rs:unbounded_channel"
+reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
+phase = "Phase 3"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-core:src/analytics/special.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 17
+
+[[allow]]
+gate = "A6"
+key = "tantra-core:src/decimal_wire.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-core:src/performance.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 9
+
+[[allow]]
+gate = "A6"
+key = "tantra-core:src/screener.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-exec-angelone:crates/tantra-exec-angelone/src/ws.rs:unbounded_channel"
+reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
+phase = "Phase 2"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-exec-upstox:crates/tantra-exec-upstox/src/ws.rs:unbounded_channel"
+reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
+phase = "Phase 2"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-exec-zerodha:crates/tantra-exec-zerodha/src/ticker.rs:unbounded_channel"
+reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
+phase = "Phase 2"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-ledger:crates/tantra-ledger/src/journal/contract_notes.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 3
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/costs.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 12
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/india/costs/cash_equity.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 9
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/india/costs/model.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 19
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/india/costs/stt.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 14
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/india/fno/mod.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/india/profile.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/null.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/pricing/mod.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 54
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/finance/settlement.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 10
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/adr_pct.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 3
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/atr.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 4
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/cmo.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/ema.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/hull_ma.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/render.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 6
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/rma.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/roc.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/rsi.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/catalog.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 5
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detector.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detectors/cpr_breakout.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detectors/levels.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 6
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detectors/momentum.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detectors/orb.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detectors/price_action.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 4
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/detectors/volume.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 1
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/engine.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 6
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/signals/series.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 14
+
+[[allow]]
+gate = "A6"
+key = "tantra-market-compute:crates/tantra-market-compute/src/indicators/sma.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 2
+
+[[allow]]
+gate = "A6"
+key = "tantra-risk:src/metrics.rs:f32/f64"
+reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
+phase = "Phase 5"
+max_count = 6
