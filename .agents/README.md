@@ -24,7 +24,6 @@ This directory is the **single source of truth** for AI coding agents, subagents
 │   ├── build-discipline.md                # Canonical `prod` profile invariant
 │   ├── gap-tracking.md                    # Plan/gap filing & cleanup lifecycle
 │   ├── handoff-hygiene.md                 # `HANDOFF.md` trimming discipline
-│   ├── no-recon.md                        # Subagent zero-recon enforcement
 │   └── subagent-discipline.md             # Subagent concurrency & self-contained prompt rule
 ├── checklists/
 │   ├── design-review.md                   # Pre-implementation gate for plans, traits & cross-repo changes

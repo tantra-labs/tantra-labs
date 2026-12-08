@@ -1,8 +1,6 @@
-# Rule: Subagent Discipline (binding)
-Binding for every orchestrator and subagent.
-
-1. **Concurrency**: at most 2 live subagents; dispatch a wave, collect/verify, then dispatch the next. Sequential (0–1) is preferred whenever tracks touch the same files.
-2. **Self-contained prompts, zero recon**: the orchestrator supplies exact file paths, quoted verified signatures/types, design decisions, environment facts (verify commands, known warnings) and scope boundaries. Subagents don't discover the codebase; reads are limited to files they edit. A missing fact → stop and return the precise question.
-3. **Write-first**: ~10–15 steps (writes, then one verify pass at the end, not after every file). Resume via `sessionID` with an "execute" prompt and the remaining-work list; don't re-read verified material.
-4. **Context**: a subagent that over-ran on recon is resumed (context kept), not restarted. The orchestrator re-inlines verified facts into later prompts of the batch.
-5. **Orchestrator duties**: split scopes so parallel tracks can't edit the same file; after each wave sanity-check `git diff --stat`, spot-read, run aggregate verification (`cargo check/clippy/test` at the workspace), then commit.
+# Subagent Discipline (binding; orchestrators and subagents)
+1. Concurrency: at most 2 live subagents; dispatch a wave, collect/verify, then the next. Prefer 0-1 when tracks touch the same files; split scopes so parallel tracks never edit the same file.
+2. Self-contained prompts: orchestrator supplies exact file paths, quoted verified signatures/types, design decisions, verify commands, known warnings, scope boundaries. A missing fact -> stop and return one precise question.
+3. Zero recon (subagent writes, not explores): no `ls`/glob to verify prompt-stated paths, no broad grep sweeps, no reading files other than those to edit (+ at most 2 budgeted verification reads), no re-reading quoted or own finished work, no registry/vendored crate sources unless budgeted. Prompt facts are ground truth. Uncertain API: write the assumed form and let the compiler decide; one fix loop, no source archaeology. Exception: explore/noter/auditor agents may recon but return compact facts and never edit.
+4. Write-first budget ~10-15 steps: writes, then one verify pass at the end. Recon past step 4 = hard-stop, salvage facts, resume write-only via `sessionID` (context kept; don't restart) with the remaining-work list; re-inline verified facts in later prompts.
+5. Orchestrator after each wave: check `git diff --stat`, spot-read, run aggregate verification (workspace `cargo check/clippy/test`), then commit.
