@@ -21,7 +21,7 @@ jobs:
     name: Lockstep Submodule Manifest & Supply-Chain Audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -33,7 +33,7 @@ jobs:
           cat dist/manifest/submodules.txt
           cat dist/manifest/lockfile-sha256.txt
       - name: Upload release manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-manifest
           path: dist/manifest/
@@ -42,11 +42,11 @@ jobs:
     name: Build tantra Wheel (manylinux_2_28 / abi3-py310)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build abi3 wheel with maturin
@@ -56,13 +56,13 @@ jobs:
           command: build
           args: --release --out dist --manylinux 2_28 --profile prod
       - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tantra-wheels
           path: dist/*.whl
       - name: Attest build provenance
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/*.whl
 
@@ -70,7 +70,7 @@ jobs:
     name: Build CLI & Server Binaries (prod profile)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
@@ -82,12 +82,12 @@ jobs:
           cp tantra-ui/target/prod/tantra dist/bin/tantra-linux-x86_64
           sha256sum dist/bin/tantra-linux-x86_64 > dist/bin/SHA256SUMS
       - name: Upload binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tantra-cli-linux-x86_64
           path: dist/bin/
       - name: Attest binary provenance
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/bin/tantra-linux-x86_64
