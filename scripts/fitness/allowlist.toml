@@ -83,35 +83,7 @@ max_count = 4
 
 [[allow]]
 gate = "A2"
-key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/memory_store.rs:Utc::now"
-reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
-phase = "Phase 3"
-max_count = 1
-
-[[allow]]
-gate = "A2"
 key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/spec.rs:Utc::now"
-reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
-phase = "Phase 3"
-max_count = 1
-
-[[allow]]
-gate = "A2"
-key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/sqlite_store.rs:Utc::now"
-reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
-phase = "Phase 3"
-max_count = 1
-
-[[allow]]
-gate = "A2"
-key = "tantra-agent-core:crates/tantra-agent-core/src/memory/mod.rs:Utc::now"
-reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
-phase = "Phase 3"
-max_count = 1
-
-[[allow]]
-gate = "A2"
-key = "tantra-agent-core:crates/tantra-agent-core/src/ref_store.rs:Utc::now"
 reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
 phase = "Phase 3"
 max_count = 1
@@ -127,13 +99,6 @@ gate = "A4"
 key = "dep:tantra-ffi-py:tower"
 reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
 phase = "Phase 4"
-
-[[allow]]
-gate = "A6"
-key = "tantra-agent-mcp:crates/tantra-agent-mcp/src/transport.rs:unbounded_channel"
-reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
-phase = "Phase 3"
-max_count = 1
 
 [[allow]]
 gate = "A6"
@@ -155,34 +120,6 @@ key = "tantra-core:src/performance.rs:f32/f64"
 reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
 phase = "Phase 5"
 max_count = 9
-
-[[allow]]
-gate = "A6"
-key = "tantra-core:src/screener.rs:f32/f64"
-reason = "Legacy f32/f64 ratio/analytics values; migrate to Decimal or isolate non-money math."
-phase = "Phase 5"
-max_count = 1
-
-[[allow]]
-gate = "A6"
-key = "tantra-exec-angelone:crates/tantra-exec-angelone/src/ws.rs:unbounded_channel"
-reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
-phase = "Phase 2"
-max_count = 1
-
-[[allow]]
-gate = "A6"
-key = "tantra-exec-upstox:crates/tantra-exec-upstox/src/ws.rs:unbounded_channel"
-reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
-phase = "Phase 2"
-max_count = 1
-
-[[allow]]
-gate = "A6"
-key = "tantra-exec-zerodha:crates/tantra-exec-zerodha/src/ticker.rs:unbounded_channel"
-reason = "Legacy unbounded channel; replace with bounded channel + BackpressurePolicy."
-phase = "Phase 2"
-max_count = 1
 
 [[allow]]
 gate = "A6"

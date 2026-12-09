@@ -1,6 +1,6 @@
 # 0026 — DDD Architecture & Crate Consolidation Plan (Thinkorswim + StockSharp Synthesis)
 
-**Status**: Proposed (Plan Only — Zero Code Changes)
+**Status**: In Progress — Phases 0 & 1 complete (2026-12-09)
 **Created**: 2026-12-05
 **Target Scope**: All 9 Rust workspaces (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market`, `tantra-exec`, `tantra-agent`, `tantra-runtime`, `tantra-ffi`, `tantra-ui`), plus cross-layer interoperability contracts with `tantra-ui-web` and Python (`tantra-strategies`, `tantra-adapters`, `tantra-data`, `tantra-examples`, `tantra-docs`)
 **Supersedes / Extends**: Extends [`docs/design/0001-crate-topology-audit-and-target.md`](../design/0001-crate-topology-audit-and-target.md) (§4.2) and Plan `0025` (`72 → 44` crates) with a structural DDD consolidation from **`44 → 21` Rust crates**.
@@ -350,20 +350,20 @@ Borrowing Thinkorswim's `tos-transfer-object-architectural-testing` pattern and 
 
 ---
 
-## 7. Phased Execution Roadmap (Zero Implementation Yet)
+## 7. Phased Execution Roadmap
 
 Each phase preserves green builds (`cargo fmt --check`, `cargo clippy --workspace --all-targets --profile prod -- -D warnings`, `make test`, `make prod`) before advancing:
 
-### Phase 0 — Architectural Fitness Harness & Immediate DAG Repairs
-1. Introduce the workspace **Architectural Fitness Test** (`Gate A1–A6`) initially marking known legacy exceptions with explicit allowlist comments tied to Phases 1–5.
-2. Break **L2 → L3** (`tantra-market-store → tantra-agent-analytics`): move `PerformanceSummary` DTO into `tantra-core`, leaving `tantra-agent-analytics` downstream.
-3. Break **L1 lateral edge** (`tantra-market-finance → tantra-ledger`): place canonical statutory segment constants / `FeeSchedulePort` in `tantra-core`.
-4. Remove `axum` from `tantra-exec-zerodha` `[dependencies]` and remove `tantra-agent-chat-tools` from `tantra-runtime-api` `[dependencies]`.
+### Phase 0 — Architectural Fitness Harness & Immediate DAG Repairs (**DONE 2026-12-09**)
+1. **DONE** — Introduced the workspace **Architectural Fitness Harness** (`scripts/fitness/check_fitness.py`, Gates `A1–A6`, `19` pytest cases; `56b939e`) and pruned stale allowlist entries (`scripts/fitness/allowlist.toml`: `A1–A6: 0 violations`, `packages=44 -> OK`).
+2. **DONE** — Broke **L2 → L3** (`tantra-market-store → tantra-agent-analytics`): moved `PerformanceSummary` DTO into `tantra-core` (`0e548b7`), leaving `tantra-agent-analytics` downstream (`tantra-market 6a92af6`).
+3. **DONE** — Broke **L1 lateral edge** (`tantra-market-finance → tantra-ledger`): moved canonical `segments`/`statutory` into `tantra-core::india_charges` (`95d84db`, gap `0016` closed `4bd751e`), switched `tantra-market-compute` off `tantra-ledger` (`cf7ab8e`).
+4. **DONE** — Removed `axum` from `tantra-exec-zerodha` `[dependencies]` (bounded Tokio HTTP/1.1 `PostbackListener`; `axum` dev-only for loopback broker mock tests) and dropped `tantra-agent-chat-tools` from `tantra-runtime-api` (`axum` dev-only).
 
-### Phase 1 — Pure L0/L1 Separation (`tantra-core`, `tantra-market-compute`, `tantra-exec-paper`)
+### Phase 1 — Pure L0/L1 Separation (`tantra-core`, `tantra-market-compute`, `tantra-exec-paper`) (**DONE 2026-12-09**)
 1. **DONE** — Extracted `trade_plan.rs`, `screener.rs`, and `dossier.rs` (`2,780 LOC`) out of `tantra-core` into the new `tantra-research` crate (inside the `tantra-core` workspace; deps: `tantra-core` only), not `tantra-runtime-api`/`tantra-agent-core` as originally drafted (`tantra-core 5b298a5`, schema v21; `tantra-agent` and `tantra-runtime` retargeted, runtime golden vectors refreshed for canonical decimal wire; ledger/risk/market/exec already depend on it).
-2. Add segregated ISP traits (`SessionStorePort`, `OrderCorrelationPort`, `ExecutionPort`, `MarketDataPort`, `SubscriptionPort`, `Clock`) to `tantra-core::ports`.
-3. Create **`tantra-market-compute`** (L1, `wasm32`-clean) absorbing `tantra-market-indicators`, `tantra-market-finance`, and pure in-memory structs (`OrderBookModel`, `CoalescingTickBuffer`, `OptionChainsBuilder`, `Schedule`) split out of `tantra-market-core`.
+2. **DONE** — Added segregated ISP traits (`SessionStorePort`, `OrderCorrelationPort`, `ExecutionPort`, `MarketDataPort`, `SubscriptionPort`, `Clock`) to `tantra-core::ports` (`f49252e`).
+3. **DONE** — Created **`tantra-market-compute`** (L1, `wasm32`-clean; `tantra-market d264471`) absorbing `tantra-market-indicators` and `tantra-market-finance`. Also dropped `uuid` `"v4"` from `tantra-ledger` so L1 (`tantra-core`, `tantra-risk`, `tantra-ledger`, `tantra-market-compute`, `tantra-exec-paper`) compiles cleanly on `wasm32-unknown-unknown`.
    - **1.3b resolved: no move; follow-up redesign optional.** `OrderBookModel`, `OptionChainsBuilder`, and `Schedule` do not exist in `tantra-market` (nothing to move). `CoalescingTickBuffer` stays in `tantra-market-core` because it is tokio-async (mpsc + async Mutex); moving it needs a sync, tokio-free redesign.
 4. **DONE** — Decoupled **`tantra-exec-paper`** from `tantra-exec-core`: it depends on `tantra-exec-core` only behind the optional feature `broker-adapter` (exec `05e3dbd`, test `no_exec_core_dependency_tests.rs`), absent from the default graph. It still depends on `tantra-risk`, `tantra-ledger`, and `tantra-research` (so not solely `tantra-core`); removing the `tantra-ledger` edge is an optional follow-up.
 
