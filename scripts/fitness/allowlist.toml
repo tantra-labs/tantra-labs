@@ -27,44 +27,44 @@ phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-acp"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-acp"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-analytics"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-analytics"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-chat"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-chat"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-chat-tools"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-chat-tools"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-core"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-core"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-llm"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-llm"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
 gate = "A1"
-key = "lateral:tantra-runtime-api-rest->tantra-agent-mcp"
-reason = "Legacy: runtime-api-rest depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
+key = "lateral:tantra-runtime-server->tantra-agent-mcp"
+reason = "Legacy: runtime-server depends on agent crates across L3 repos; resolved by agent consolidation (13 -> 3)."
 phase = "Phase 3"
 
 [[allow]]
@@ -99,6 +99,30 @@ gate = "A4"
 key = "dep:tantra-ffi-py:tower"
 reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
 phase = "Phase 4"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-engine->tantra-agent-analytics"
+reason = "Legacy: runtime-engine (extracted from api-rest in plan 0026 Ph 4) still depends on agent crates across L3 repos; resolved by agent/runtime composition-root inversion (runtime gap 0026)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-engine->tantra-agent-chat-tools"
+reason = "Legacy: runtime-engine (extracted from api-rest in plan 0026 Ph 4) still depends on agent crates across L3 repos; resolved by agent/runtime composition-root inversion (runtime gap 0026)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A1"
+key = "lateral:tantra-runtime-engine->tantra-agent-core"
+reason = "Legacy: runtime-engine (extracted from api-rest in plan 0026 Ph 4) still depends on agent crates across L3 repos; resolved by agent/runtime composition-root inversion (runtime gap 0026)."
+phase = "Phase 3"
+
+[[allow]]
+gate = "A4"
+key = "dep:tantra-ffi-py:tantra-runtime-server"
+reason = "ffi-py still links tantra-runtime-server; retarget onto tantra-runtime-engine + tantra-runtime-api (plan 0026 Ph 5.1)."
+phase = "Phase 5"
 
 [[allow]]
 gate = "A6"

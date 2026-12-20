@@ -48,7 +48,7 @@ EXCLUDES=(
   --glob '!tantra-ui-web/src/lib/api-client.test.ts'
   --glob '!tantra-ui-web/src/lib/runtime-proxy.test.ts'
   --glob '!tantra-runtime/crates/tantra-runtime-api-rest/tests/chat_ws_gap0014.rs'
-  --glob '!tantra-ui/crates/tantra-cli/tests/paper_test.rs'
+  --glob '!tantra-ui/crates/tantra-app/tests/paper_test.rs'
   --glob '!**/docs/gaps/**'
   --glob '!**/docs/plans/**'
   --glob '!**/docs/design/**'
