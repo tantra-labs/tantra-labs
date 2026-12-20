@@ -1,22 +1,22 @@
 # HANDOFF — tantra-labs
 
-**Status**: **Agent-A Wave 1 + Plan `0026` Ph 0–1 COMPLETE (2026-12-09)** & **Wave 2 COMPLETE** (`tantra-agent bf8cd6d`, `tantra-exec e5cace6`, `tantra-market 16b7029`; all `fmt`, `clippy -D warnings`, `test`, `make prod`, `wasm32`, and `check_fitness.py` green); **`GET /api/v2/universes` & `Screener → Save` COMPLETE (2026-12-04)**; Root Plan [`0024`](../docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) **Phases 0–3 and 5 COMPLETE, Phase 4 built (verification pending, root gap `0033`)**.
-Date: 2026-12-09 · Workspace: `tantra-labs`
+**Status**: **Agent-A Wave 3 (`tantra-runtime`) COMPLETE in-repo (2026-12-20)** — gaps closed/trimmed, plan `0026` Ph 4 split done (`tantra-runtime` crates `8 → 4`: `api`, `persistence`, `engine`, `server`); `fmt`, `clippy -D warnings`, `make prod` green; **`openapi.v2.json` canonical at `tantra-runtime/crates/tantra-runtime-server/schema/openapi.v2.json`** (`static_artifact_is_current` green). Waves 1–2 COMPLETE (2026-12-09). Root Plan [`0024`](../docs/plans/0024-autonomous-portfolio-aware-verifiable-research-platform.md) Phases 0–3 and 5 COMPLETE, Phase 4 built (verification pending, root gap `0033`).
+Date: 2026-12-20 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
-## Latest Batches
+## Latest Batch — Agent-A Wave 3 (`tantra-runtime`, 2026-12-20)
 
-- **Wave 1 + Plan `0026` Ph 0–1 (2026-12-09)**:
-  - **`tantra-core`**: Closed `0015` (`LotClassification` now wired in `tantra-ledger` `383f2e1`) & `0016` (`4bd751e`); `SCHEMA_VERSION = 21` (`make schema-check` + `wasm32` green); breaking `v22` (`0017`/`0018`) deferred for Wave 3/4 consumer alignment (see [`tantra-core/.agents/HANDOFF.md`](../tantra-core/.agents/HANDOFF.md)).
-  - **`tantra-risk`**: `taskset -c 0` pinned `latency_tail` recorded in `0015` (`p99 = 7.613 µs`, `p99.99 = 31.918 µs > 15 µs` on unisolated desktop); field privatization (`0011`) & `0009` signature migration deferred to Wave 3/4 (see [`tantra-risk/.agents/HANDOFF.md`](../tantra-risk/.agents/HANDOFF.md)).
-  - **`tantra-ledger`**: Dropped `uuid` `"v4"` for clean `wasm32-unknown-unknown`, updated `0015` close SHA (`6083a3b`), full `prod` + `wasm32` green (see [`tantra-ledger/.agents/HANDOFF.md`](../tantra-ledger/.agents/HANDOFF.md)).
-  - **Plan `0026` Ph 0.4 + Fitness**: Removed `axum` from `tantra-exec-zerodha` `[dependencies]` (bounded Tokio HTTP/1.1 `PostbackListener`); pruned stale `scripts/fitness/allowlist.toml` entries (`check_fitness.py` `A1–A6: 0 violations, packages=44 -> OK`, `19` pytest green).
-- **Agent-A Wave 2 (`tantra-agent bf8cd6d`, `tantra-exec e5cace6`, `tantra-market 16b7029`, 2026-12-09)** — collapsed per `.agents/rules/handoff-hygiene.md`; all Wave 2 L2/L3A crates & `wasm32` checks green.
+- **Closed**: `0034`, `0035`, `0057`, `0018`, `0032`, `0037`. **Trimmed (partial)**: `0019`, `0021`–`0025`, `0029`, `0031`, `0033`, `0036`, `0038`, `0043`, `0044`, `0046`, `0047`, `0049`, `0055`, `0056`, `0058`; `0026`, `0053`, `0054` open (composition root, live execution bootstrap, manual NSE check). Details live in [`tantra-runtime/docs/gaps/README.md`](../tantra-runtime/docs/gaps/README.md).
+- **Split** (`c25077a` S1 engine merge, `895edf2..2635011` S2 logic extraction, `9ea5999` S3 rename): `tantra-runtime-engine` owns `actors/strategy/backtest/jobs/testing` + `runtime/portfolio/chat/exec/research`; `tantra-runtime-server` (ex `api-rest`) is still ~24.7k LOC, not the ~8k target — `AppState` couples handlers to logic (follow-up: `AppState`-free engine context struct). Engine is axum-free (guard test `engine_dependency_rules`).
+- **Consumers repointed**: `tantra-agent 69c8692`, `tantra-ui defcc35` (`tantra-ui` still fails to compile on unrelated missing `tantra_core::{screener, ResearchDossier, UseCaseKind, PayoffCurveSpec}`). **`tantra-ffi` NOT repointed** (its tree already had uncommitted edits): apply the 5-hunk patch generated during S3 (`tantra-runtime-server` path dep, `inproc.rs` `use tantra_runtime_server::…`, `python/tests/test_client.py` + `scripts/gen_client_models.py` schema path) as part of Wave 4.
+- **Not run (user decision: server tests too slow, interfere with dev)**: ~90 `tantra-runtime-server` test binaries except `route_registry`/`openapi_conformance` and those passed in-batch. Run them on a quiet machine before sign-off.
+- **Breaking**: SQLite migrations renumbered; existing SQLite dev DBs now fail closed with a migration-drift error (recreate). `CronSchedule::next_execution` defaults to IST.
+- Earlier waves collapsed: Wave 1 + Plan `0026` Ph 0–1 (`tantra-core` v21, `tantra-risk` `0015`, `tantra-ledger` `6083a3b`); Wave 2 (`tantra-agent bf8cd6d`, `tantra-exec e5cace6`, `tantra-market 16b7029`). Per-repo detail in each submodule's `.agents/HANDOFF.md`.
 
-## Risk gate (root gap `0013`, ADR [`0008`](../docs/design/0008-shared-in-process-risk-gate.md)) — narrowed, open (2026-12-09)
+## Risk gate (root gap `0013`, ADR [`0008`](../docs/design/0008-shared-in-process-risk-gate.md)) — narrowed, open (2026-12-20)
 
-- **State**: `SharedRiskEngine`, freeze limits, price bands, and `RiskGatedExecutor` active across REST, chat, MCP, and `tantra-exec` (`73e64a4`; `exec` `0008`/`0017` closed).
-- **Remaining**: `tantra-ffi` `0003`/`0006`, `tantra-strategies` `0009` + `tantra-runtime` `0055` (real order gateway), `tantra-runtime` `0054` (manual NSE band check), `tantra-risk` consumer migration (`0009`, `0011`, `0015`, `0016`).
+- **State**: `SharedRiskEngine`, freeze limits, price bands, and `RiskGatedExecutor` active across REST, chat, MCP, and `tantra-exec`; supervisor halts trading on risk/execution actor crash and resumes via audited `resume_global_by`.
+- **Remaining**: `tantra-ffi` `0003`/`0006`, `tantra-strategies` `0009` + `tantra-runtime` `0055` (gateway impl in strategies; live-broker backing needs `0053`), `tantra-runtime` `0054` (manual NSE band check), `tantra-risk` consumer migration (`0009`, `0011`, `0015`, `0016`).
 
 ## Prior Batches (2026-11-28..2026-12-08, collapsed per `.agents/rules/handoff-hygiene.md`)
 

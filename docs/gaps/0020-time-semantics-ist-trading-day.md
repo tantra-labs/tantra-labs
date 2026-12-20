@@ -21,7 +21,7 @@ same instant maps to different trading days depending on which repo reads it.
 | [core 0007](../../tantra-core/docs/gaps/0007-calendar-session-model.md) | medium | Fixed UTC offset, single unvalidated session per date, no day navigation |
 | [ledger 0020](../../tantra-ledger/docs/gaps/0020-tax-lot-classification-and-dates.md) | medium | Holding period hard-coded and UTC-dated |
 | [risk 0009](../../tantra-risk/docs/gaps/0009-trading-day-rollover.md) | high | No rollover of daily loss, turnover, PnL, OTR; sticky global halt |
-| [runtime 0032](../../tantra-runtime/docs/gaps/0032-jobs-single-runner-and-ist-cron.md) | high | UTC-only cron, single JSON registry |
+| runtime 0032 (closed `7743a9d`) | high | UTC-only cron, single JSON registry |
 | ~~[ui-web 0087](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-07, `d847793`)* | ~~medium~~ | IST date formatting (`Asia/Kolkata`) & `crypto.randomUUID()` IDs implemented |
 | ~~[adapters 0016](../../tantra-adapters/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-06, `0aae3ad`)* | ~~medium~~ | Unified `parse_ts(..., naive_tz=IST)` and injected `today_ist(clock=...)` across all 7 adapters |
 | ~~data 0033~~ *(closed 2026-12-06, `e7154b5`)* | ~~medium~~ | `ist_today(clock)` + `Clock` port, naive-datetime rejection, ruff `DTZ` enabled |
