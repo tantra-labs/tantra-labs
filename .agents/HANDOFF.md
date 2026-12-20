@@ -4,14 +4,12 @@
 Date: 2026-12-20 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
-## Latest Batch — Agent-A Wave 3 (`tantra-runtime`, 2026-12-20)
+## Latest Batch — `tantra-ui` Wave 4 + plan 0026 Ph 5/6 (2026-12-20)
 
-- **Closed**: `0034`, `0035`, `0057`, `0018`, `0032`, `0037`. **Trimmed (partial)**: `0019`, `0021`–`0025`, `0029`, `0031`, `0033`, `0036`, `0038`, `0043`, `0044`, `0046`, `0047`, `0049`, `0055`, `0056`, `0058`; `0026`, `0053`, `0054` open (composition root, live execution bootstrap, manual NSE check). Details live in [`tantra-runtime/docs/gaps/README.md`](../tantra-runtime/docs/gaps/README.md).
-- **Split** (`c25077a` S1 engine merge, `895edf2..2635011` S2 logic extraction, `9ea5999` S3 rename): `tantra-runtime-engine` owns `actors/strategy/backtest/jobs/testing` + `runtime/portfolio/chat/exec/research`; `tantra-runtime-server` (ex `api-rest`) is still ~24.7k LOC, not the ~8k target — `AppState` couples handlers to logic (follow-up: `AppState`-free engine context struct). Engine is axum-free (guard test `engine_dependency_rules`).
-- **Consumers repointed**: `tantra-agent 69c8692`, `tantra-ffi e93e4fd` (5 one-line renames only; `cargo check -p tantra-ffi-py --profile prod` green; its other uncommitted edits are NOT mine and remain uncommitted), `tantra-ui defcc35` (**`tantra-ui` still fails to compile** on unrelated missing `tantra_core::{screener, ResearchDossier, UseCaseKind, PayoffCurveSpec}`, so that repoint is unverified by a build).
-- **Not run (user decision: server tests too slow, interfere with dev)**: ~90 `tantra-runtime-server` test binaries except `route_registry`/`openapi_conformance` and those passed in-batch. Run them on a quiet machine before sign-off.
-- **Breaking**: SQLite migrations renumbered; existing SQLite dev DBs now fail closed with a migration-drift error (recreate). `CronSchedule::next_execution` defaults to IST.
-- Earlier waves collapsed: Wave 1 + Plan `0026` Ph 0–1 (`tantra-core` v21, `tantra-risk` `0015`, `tantra-ledger` `6083a3b`); Wave 2 (`tantra-agent bf8cd6d`, `tantra-exec e5cace6`, `tantra-market 16b7029`). Per-repo detail in each submodule's `.agents/HANDOFF.md`.
+- **`tantra-ui` compiles again** (imports moved to `tantra-research`), `tantra-ui` `0bdd854..e31dd89`: gaps `0010`, `0013` closed; `0009`, `0011`, `0012`, `0015` narrowed (terminal guard + panic hook + `EventStream` loop, `StrategySource` port + Decimal parsing/Sharpe, TUI dossier Braille payoff + seal table, wasm `xirr`/`twrrSeries`); `0014` still blocked on `tantra-runtime` `0056`. Remaining detail in `tantra-ui/docs/gaps/`.
+- **Plan 0026 Ph 5**: `tantra-ui-api-wasm → tantra-ui-wasm` done (refs fixed in `tantra-ui-web` `93adb4b` incl. regenerated bindings, `tantra-ffi`, `tantra-exec`, `tantra-docs`); `tantra-cli`+`tantra-tui → tantra-app` with `tui`/`serve` features done (`54e585d`, `e31dd89`). **Open**: 5.1 `tantra-ffi-py` retarget (still links `tantra-runtime-server`; fitness allowlist `Phase 5`); `tantra-agent-mcp` still pulls `axum` into client-only builds (`tantra-agent` gap `0030`).
+- **Ph 6 (cheap gates only)**: fitness allowlist re-keyed (`api-rest → server/engine`, `d6a765a`; `check_fitness.py` OK but A1/A4 lateral entries remain, so Ph 6.1 "unconditional" is NOT met); fmt+clippy green in 8 Rust workspaces, wasm32 green for L0/L1 crates; architecture docs and plan `0026` retirement NOT done (Ph 5.1, Ph 6.1 outstanding). Manual checks: root gap [`0034`](../docs/gaps/0034-tantra-ui-wave4-manual-verification.md).
+- Earlier: Agent-A Wave 3 (`tantra-runtime` split, `openapi.v2.json` canonical, 2026-12-20), Waves 1–2 (2026-12-09); per-repo detail in each submodule's `.agents/HANDOFF.md`.
 
 ## Risk gate (root gap `0013`, ADR [`0008`](../docs/design/0008-shared-in-process-risk-gate.md)) — narrowed, open (2026-12-20)
 
@@ -25,10 +23,10 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 
 ## Immediate Next Step
 
-**Next: `tantra-ui` (L5)** — make `tantra-ui-core`/`tantra-cli` compile against current `tantra-core` (`screener`, `ResearchDossier`, `UseCaseKind`, `PayoffCurveSpec` moved to `tantra-research`/`tantra-core` per plan `0026`), verify the `tantra-runtime-server` repoint (`defcc35`), then Wave 4 `tantra-ui` gaps `0009`–`0015` and plan `0026` Ph 5 (rename `tantra-ui-api-wasm` → `tantra-ui-wasm`, merge `tantra-cli`+`tantra-tui` → `tantra-app`).
-
-0. **Then**: adopt `tantra-core` provider-done contracts (`v13`–`v21`, gaps `0006`–`0014`) across remaining consumers (`tantra-risk`, `tantra-adapters`, `tantra-strategies`, `tantra-ui-web`), and Wave 4 (`tantra-ffi` gaps `0003`–`0008`, `0010`–`0011`, `0015`; `v22` breaking cleanup; regenerate TS/Python/docs stubs from the canonical `openapi.v2.json`).
-1. **Plan `0024` Phase 4**: Run root gap `0033` manual verification checklist, close `tantra-ui-web` `0088`, index plans `tantra-ui-web 0019` / `tantra-ui 0012`.
+1. **Plan 0026 Ph 5.1**: retarget `tantra-ffi-py` onto `tantra-runtime-engine` + `-api` (drop `tantra-runtime-server`/axum/tower); then `tantra-agent` `0030` (gate `axum` in `tantra-agent-mcp`).
+2. **Ph 6 closure**: shrink fitness allowlist to zero (agent/runtime composition-root inversion, runtime gap `0026`), update `docs/design/architecture.md`, `0001-crate-topology-audit-and-target.md`, retire plan `0026`.
+3. Adopt `tantra-core` v13–v21 contracts in remaining consumers; `tantra-ledger` `lot_rebalance` serde → wasm lot-SIP bindings (`tantra-ui` `0015`); `tantra-ui` `0012` (`tantra ask` on `AcpClient`).
+4. **Plan `0024` Phase 4**: manual verification root gaps `0033`/`0034`.
 
 ## Operating Invariants
 
