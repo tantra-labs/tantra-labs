@@ -19,7 +19,8 @@
 | `Makefile` (root) `prepare` | n/a | Unpinned tool install |
 
 ## Why
-- **Wave 1–3 Agent B progress (2026-12-06/07)**: Added root `rust-toolchain.toml` (`1.97.1` + `wasm32-unknown-unknown`), `pyproject.toml` + `uv.lock` + `requirements-lock.txt`, `.pre-commit-config.yaml`, `mk/{python,rust}.mk`, pinned `ruff`/`mypy`/`pytest` + Python `3.11`/`3.12` CI matrices in `tantra-data`, `tantra-adapters`, and `tantra-strategies` (`0017` closed), and `tantra-ui-web` `.nvmrc` (`22`) + `engines` (`>=22 <23`). Rust `Cargo.lock` tracking, per-Rust-repo `rust-toolchain.toml`, and `PYO3_PYTHON` removal in `tantra-ffi` remain for Agent A / Wave 4.
+- **Wave 1–3 Agent B progress (2026-12-06/07)**: Added root `rust-toolchain.toml` (`1.97.1` + `wasm32-unknown-unknown`), `pyproject.toml` + `uv.lock` + `requirements-lock.txt`, `.pre-commit-config.yaml`, `mk/{python,rust}.mk`, pinned `ruff`/`mypy`/`pytest` + Python `3.11`/`3.12` CI matrices in `tantra-data`, `tantra-adapters`, and `tantra-strategies` (`0017` closed), and `tantra-ui-web` `.nvmrc` (`22`) + `engines` (`>=22 <23`).
+- **Wave 4 build-discipline fix (2026-12-20, Agent B)**: Fixed `maturin` PEP 517 (`python-repo-ci.yml`) and `release.yml` wheel builds to pass `--profile prod` without the conflicting `--release` flag (`maturin` rejected `--release --profile prod`). Rust `Cargo.lock` tracking, per-Rust-repo `rust-toolchain.toml`, and `PYO3_PYTHON` removal in `tantra-ffi` remain for Agent A / Wave 4.
 
 - `tantra-runtime`, `tantra-exec`, `tantra-ui` and `tantra-agent` produce deployed binaries; two builds a day
   apart can differ, a yanked crate cannot be audited, and a rollback cannot be rebuilt bit for bit.

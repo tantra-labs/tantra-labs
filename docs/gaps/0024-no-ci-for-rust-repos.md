@@ -28,7 +28,7 @@ The code that routes orders and gates risk has no automated verification anywher
 
 ## Why
 - **Wave 1 root/Python/docs progress (2026-12-06, Agent B)**: Added root reusable workflows (`.github/workflows/rust-repo-ci.yml`, `python-repo-ci.yml`), root `ci.yml` (`hygiene-and-policy`, `docs`, `python-data`, `python-adapters`), HTTPS `.gitmodules`, `scripts/bootstrap.sh`, `mk/{python,rust}.mk`, and pinned Python 3.11/3.12 CI in `tantra-data`/`tantra-adapters`/`tantra-docs`. Rust repo `ci.yml` wiring, `tantra-ui-web` submodule registration, and Wave 4 wheel-backed CI jobs remain for Agent A / later waves.
-
+- **Wave 4 non-Rust CI follow-up (2026-12-20, Agent B)**: Added `python-strategies` job and `check_fitness.py` / `check-licenses.py` gates to root `.github/workflows/ci.yml`; fixed `.github/workflows/python-repo-ci.yml` to build `tantra-ffi` with `--config-settings=build-args="--profile=prod"` and fixed `.github/workflows/release.yml` by dropping the conflicting `--release` flag alongside `--profile prod`.
 
 - Binding rules (parallel tests dir, clippy `-D warnings`, `dependency_rules.rs`, DAG checks) are unenforced; a
   regression in the order or risk path lands unnoticed.
