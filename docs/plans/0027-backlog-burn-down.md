@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: Ready for Implementation (2026-12-21). Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-21): step 0 (exact quotes and trades) is done, step 1 is under way. Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -72,8 +72,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 0 | market plan 0009, runtime 0024 (part) | Finish exact quotes and trades: review fixes, commit, close the plan | S | |
-| 1 | **risk 0009, runtime 0059** | The gate starts a new day by itself; realized losses reach it; a loss survives a crash | M | 0 |
+| 1 | **risk 0009, runtime 0059** (runtime plan 0017) | The gate starts a new day by itself; realized losses reach it; a loss survives a crash; closing orders stay possible after the limit | M | |
 | 2 | runtime 0031 | Re-arm the stop after a partial target fill; reconcile an interrupted trail with the broker | M | |
 | 3 | exec 0019 | Recovered fills take price, fee and algo id from the broker's trade book | M | |
 | 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica | L | |
@@ -88,7 +87,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 |---|---|---|---|---|
 | 9 | core 0017, core 0018, market 0019 | Schema v22 in one change: total cost basis on tax lots, typed instrument and algo id in `PlaceOrder`, commodity class in fee requests | L | 6 |
 | 10 | risk 0012, ledger 0021, runtime 0058 | Use v22: risk keyed by algo id, exact basis in splits and demergers, product type of holdings | M | 9 |
-| 11 | market 0024, runtime 0024 | Exact lot size, tick size and strike; remove the last f64 conversions | M | 0 |
+| 11 | market 0024, runtime 0024 | Exact lot size, tick size and strike; remove the last f64 conversions | M | |
 | 12 | ledger 0018, ledger 0020 | Journal legs in `Money`, one transaction type; required entry date | M | 9 |
 | 13 | ledger 0019 | Store the order-book snapshot and restore from it | M | 4 |
 | 14 | runtime 0061, ledger 0027 | Shorts in portfolio risk; missing prices flagged in the rebalance simulation | S | |

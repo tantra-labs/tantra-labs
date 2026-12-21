@@ -11,9 +11,8 @@ Date: 2026-12-21 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 0: finish exact quotes and trades (`tantra-market` plan 0009, `tantra-runtime` 0024). The code is written and **uncommitted** in both repos; left are the review fixes, commits and pointer updates.
-2. Plan 0027 step 1: daily loss and day rollover.
-3. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
+1. Plan 0027 step 1: daily loss and day rollover (`tantra-runtime` plan 0017), under way. Operator's decision: closing orders stay possible after the daily-loss limit trips.
+2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
 
