@@ -72,7 +72,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 1 | **risk 0009, runtime 0059** (runtime plan 0017) | The gate starts a new day by itself; realized losses reach it; a loss survives a crash; closing orders stay possible after the limit | M | |
+| 1 | **runtime 0059** (runtime plan 0017) | The gate part is done (`tantra-risk` `eddfc31`). Left: realized losses reach the gate; a loss survives a crash; closing orders stay possible after the limit | M | |
 | 2 | runtime 0031 | Re-arm the stop after a partial target fill; reconcile an interrupted trail with the broker | M | |
 | 3 | exec 0019 | Recovered fills take price, fee and algo id from the broker's trade book | M | |
 | 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica | L | |
