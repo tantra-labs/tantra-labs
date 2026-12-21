@@ -25,7 +25,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 
 1. **Plan 0026 Ph 5.1**: retarget `tantra-ffi-py` onto `tantra-runtime-engine` + `-api` (drop `tantra-runtime-server`/axum/tower). NOTE: `tantra-ffi-py`'s `InprocRuntime` dispatches through the `tantra-runtime-server` axum router (`prepare_server`/`AppState`), so the retarget needs a design decision (inproc dispatch via engine+api), not a dependency swap.
 2. **Ph 6 closure**: shrink fitness allowlist to zero (agent/runtime composition-root inversion, runtime gap `0026`), update `docs/design/architecture.md`, `0001-crate-topology-audit-and-target.md`, retire plan `0026`.
-3. Adopt `tantra-core` v13–v21 contracts in remaining consumers; `tantra-ledger` `lot_rebalance` serde → wasm lot-SIP bindings (`tantra-ui` `0015`); `tantra-ui` `0012` remaining: wasm `marginRequired`, TUI SIP fan chart (needs the same ledger serde).
+3. Adopt `tantra-core` v13–v21 contracts in remaining consumers; `tantra-ledger` `lot_rebalance` serde → wasm lot-SIP bindings (`tantra-ui` `0015`); `tantra-ui` `0012` remaining: wasm `marginRequired` only (SIP fan chart landed 2026-12-21). `tantra-ledger` `lot_rebalance` serde landed (`c1d3b00`); `tantra-ui` `0015` lot-SIP wasm bindings landed (`5276ab1`), only the `tantra-ui-web` stand-in removal (ui-web `0093`) remains.
 4. **Plan `0024` Phase 4**: manual verification root gaps `0033`/`0034`.
 
 ## Operating Invariants
