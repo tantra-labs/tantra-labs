@@ -5,6 +5,10 @@ every Tantra repo**, grouped by **track** (thematic workstream) and **phase** (b
 execution order). Generated 2026-11-14 from the live per-repo indexes; the per-repo
 `docs/{plans,gaps}/README.md` tables remain the **source of truth**.
 
+> **2026-12-21**: the order of the open work is now in plan
+> [`0027`](plans/0027-backlog-burn-down.md). This file is the history of the finished tracks; where
+> the two differ, 0027 is right.
+
 **How to use this file**
 - Pick work by **phase** (dependency order) or by **track** (your subsystem).
 - Every row links its governing plan/gap; read the doc before starting the task.
@@ -224,7 +228,7 @@ with the dependency layering of `docs/future-work-bottoms-up-build-order.md`.
 
 ## T7 — Runtime REST API & Chat Tools · Phase 4 — ✅ T7.1–T7.8 + gap 0007 (all 19 items) DONE 2026-11-14
 
-**Source**: [`tantra-runtime/docs/plans/0004`](../tantra-runtime/docs/plans/0004-block-bulk-deal-chat-tool-and-rest-endpoint.md) (Implement 2026-11-14 — plan 0004 **Implemented**) ·
+**Source**: [`tantra-runtime/docs/plans/0004`](../tantra-runtime/docs/plans/README.md#implemented-plans) (Implement 2026-11-14 — plan 0004 **Implemented**) ·
 [`tantra-runtime/docs/gaps/README.md`](../tantra-runtime/docs/gaps/README.md)
 
 | Task | Work | Repo / Scope | Phase | Status | Gap / Depends |
@@ -436,7 +440,7 @@ gap 0023); ruff check + format clean; mypy clean on `provision/`. **T15 track co
 
 ## T18 — Remaining Open Gaps: Independent Fixes · Phase 0–6 — ✅ T18.1–T18.6 COMPLETE 2026-11-17
 
-**Source**: [root plan 0012](plans/0012-remaining-gap-closure-and-independent-fixes.md) (consolidated
+**Source**: [root plan 0012](plans/README.md#implemented-plans) (consolidated
 open-gap inventory, 2026-11-16; renumbered from `0011`/T17 on the 2026-11-17 pull rebase when
 upstream took `0011`/T17 for the Lakehouse v3 track) · per-repo gap indexes (`tantra-data`,
 `tantra-runtime`, `tantra-strategies`)
@@ -458,41 +462,41 @@ independent (one per wave under the 2-subagent ceiling).
 
 ## T20 — Experimental-Analysis Multi-Asset Statistical & Event Study Workbench · Phases 1–3 — Proposed 2026-11-18
 
-**Source**: [`docs/plans/0014-experimental-analysis-statistical-workbench.md`](plans/0014-experimental-analysis-statistical-workbench.md) (master track T20; zero `tantra-core` edits)
+**Source**: [`docs/plans/0014-experimental-analysis-statistical-workbench.md`](plans/README.md#implemented-plans) (master track T20; zero `tantra-core` edits)
 
 Multi-asset empirical return, streak & `6×6` Markov regime equilibrium, percentile/10-bps/probability-level distributions, conditional forward moves, Abraham Wald survivability outliers + dated news lookup, `5m` intraday/gap/ORB-15, cycle progress (`0–100%`), cross-asset correlation, covered-call/premium lab, analog forecasting, and Buyback/Earnings/F&O-Exclusion event studies across **F&O, Indices, ETFs, Equities, Forex, and Commodities**.
 
 | Task | Work | Repo / Scope | Phase | Status | Plan |
 | :--- | :--- | :--- | :---: | :--- | :--- |
-| **T20.1** | ETF/Indices/Continuous-F&O/FX/Commodities Lakehouse v3 continuity (`1d`+`5m` bars, session clocks) + Buyback, Earnings & F&O-Exclusion event tables | `tantra-data` | 2 | Proposed | [`data 0010`](../tantra-data/docs/plans/0010-experimental-analysis-multi-asset-and-events.md) |
-| **T20.2** | Regime-aware `PeriodSchedule` (`Fri→Thu` → `Wed→Tue` NSE Sep 3 2025 cutover, ISO calendar, FX/MCX) + `tantra-market-finance::studies` pure `Decimal` (`wasm32`) return, streak, `6×6` Markov, percentile/10-bps/probability-level, outlier, ORB-15, correlation & CAR engine | `tantra-market` | 1–3 | Proposed | [`market 0003`](../tantra-market/docs/plans/0003-experimental-analysis-period-and-markov-engine.md) |
-| **T20.3** | `tantra-runtime-api::experimental_analysis` `schemars` OpenAPI v2 DTOs + `/api/v2/experimental-analysis/{catalog,returns,intraday,correlation,options-overlay,events,outlier-news}` REST handlers + live adapter option-chain wiring | `tantra-runtime` | 4 | Proposed | [`runtime 0009`](../tantra-runtime/docs/plans/0009-experimental-analysis-statistical-rest-api.md) |
-| **T20.4** | `experimental_study_summary` & `historical_outlier_news` read-only chat/MCP tools + grounded persona instructions & catalog count pins | `tantra-agent` | 4 | Proposed | [`agent 0016`](../tantra-agent/docs/plans/0016-experimental-analysis-copilot-and-event-news.md) |
-| **T20.5** | `Experimental-Analysis` workspace tab (`WorkspaceShell` + `?open=experimental-analysis`), asset-class-adaptive control rail, 3 modes, 13 study sub-tabs, SVG charts (`Lollipop+Bubble/Bar+MA`, `Survivability Scatter`, `Markov Heatmap`) & `ChartCanvas` OHLC reuse (`decimal.js`) | `tantra-ui-web` | 6 | Proposed | [`ui-web 0016`](../tantra-ui-web/docs/plans/0016-experimental-analysis-workbench-ui.md) |
+| **T20.1** | ETF/Indices/Continuous-F&O/FX/Commodities Lakehouse v3 continuity (`1d`+`5m` bars, session clocks) + Buyback, Earnings & F&O-Exclusion event tables | `tantra-data` | 2 | Proposed | [`data 0010`](../tantra-data/docs/plans/README.md#implemented-plans) |
+| **T20.2** | Regime-aware `PeriodSchedule` (`Fri→Thu` → `Wed→Tue` NSE Sep 3 2025 cutover, ISO calendar, FX/MCX) + `tantra-market-finance::studies` pure `Decimal` (`wasm32`) return, streak, `6×6` Markov, percentile/10-bps/probability-level, outlier, ORB-15, correlation & CAR engine | `tantra-market` | 1–3 | Proposed | [`market 0003`](../tantra-market/docs/plans/README.md#implemented-plans) |
+| **T20.3** | `tantra-runtime-api::experimental_analysis` `schemars` OpenAPI v2 DTOs + `/api/v2/experimental-analysis/{catalog,returns,intraday,correlation,options-overlay,events,outlier-news}` REST handlers + live adapter option-chain wiring | `tantra-runtime` | 4 | Proposed | [`runtime 0009`](../tantra-runtime/docs/plans/README.md#implemented-plans) |
+| **T20.4** | `experimental_study_summary` & `historical_outlier_news` read-only chat/MCP tools + grounded persona instructions & catalog count pins | `tantra-agent` | 4 | Proposed | [`agent 0016`](../tantra-agent/docs/plans/README.md#implemented-plans) |
+| **T20.5** | `Experimental-Analysis` workspace tab (`WorkspaceShell` + `?open=experimental-analysis`), asset-class-adaptive control rail, 3 modes, 13 study sub-tabs, SVG charts (`Lollipop+Bubble/Bar+MA`, `Survivability Scatter`, `Markov Heatmap`) & `ChartCanvas` OHLC reuse (`decimal.js`) | `tantra-ui-web` | 6 | Proposed | [`ui-web 0016`](../tantra-ui-web/docs/plans/README.md#implemented-plans) |
 
 ---
 
 ## T24 — Workspace Design Review Remediation (root plan 0021) · Waves 0–3 — Proposed 2026-11-23
 
-**Source**: [`docs/plans/0021-workspace-design-review-2026-11.md`](plans/0021-workspace-design-review-2026-11.md) (133 per-repo gaps + root gaps 0010–0029; Wave 0 gates everything after)
+**Source**: [`docs/plans/0021-workspace-design-review-2026-11.md`](plans/README.md#implemented-plans) (133 per-repo gaps + root gaps 0010–0029; Wave 0 gates everything after)
 
 | Wave | Task | Repo / gap | Governing doc |
 | :---: | :--- | :--- | :--- |
 | 0 | ~~Fix bridge export dropping datasets (`0027` ✅ 2026-11-25)~~; freeze `gc` (`0029`) | `tantra-data` 0027 ✅, 0029 | [`data 0027 ✅`](../tantra-data/docs/design/lakehouse-v3-snapshot-contract.md) |
 | 0 | ~~Send client order ids; never auto-retry order POSTs (`0004` ✅, `0008` ✅ 2026-11-25)~~ | `tantra-exec` 0004 ✅, `tantra-adapters` 0008 ✅ | `root 0010` ✅ (closed 2026-12-02) |
 | 0 | ~~Stop logging tokens; WS resubscribe (`0010` ✅ 2026-11-25)~~ | `tantra-market` 0010 ✅ | [`market 0010 ✅`](../tantra-market/docs/gaps/README.md#closed-gaps) |
-| 0 | Fail-closed bind and CORS; strategy crate decoupling | `tantra-runtime` 0020, 0028 | [`runtime 0020`](../tantra-runtime/docs/gaps/0020-fail-closed-bind-and-cors.md) |
+| 0 | Fail-closed bind and CORS; strategy crate decoupling | `tantra-runtime` 0020, 0028 | [`runtime 0020`](../tantra-runtime/docs/gaps/README.md#closed-gaps) |
 | 0 | Fail-closed reference data; modify-order halts | `tantra-risk` 0006, 0007 | closed: `risk 0006` (`9bfb3c2`), `risk 0007` (`3408d9d`) |
 | 0 | Honest MCP tools; `propose_trade` through `Decision`/`RiskEngine` | `tantra-agent` 0011, 0012 | `agent 0011` (closed 2026-11-28) |
 | 0 | ~~Remove or label fabricated data (`root 0012` ✅ 2026-12-03)~~; follow-ups `tantra-ui` 0014, `tantra-exec` 0015 | `tantra-ui-web` 0079 ✅, `tantra-ui` 0008 ✅, `tantra-runtime` 0027 ✅, `tantra-adapters` 0013 ✅, `tantra-ffi` 0009 ✅ | `root 0012` ✅ (closed 2026-12-03) |
 | 0 | CI for 7 Rust repos; lockfiles and toolchain pin | root 0024, 0025 | [`root 0024`](gaps/0024-no-ci-for-rust-repos.md) |
-| 1 | ~~Corporate-action scoping (`0014` ✅ 2026-11-25)~~, fill side, exec-id dedupe | `tantra-ledger` 0014 ✅, 0015–0019 | [`ledger 0015`](../tantra-ledger/docs/gaps/0015-apply-fill-ignores-side.md) |
+| 1 | ~~Corporate-action scoping (`0014` ✅ 2026-11-25)~~, fill side, exec-id dedupe | `tantra-ledger` 0014 ✅, 0015–0019 | [`ledger 0015`](../tantra-ledger/docs/gaps/README.md#closed-gaps) |
 | 1 | Durable order-id map, reconcile, ~~secret types (`root 0011` ✅ 2026-12-03)~~ | `tantra-exec` 0005 ✅, 0007 ✅, 0006/0008/0009 | `root 0011` ✅ (closed 2026-12-03) |
-| 1 | Risk 0008–0010; runtime 0021/0026/0029–0031 | `tantra-risk`, `tantra-runtime` | [`plan 0021`](plans/0021-workspace-design-review-2026-11.md) |
-| 1 | Stops leave `SimulatedContext`; Python `tantra.risk` reaches `RiskEngine` | `tantra-strategies` 0009/0010, `tantra-ffi` 0003 | [`root 0013`](gaps/0013-risk-gate-single-shared-fail-closed.md) |
+| 1 | Risk 0008–0010; runtime 0021/0026/0029–0031 | `tantra-risk`, `tantra-runtime` | [`plan 0021`](plans/README.md#implemented-plans) |
+| 1 | Stops leave `SimulatedContext`; Python `tantra.risk` reaches `RiskEngine` | `tantra-strategies` 0009/0010, `tantra-ffi` 0003 | [`root 0013`](gaps/README.md#closed-gaps) |
 | 2 | One position/enums model; pricing and math single source | root 0014, 0015 | root 0014 (closed) |
 | 2 | Indicator parity; broker consolidation; fill-model unification | root 0016, 0017, 0021 | root 0016 (closed) |
-| 2 | Lakehouse contract; OpenAPI clients; artifact drift | root 0018, 0022, 0029 | [`root 0018`](gaps/0018-lakehouse-manifest-ref-contract.md) |
+| 2 | Lakehouse contract; OpenAPI clients; artifact drift | root 0018, 0022, 0029 | [`root 0018`](gaps/README.md#closed-gaps) |
 | 3 | Deployment architecture; build, CI, release engineering | root plans 0022, 0023 | [`plan 0023`](plans/0023-build-ci-release-engineering.md) |
 
 ---

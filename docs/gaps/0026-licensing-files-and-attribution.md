@@ -3,6 +3,7 @@
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: deployment · **Severity**: medium
 **Plan**: [0023](../plans/0023-build-ci-release-engineering.md)
+**Checked against the code 2026-12-21**: The Python and web repos have their licence files. Left: the Rust repos.
 
 ## What's stubbed or hardcoded
 

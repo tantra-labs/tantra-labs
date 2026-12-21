@@ -2,7 +2,7 @@
 
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
-**Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
+**Plan**: [0021](../plans/README.md#implemented-plans)
 
 ## What's stubbed or hardcoded
 
@@ -19,7 +19,7 @@ Two audit trails exist and only one is tamper-evident; risk refusals and operato
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
-| [exec 0009](../../tantra-exec/docs/gaps/0009-audit-wal-integrity.md) | high | WAL hash does not bind order fields; torn tail; not wired |
+| [exec 0009](../../tantra-exec/docs/gaps/README.md#closed-gaps) | high | WAL hash does not bind order fields; torn tail; not wired |
 | [runtime 0033](../../tantra-runtime/docs/gaps/0033-audit-ledger-unification.md) | high | SQLite-only ledger, not tamper-evident |
 | [runtime 0025](../../tantra-runtime/docs/gaps/0025-async-purity-auth-sse.md) | medium | Sync file/NDJSON/audit I/O in async paths |
 | [ledger 0019](../../tantra-ledger/docs/gaps/0019-event-log-and-snapshots.md) | high | No event log or snapshots to audit |
@@ -50,5 +50,5 @@ tail; golden vector for entry serialisation shared by Rust and any Python reader
 ## Related
 
 - Root plan [0022](../plans/0022-future-deployment-architecture.md) (retention and shipping at deployment level).
-- [0013](0013-risk-gate-single-shared-fail-closed.md) (risk state sharing) and [0027](0027-live-broker-session-gateway-and-static-egress.md).
+- [0013](README.md#closed-gaps) (risk state sharing) and [0027](0027-live-broker-session-gateway-and-static-egress.md).
 - Exec plan [0004](../../tantra-exec/docs/plans/0004-design-review-2026-11.md).

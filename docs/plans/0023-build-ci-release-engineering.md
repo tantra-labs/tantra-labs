@@ -1,7 +1,7 @@
 # 0023 — Build, CI and release engineering
 
 **Status**: In Progress (Updated 2026-12-07 — Wave 1–3 root/Python/docs/web CI, lockfiles, toolchain, ADR 0009, `.nvmrc`/`engines` landed; Rust repo CI/wheel/SBOM/drift remains)
-**Scope**: workspace root (cross-repo) · **Umbrella**: [0021](0021-workspace-design-review-2026-11.md) · **Sibling**: [0022](0022-future-deployment-architecture.md)
+**Scope**: workspace root (cross-repo) · **Umbrella**: [0021](README.md#implemented-plans) · **Sibling**: [0022](0022-future-deployment-architecture.md)
 
 ## 0. Executive Summary & Objective
 
@@ -120,7 +120,7 @@ Plan-only items (no standalone gap doc):
 - 0019 P1.7 (dependency version alignment) and P4.6 (`make verify-architecture`): not duplicated; B0/B2 give them a runner and lockfiles. 0019 P0 (`.gitmodules` for ui-web) overlaps R3.
 - Plan [0022](0022-future-deployment-architecture.md): D1 images, D3 health smoke tests and D5 wasm32 targets are built and verified by B1–B3.
 - Root gaps [0024](../gaps/0024-no-ci-for-rust-repos.md), [0025](../gaps/0025-reproducible-builds-lockfiles-toolchain.md), [0026](../gaps/0026-licensing-files-and-attribution.md), [0029](../gaps/0029-generated-artifact-drift.md) are the trackers; per-repo gaps in section 1.2 own repo-local work.
-- Umbrella: [0021](0021-workspace-design-review-2026-11.md).
+- Umbrella: [0021](README.md#implemented-plans).
 
 ## 4. Exit Criteria
 

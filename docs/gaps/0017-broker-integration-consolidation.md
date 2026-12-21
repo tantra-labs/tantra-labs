@@ -2,7 +2,7 @@
 
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
-**Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
+**Plan**: [0021](../plans/README.md#implemented-plans)
 
 ## What's stubbed or hardcoded
 
@@ -29,5 +29,5 @@ An order placed through the Python adapter can map product, order type or validi
 
 ## Related
 
-- Root plan [0021](../plans/0021-workspace-design-review-2026-11.md); overlaps 0019 P2.4 (adapters boilerplate) and 0019 P4.5 (Python models to wheel).
-- Other root gaps: 0010 (closed), 0011 (closed), [0013](0013-risk-gate-single-shared-fail-closed.md).
+- Root plan [0021](../plans/README.md#implemented-plans); overlaps 0019 P2.4 (adapters boilerplate) and 0019 P4.5 (Python models to wheel).
+- Other root gaps: 0010 (closed), 0011 (closed), [0013](README.md#closed-gaps).

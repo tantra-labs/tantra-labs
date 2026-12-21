@@ -25,7 +25,7 @@ This design establishes a single architecture across **Tiers L0–L6** that solv
 
 ## 2. Seven Root Architectural Gaps Discovered in Codebase Audit
 
-1. **Three Disconnected Portfolio Worlds ([root gap 0030](../gaps/0030-portfolio-state-fragmentation-across-ui-runtime-ledger.md))**:
+1. **Three Disconnected Portfolio Worlds ([root gap 0030](../gaps/README.md#closed-gaps))**:
    - `tantra-ui-web/src/lib/portfolios-store.ts` keeps user holdings/transactions in browser `localStorage` (`tantra.portfolios.v1`) synced as an opaque JSON blob inside `Profile`, computing HHI / Euler risk in TypeScript (`portfolio-risk-math.ts`).
    - `tantra-runtime-api-rest/src/portfolio.rs` previously returned **`501 not_implemented`** on `GET /portfolio`, `/accounts`, `/positions`, `/holdings` (resolved on runtime side in closed gap `0040`; UI client cutover tracked in `tantra-ui-web` gap `0090`).
    - `tantra-agent-chat-tools` (`portfolio_view`) queried `SharedLedger` (`LedgerPortfolioReader`), which only saw OMS `rest-api` fills—never the user's held equity/ETF/MF portfolio (resolved via `CallerPortfolioReader` in `tantra-runtime` closed gap `0040`).
@@ -33,9 +33,9 @@ This design establishes a single architecture across **Tiers L0–L6** that solv
    - `McpServer` (`tantra-agent-mcp/src/server.rs`) originally exposed 28 quant/job/library tools without portfolio, screener, quote, option-chain, or fundamental tools, while `tantra-agent-chat-tools` lacked the MCP quant/validation engines (`tantra-agent` plan `0022` unified `ToolCatalog` + runtime `/api/v2/mcp`; remaining wiring follow-ups tracked in `tantra-runtime` gap `0045`).
 3. **External MCP Isolation & Dropped `DisplayBlock`s in Web UI (root gap 0031, closed 2026-12-01)**:
    - `AgentPane.tsx` still speaks bespoke `/api/chat` (`/ws/chat`) instead of ACP (`/api/v2/acp`), extracts only `OverlayScene` and `CodeDiff`, and **drops `DisplayBlock::{View, Table, MetricGrid, Chart, Alert}`**. `WorkspaceBus` live `/api/v2/stream` `research` subscription is tracked in `tantra-ui-web` gap `0089`.
-4. **Closed-Book-Only Optimization & Backtesting ([root gap 0032](../gaps/0032-missing-cashflow-sip-simulation-and-options-capital-suitability.md))**:
+4. **Closed-Book-Only Optimization & Backtesting ([root gap 0032](../gaps/README.md#closed-gaps))**:
    - Resolved across `tantra-ledger` plan `0007` (`Constraint::GroupBounds`, `ConcentrationDelta`, `multi_period_cashflow_optimize`, `xirr`), `tantra-exec` plan `0005` (`PaperExchange::deposit_cash`), and `tantra-runtime` closed gap `0042` (`BacktestEngine::with_cashflow_schedule`, `SipRebalancer`; follow-ups in `tantra-runtime` gap `0044`).
-5. **Missing Small-Capital Options Suitability & Lot/Fee-Drag Gate ([root gap 0032](../gaps/0032-missing-cashflow-sip-simulation-and-options-capital-suitability.md))**:
+5. **Missing Small-Capital Options Suitability & Lot/Fee-Drag Gate ([root gap 0032](../gaps/README.md#closed-gaps))**:
    - Resolved in `tantra-risk` plan `0004` (`OptionsSuitabilityGate`, `PortfolioConcentrationGate`), `tantra-market` plan `0007` (`IndiaFeeSchedule` + `evaluate_option_structure`), and `tantra-data` plan `0012` (NSE F&O contract/lot master; tick/freeze & continuous OI timeseries follow-ups in `tantra-data` gaps `0036`–`0037`, `tantra-market` gap `0020`, `tantra-runtime` gap `0046`).
 6. **Canonical Verifiable `ResearchDossier` Wire Contract**:
    - Landed in `tantra-core` plan `0007` (`SCHEMA_VERSION` v12: `ResearchDossier`, `VerificationReceipt`, `PortfolioImpactDelta`, `SuitabilityVerdict`, `CashFlowSchedule`, `OptionsCapitalCheck`, `FeeSchedulePort`) and `tantra-runtime` closed gap `0041` (`ResearchDossierRepository` + `/api/v2/research/dossiers` + `/api/v2/stream` `research` channel).

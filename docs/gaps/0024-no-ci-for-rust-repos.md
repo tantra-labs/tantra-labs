@@ -3,6 +3,7 @@
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: deployment · **Severity**: critical
 **Plan**: [0023](../plans/0023-build-ci-release-engineering.md)
+**Checked against the code 2026-12-21**: `.gitmodules` uses HTTPS and the shared workflow `rust-repo-ci.yml` exists; `tantra-risk`, `tantra-ui` and `tantra-ffi` use CI. Left: `tantra-agent`, `-core`, `-exec`, `-ledger`, `-market`, `-runtime`.
 
 ## What's stubbed or hardcoded
 

@@ -3,6 +3,7 @@
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: deployment · **Severity**: medium
 **Plan**: [0022](../plans/0022-future-deployment-architecture.md)
+**Checked against the code 2026-12-21**: Old names left: the `HONBA_` alias in `tantra-exec-auth` and `QUANTCEPT_LOG_LEVEL` in `tantra-app` (`args.rs`). Also left: one registry and a generated reference page.
 
 ## What's stubbed or hardcoded
 
@@ -19,7 +20,7 @@ The config surface is spread across Rust crates and `tantra-ffi` with no central
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
-| [exec 0012](../../tantra-exec/docs/gaps/0012-credential-sourcing-and-legacy-env.md) | medium | Legacy `HONBA_*` credential env names, no vault/file backend |
+| [exec 0012](../../tantra-exec/docs/gaps/README.md#closed-gaps) | medium | Legacy `HONBA_*` credential env names, no vault/file backend |
 | [ffi plan 0005 R2](../../tantra-ffi/docs/plans/0005-design-review-2026-11.md) | medium | Wheel-side env and config handling (`VYAAPAAR_SIM_BACKEND`, etc.) |
 | `tantra-agent/crates/tantra-agent-mcp/src/frontier.rs` | n/a | `HONBA_SEBI_COMPLIANCE`, `HONBA_ENV` |
 | `tantra-cli/src/args.rs` | n/a | `QUANTCEPT_LOG_LEVEL` |

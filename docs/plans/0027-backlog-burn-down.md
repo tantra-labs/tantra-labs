@@ -1,0 +1,167 @@
+# 0027 — Clearing the backlog of gaps and plans
+
+**Status**: Ready for Implementation (2026-12-21). Replaces plan `0000` and the design-review umbrella `0021`.
+**Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
+
+## 0. Executive Summary & Objective
+
+Every open gap and plan document was compared with the code. The documents that were finished, duplicated or out of date are closed and recorded in their index. This plan puts everything that is left into one order.
+
+**Most important finding**: the daily-loss limit has never been able to trip, and the daily risk counters never reset (`tantra-runtime` 0059). The limit exists and is tested in `tantra-risk`, but nothing tells it about losses. That is step 1.
+
+The plan is done when the tables in §2 are empty: each gap closed in its own index, or moved to §3 or §4 with a reason.
+
+### Rules
+
+1. **One step at a time, top to bottom.** A step starts when the steps it names under "Needs" are closed.
+2. **Provider first.** Lower layers land before the repos that use them (L0 to L6).
+3. **A provider's gap closes when its own part is done and every remaining consumer has its own open gap.** Work is tracked once, in the repo where the code changes.
+4. **One Rust workspace builds at a time.** Never `tantra-runtime` and `tantra-ffi` together. Server test binaries run one by one. Never `make -C tantra-runtime test`.
+5. **A step ends with**: fmt and clippy clean, its targeted tests passing, `make prod` in each changed Rust repo, an independent review if the change is not trivial, the gap document deleted, the index and this plan updated, and one commit per repo.
+6. **Schema changes are batched** (step 9): one `SCHEMA_VERSION` change, not three.
+7. After a REST change, regenerate `openapi.v2.json`, then `tantra-ui-web/src/lib/api-schema.d.ts`, the Python client models and the docs reference, in that order.
+
+## 1. Context & Gaps Covered
+
+### 1.1 Closed in this audit
+
+| Repo | Gaps | Plans |
+|---|---|---|
+| root | 0001, 0013, 0018, 0019, 0020, 0030, 0032, 0033 | 0000, 0012, 0014, 0015, 0016, 0020, 0021 |
+| core | 0006, 0009, 0010, 0013, 0014 | |
+| ledger | 0022, 0025, 0026 | |
+| ffi | 0016 | |
+| ui | 0015 | 0012 |
+| ui-web | 0088 | 0016, 0019 |
+| runtime | | 0009 |
+| strategies | | 0006 |
+| market | | 0005 (dropped, not built) |
+
+Several were closed because the remaining work already had its own gap elsewhere, not because everything was built. Each index entry says which.
+
+### 1.2 Filed or rewritten
+
+- New: runtime 0059 (daily loss), runtime 0060 (PostgreSQL never exercised), runtime 0061 (shorts in portfolio risk), market 0024 (f64 instrument data), ui 0016 (tests do not build alone).
+- Rewritten: core 0007, agent 0029, exec 0018, root 0034.
+
+### 1.3 Brought over from plan `0000` and plan `0021`
+
+- Build guardrails and the OpenAPI order: rules 4 and 7.
+- The typed-decision and tax-lot schema changes: step 9.
+- Field locking in `tantra-risk`: step 6. The latency target on an isolated host: §3.
+- Reviews with leftovers that have no gap: step 27.
+- One owner per concept, still binding:
+
+| Concept | Owner |
+|---|---|
+| Options pricing, indicators, studies | `tantra-market-compute` |
+| Position, lots, accounts, products | `tantra-core` types and `tantra-ledger` |
+| Calendar, `PriceBand` | `tantra-core` |
+| Fills and simulation | `tantra-exec-paper` |
+| Order checks | `tantra-risk` |
+| Audit trail | hash chain in `tantra-exec` |
+| REST contract | `openapi.v2.json` in `tantra-runtime-server` |
+| Lakehouse files | `tantra-data` writes the schemas, `tantra-market-store` reads and writes to them |
+| Performance metrics | `tantra-core::analytics` |
+
+## 2. Component Specifications & Phases
+
+Size: **S** is one repo and a few files, **M** is several files or two repos, **L** needs its own plan document first.
+
+### Phase A — Safe to trade (before any broker is connected)
+
+| Step | Gap | Work | Size | Needs |
+|---|---|---|---|---|
+| 0 | market plan 0009, runtime 0024 (part) | Finish exact quotes and trades: review fixes, commit, close the plan | S | |
+| 1 | **risk 0009, runtime 0059** | The gate starts a new day by itself; realized losses reach it; a loss survives a crash | M | 0 |
+| 2 | runtime 0031 | Re-arm the stop after a partial target fill; reconcile an interrupted trail with the broker | M | |
+| 3 | exec 0019 | Recovered fills take price, fee and algo id from the broker's trade book | M | |
+| 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica | L | |
+| 5 | runtime 0060 | Run every PostgreSQL path on a real server | M | operator provides a server |
+| 6 | risk 0011 | Private engine fields; only audited resume calls; migrate runtime, agent, ffi first | M | 1 |
+| 7 | root 0027 | One broker session per key, fixed outgoing address, shared rate limits | L | |
+| 8 | runtime 0053, 0054, 0055 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders | L | 1–7, operator (§3) |
+
+### Phase B — Exact numbers and one schema change
+
+| Step | Gap | Work | Size | Needs |
+|---|---|---|---|---|
+| 9 | core 0017, core 0018, market 0019 | Schema v22 in one change: total cost basis on tax lots, typed instrument and algo id in `PlaceOrder`, commodity class in fee requests | L | 6 |
+| 10 | risk 0012, ledger 0021, runtime 0058 | Use v22: risk keyed by algo id, exact basis in splits and demergers, product type of holdings | M | 9 |
+| 11 | market 0024, runtime 0024 | Exact lot size, tick size and strike; remove the last f64 conversions | M | 0 |
+| 12 | ledger 0018, ledger 0020 | Journal legs in `Money`, one transaction type; required entry date | M | 9 |
+| 13 | ledger 0019 | Store the order-book snapshot and restore from it | M | 4 |
+| 14 | runtime 0061, ledger 0027 | Shorts in portfolio risk; missing prices flagged in the rebalance simulation | S | |
+| 15 | core 0007, market 0015, exec 0018, ui 0016 | Small removals: old calendar call, three `InstrumentMaster` types to one, one risk import, test build | S | |
+
+### Phase C — Server
+
+| Step | Gap | Work | Size | Needs |
+|---|---|---|---|---|
+| 16 | runtime 0019, runtime 0025, agent 0019 | Study kernels off the request threads; injected clock everywhere; remove `JobSpec::new` | M | |
+| 17 | runtime 0026, root 0028 | One start-up path; one configuration source; last old variable names; generated reference page | L | |
+| 18 | runtime 0022 | Mount `/metrics` (the router exists but nothing uses it), readiness checks, drain on SIGTERM | M | 17 |
+| 19 | runtime 0033, root 0023 | One audit sink over the hash-chained log; verify command; retention | L | 6 |
+| 20 | runtime 0023, root 0022 | Routes, OpenAPI and all clients generated from one table | L | |
+| 21 | agent 0021, agent 0025, runtime 0047, runtime 0049 | Trader loop with decision audit; specialist registry; research progress and checked references for outside MCP clients | M | 17 |
+
+### Phase D — Python wheel
+
+| Step | Gap | Work | Size | Needs |
+|---|---|---|---|---|
+| 22 | ffi 0008, ffi 0011, ffi 0015, ffi 0007 | No silent truncation, no float input, no negative zero, one exception base | M | |
+| 23 | ffi 0010, ffi 0004 | Safe use from several threads; generated stubs checked in CI | M | |
+| 24 | ffi 0003, ffi 0006, root 0021 | Python risk, sizing, options, metrics and simulators call Rust or match golden vectors | L | 1 |
+| 25 | strategies 0009, runtime 0055, adapters 0010, root 0017 | Resting stops, host-driven fills, one order mapping per broker | L | 8, 24 |
+| 26 | ffi 0005, examples 0009 | Wheels for each platform; examples CI installs the wheel | M | 23, 28 |
+
+### Phase E — Build, release and leftovers
+
+| Step | Gap | Work | Size | Needs |
+|---|---|---|---|---|
+| 27 | design-review plans: core 0006, risk 0003, ledger 0006, market 0006, exec 0004, ffi 0005, runtime 0012 and 0013, agent 0021, ui 0011, ui-web 0018, adapters 0005, examples 0006; root plan 0019 | Go through the "R" items; file a gap for each that still matters, drop the rest, delete the plans | M | |
+| 28 | root 0024, root 0025, root 0026 | CI file, `Cargo.lock`, toolchain pin, licence and notices in the Rust repos that lack them (`ffi` has the lock, `risk` and `ui` have CI) | M | |
+| 29 | root 0029 | `make verify-generated`: schemas, OpenAPI, stubs and wasm regenerated and compared | M | 20, 28 |
+| 30 | root plan 0026 phases 5.1 and 6 | Wheel without the web server (needs a design decision on in-process dispatch); empty the fitness allowlist; update the architecture documents | L | 17 |
+
+Step 28 may be done at any time and is worth doing early: it protects everything after it.
+
+### Phase F — Product work that is already started
+
+| Step | Gap or plan | Work | Size | Needs |
+|---|---|---|---|---|
+| 31 | runtime 0056, runtime 0044, ui 0014 | Strategy parameters and named universes on backtests; full result series; rebalance execution | L | |
+| 32 | ui-web 0093 | Delete the browser-side backtest and the fixed Alpha-30 list. The basket limit there still says 20; the server allows 100. | M | 31 |
+| 33 | runtime 0038, runtime 0046, agent 0029 | Ranked screener, futures heatmap, chat tools for both, dossier display fields | M | |
+| 34 | root plan 0008; runtime plan 0006, agent plan 0014, ffi plan 0004, strategies plan 0003, market plan 0002 | Trade planner served to chat, MCP, Python and backtests. The planner and trade manager exist; the wiring does not. | L | 2 |
+| 35 | root plan 0010; runtime plan 0007, agent plan 0013, ui-web plan 0014 | Group screener alerts. The agent tools exist; the runtime engine does not. | L | 33 |
+| 36 | ui 0009, ui 0011, ui 0012, runtime 0043, runtime plan 0015 | Resize and paste in the TUI, run manifest strategies, wasm `marginRequired`, stored lots and orders, web order blotter | M | |
+
+## 3. Only a person can do these
+
+| Item | What is needed |
+|---|---|
+| runtime 0053 | Choose the broker, the credentials, the accounts and the opening cash |
+| runtime 0054 | Run the NSE price-band ingest and compare three symbols with the NSE page |
+| runtime 0060 | A PostgreSQL server to test against |
+| risk 0015 | Measure the latency tail on a host with isolated CPUs, or accept a different target |
+| root 0034 | The manual list: terminal behaviour, browser checks, long test suites on an idle machine |
+| root 0024 | Push, so that CI runs at all |
+
+## 4. On hold
+
+Not scheduled. Each stays open in its own index until someone asks for it.
+
+| Item | Why |
+|---|---|
+| root plans 0001, 0005, 0009, 0017, 0018; agent plans 0007, 0012, 0019; ui plans 0002, 0007 | New features or reference material. They start after phases A and B. |
+| root plan 0011 phase 4 | Removes readers for old file layouts; do it when no stored data needs them |
+| root plans 0022, 0023 | Architecture for deployment and release; steps 7, 17–19 and 28–29 build their first parts |
+| root plan 0024 | Built; it closes with root 0034 |
+| market 0003 | Upstox, Fyers and Angel One feeds; build when one of them is the chosen broker |
+| market 0013, market 0014 | Cloud object storage and shared file schemas; needed for the first deployment outside one machine |
+| ledger 0028 | US, UK and Japan fees; nothing trades there |
+
+## 5. Verification of this plan
+
+`python3 scripts/check_backlog.py` fails when an open gap or plan is missing from this file, when this file names one that is closed, or when an index links to a missing document.

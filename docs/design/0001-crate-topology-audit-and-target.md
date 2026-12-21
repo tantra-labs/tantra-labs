@@ -1,6 +1,6 @@
 # 0001 — Crate Topology Audit & Target Arrangement (tantra-labs)
 
-**Status**: **Implemented 2026-11-13** (Plan `0003` Complete; **§4.2 ADR revised 2026-12-02 by Plan `0025` Phase 6** — see [`docs/gaps/0001`](../gaps/0001-market-broker-feed-stubs.md) for remaining market feeds)
+**Status**: **Implemented 2026-11-13** (Plan `0003` Complete; **§4.2 ADR revised 2026-12-02 by Plan `0025` Phase 6** — see [`docs/gaps/0001`](../gaps/README.md#closed-gaps) for remaining market feeds)
 **Scope**: All 9 Rust workspaces and their crate inventories (baseline 72 crates → 44 target crates after Plan `0025`); Python repos out of scope except where their broker adapters overlap Rust broker crates.
 **Inputs**: Verified by direct inspection of each workspace `Cargo.toml` and every crate's `src/`
   (line counts, imports, workspace.dependencies entries). See `docs/plans/0003-*.md` for the

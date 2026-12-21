@@ -2,7 +2,7 @@
 
 **Status**: open (`tantra-examples 0011` and `tantra-docs 0004` closed; `tantra-runtime 0023`, `tantra-ffi 0004`, `tantra-market`, and Wave 4 client/doc re-sync remain)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: medium
-**Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
+**Plan**: [0021](../plans/README.md#implemented-plans)
 
 ## What's stubbed or hardcoded
 

@@ -21,8 +21,8 @@ Today nothing owns the live session and no Rust outbound client can pin its sour
 |---|---|---|
 | [exec plan 0004 R4](../../tantra-exec/docs/plans/0004-design-review-2026-11.md) | high | Session lease, supervised ticker, egress config |
 | [runtime 0026](../../tantra-runtime/docs/gaps/0026-single-composition-root-serve.md) | high | One composition root wiring real brokers |
-| [exec 0005](../../tantra-exec/docs/gaps/0005-durable-order-id-map-and-reconcile.md) | high | In-memory order-id map, no reconcile |
-| [risk 0010](../../tantra-risk/docs/gaps/0010-shared-risk-state-and-kill-switch.md) | high | Per-process risk state, unshared kill switch |
+| [exec 0005](../../tantra-exec/docs/gaps/README.md#closed-gaps) | high | In-memory order-id map, no reconcile |
+| [risk 0010](../../tantra-risk/docs/gaps/README.md#closed-gaps) | high | Per-process risk state, unshared kill switch |
 | ~~[tantra-adapters 0014, 0018](../../tantra-adapters/docs/gaps/README.md#closed-gaps)~~ *(closed 2026-12-06, `0aae3ad`)* | ~~n/a~~ | Added `proxy_url`/`source_address`, per-key `RateLimiterRegistry`, and thread-safe `build_refresh()` lock |
 
 ## Why
@@ -49,5 +49,5 @@ source address; startup self-check negative test.
 
 ## Related
 
-- [0013](0013-risk-gate-single-shared-fail-closed.md), [0023](0023-tamper-evident-audit-trail-unification.md);
+- [0013](README.md#closed-gaps), [0023](0023-tamper-evident-audit-trail-unification.md);
   plan 0022 covers the HA and deployment topology.

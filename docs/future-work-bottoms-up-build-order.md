@@ -15,6 +15,9 @@ at this same path depth — that is a different initiative and is left untouched
 > `docs/plans/` and are tracked with closing commits in each respective repository's `docs/plans/README.md`
 > index. The list below preserves the historical plan paths and target references.
 
+> **2026-12-21**: this list is finished. The open work and its order are in
+> [`docs/plans/0027-backlog-burn-down.md`](plans/0027-backlog-burn-down.md).
+
 The 14 docs, for reference:
 
 1. `tantra-core/docs/plans/0001-canonical-quant-transform-primitives.md`

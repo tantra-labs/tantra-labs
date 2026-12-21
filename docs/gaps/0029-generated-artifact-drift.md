@@ -3,6 +3,7 @@
 **Status**: open (`tantra-core 0004` and `tantra-ui-web 0002`, `0084` closed; `tantra-ffi 0004`, `openapi.json`, WASM hash check & root `make verify-generated` remain)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
 **Plan**: [0023](../plans/0023-build-ci-release-engineering.md)
+**Checked against the code 2026-12-21**: The `domain_schema.json` copies in `tantra-core` and `tantra-ffi` differ today. `tantra-market/schema/openapi/openapi.json` has no reader and can be deleted. `make verify-generated` does not exist.
 
 ## What's stubbed or hardcoded
 

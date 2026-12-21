@@ -2,7 +2,7 @@
 
 **Status**: open (`tantra-strategies 0018` and `tantra-examples 0012` closed; `tantra-exec-paper`, `tantra-ffi`, `tantra-strategies 0009`, and golden vector replay remain)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
-**Plan**: [0021](../plans/0021-workspace-design-review-2026-11.md)
+**Plan**: [0021](../plans/README.md#implemented-plans)
 
 ## What's stubbed or hardcoded
 
