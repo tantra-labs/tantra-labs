@@ -4,11 +4,13 @@
 Date: 2026-12-20 · Workspace: `tantra-labs`
 Playbook: `docs/future-work-bottoms-up-build-order.md`
 
-## Latest Batch — `tantra-ui` Wave 4 + plan 0026 Ph 5/6 (2026-12-20)
+## Latest Batch — `tantra-ui` Wave 4 + plan 0026 Ph 5/6 (2026-12-20..21)
 
 - **`tantra-ui` compiles again** (imports moved to `tantra-research`), `tantra-ui` `0bdd854..e31dd89`: gaps `0010`, `0013` closed; `0009`, `0011`, `0012`, `0015` narrowed (2026-12-21: wasm `positionSize` `ad8f964`; `tantra ask` over `AcpClient` via ungated `ask_acp.rs` `bce38dd`, `--temperature` no longer applied to `ask`; terminal guard + panic hook + `EventStream` loop, `StrategySource` port + Decimal parsing/Sharpe, TUI dossier Braille payoff + seal table, wasm `xirr`/`twrrSeries`); `0014` still blocked on `tantra-runtime` `0056`. Remaining detail in `tantra-ui/docs/gaps/`.
 - **Plan 0026 Ph 5**: `tantra-ui-api-wasm → tantra-ui-wasm` done (refs fixed in `tantra-ui-web` `93adb4b` incl. regenerated bindings, `tantra-ffi`, `tantra-exec`, `tantra-docs`); `tantra-cli`+`tantra-tui → tantra-app` with `tui`/`serve` features done (`54e585d`, `e31dd89`). **Open**: 5.1 `tantra-ffi-py` retarget (still links `tantra-runtime-server`; fitness allowlist `Phase 5`); `tantra-agent` gap `0030` closed (2026-12-21, `2137de5`): `axum` is behind `tantra-agent-mcp/server`, so `tantra-app --no-default-features` is axum-free.
 - **Ph 6 (cheap gates only)**: fitness allowlist re-keyed (`api-rest → server/engine`, `d6a765a`; `check_fitness.py` OK but A1/A4 lateral entries remain, so Ph 6.1 "unconditional" is NOT met); fmt+clippy green in 8 Rust workspaces, wasm32 green for L0/L1 crates; architecture docs and plan `0026` retirement NOT done (Ph 5.1, Ph 6.1 outstanding). Manual checks: root gap [`0034`](../docs/gaps/0034-tantra-ui-wave4-manual-verification.md).
+- **2026-12-21 closeouts** (all `make prod`/fmt/clippy green): `tantra-ui` `0009` reconnect off the render loop (`6f33af5`; open: Resize handling, manual pty/SIGTERM check); `0012` fan chart (`47a166a`), `ask` on `AcpClient`, wasm `positionSize` (open: wasm `marginRequired` needs a JSON request shape); `0015` lot-SIP wasm bindings (`5276ab1`; open: delete `tantra-ui-web` stand-in, ui-web `0093`); `tantra-ledger` `0027` slice 3 serde (`c1d3b00`); `tantra-agent` `0030` (`2137de5`, runtime `033e7c2`, ui `823eed8`). Other agents' pending work committed on request: `tantra-ffi` `c2d2f99` (research contracts, decimal wire parity, schemas), `tantra-ledger` `efaa87e` (gap `0028`).
+- **Known quirk**: `cargo test -p tantra-ui-core` alone fails to compile `tests/client_stream_test.rs` (`Uuid::new_v4`, uuid `v4` feature not unified for the single package); workspace runs pass. File a gap if it should be fixed.
 - Earlier: Agent-A Wave 3 (`tantra-runtime` split, `openapi.v2.json` canonical, 2026-12-20), Waves 1–2 (2026-12-09); per-repo detail in each submodule's `.agents/HANDOFF.md`.
 
 ## Risk gate (root gap `0013`, ADR [`0008`](../docs/design/0008-shared-in-process-risk-gate.md)) — narrowed, open (2026-12-20)
@@ -25,7 +27,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 
 1. **Plan 0026 Ph 5.1**: retarget `tantra-ffi-py` onto `tantra-runtime-engine` + `-api` (drop `tantra-runtime-server`/axum/tower). NOTE: `tantra-ffi-py`'s `InprocRuntime` dispatches through the `tantra-runtime-server` axum router (`prepare_server`/`AppState`), so the retarget needs a design decision (inproc dispatch via engine+api), not a dependency swap.
 2. **Ph 6 closure**: shrink fitness allowlist to zero (agent/runtime composition-root inversion, runtime gap `0026`), update `docs/design/architecture.md`, `0001-crate-topology-audit-and-target.md`, retire plan `0026`.
-3. Adopt `tantra-core` v13–v21 contracts in remaining consumers; `tantra-ledger` `lot_rebalance` serde → wasm lot-SIP bindings (`tantra-ui` `0015`); `tantra-ui` `0012` remaining: wasm `marginRequired` only (SIP fan chart landed 2026-12-21). `tantra-ledger` `lot_rebalance` serde landed (`c1d3b00`); `tantra-ui` `0015` lot-SIP wasm bindings landed (`5276ab1`), only the `tantra-ui-web` stand-in removal (ui-web `0093`) remains.
+3. Adopt `tantra-core` v13–v21 contracts in remaining consumers; `tantra-ui` `0012` wasm `marginRequired`; `tantra-ui` `0009` Resize handling; remove the `tantra-ui-web` lot-SIP stand-in (ui-web `0093`) now that the wasm bindings exist.
 4. **Plan `0024` Phase 4**: manual verification root gaps `0033`/`0034`.
 
 ## Operating Invariants
