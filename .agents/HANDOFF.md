@@ -27,7 +27,7 @@ Playbook: `docs/future-work-bottoms-up-build-order.md`
 
 ## Immediate Next Step
 
-0. **Continue plan `0000`** (picked up 2026-12-21). Next: runtime `0058` remainder (performance journal: off in every server and never fed, see the gap doc; fee legs; then (f) f64 `Bar` starting in `tantra-market`). Runtime `0053` needs the operator to choose a broker and credentials. Independent and smaller: `tantra-risk` `0011` / `0015`. Plan `0000`'s Summary still lists three cleanups that are done.
+0. **Continue plan `0000`** (picked up 2026-12-21). Runtime `0058` (d) trade journal and fee entries done 2026-12-21; next (f), the f64 `Bar`, per `tantra-market` plan `0008`. Runtime `0053` needs the operator to choose a broker and credentials. Independent and smaller: `tantra-risk` `0011` / `0015`. Plan `0000`'s Summary still lists three cleanups that are done.
 1. **Plan 0026 Ph 5.1**: retarget `tantra-ffi-py` onto `tantra-runtime-engine` + `-api` (drop `tantra-runtime-server`/axum/tower). NOTE: `tantra-ffi-py`'s `InprocRuntime` dispatches through the `tantra-runtime-server` axum router (`prepare_server`/`AppState`), so the retarget needs a design decision (inproc dispatch via engine+api), not a dependency swap.
 2. **Ph 6 closure**: shrink fitness allowlist to zero (agent/runtime composition-root inversion, runtime gap `0026`), update `docs/design/architecture.md`, `0001-crate-topology-audit-and-target.md`, retire plan `0026`.
 3. Adopt `tantra-core` v13–v21 contracts in remaining consumers; `tantra-ui` `0012` wasm `marginRequired`; `tantra-ui` `0009` Resize handling; remove the `tantra-ui-web` lot-SIP stand-in (ui-web `0093`) now that the wasm bindings exist.
