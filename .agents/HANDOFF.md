@@ -3,7 +3,11 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: synthetic OCO stops (2026-12-22)
+## Latest batch: recovered fills from the trade book (2026-12-22)
+
+- Plan 0027 step 3 done (`tantra-exec` 0019 closed, `24d9cc3`, review fixes `a794592`): fills missed by the live stream come from the broker's trade book (`fetch_trades`, Zerodha only) with exact price and time, else a derived fill tagged `ReconciledEstimate`; algo id carried; a priceless fill is no longer counted as seen. Leftovers: `tantra-runtime` 0063 (now step 3).
+
+## Prior batch: synthetic OCO stops (2026-12-22)
 
 - Plan 0027 step 2 done (`tantra-runtime` 0031 closed, `52724ac`): the synthetic-OCO driver re-arms its stop after a partial target fill (cancel, then submit), reports and retries a missing stop, and reconciles with the venue's open orders (provider `tantra-exec` `923eef9`). No production caller yet; no real broker exercised.
 
@@ -20,7 +24,7 @@ Date: 2026-12-22 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 3: `tantra-exec` 0019 (recovered fills take price, fee and algo id from the broker's trade book). Step 1 still holds the daily-loss leftovers (runtime 0062).
+1. Plan 0027 step 4: `tantra-runtime` 0021 (order idempotency, approvals and execution maps survive a restart; size L, needs its own plan first). Steps 1 and 3 hold leftovers (runtime 0062, 0063).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
