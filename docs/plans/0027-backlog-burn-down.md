@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-22): steps 0 to 3 are done (§1.4); steps 1 and 3 now hold their leftovers, and step 4 is next. Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-22): steps 0 to 3 are done (§1.4); steps 1 and 3 now hold their leftovers; step 4 is under way (runtime plan 0018). Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -85,7 +85,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 |---|---|---|---|---|
 | 1 | runtime 0062 | Leftovers of the finished daily-loss work (§1.4): a late fill after a crash, unknown-outcome exits blocking until restart, positions lagging the order book, broker reads per refused order, refusal logged for approved exits | M | |
 | 3 | runtime 0063 | Leftovers of the finished recovered-fill work (§1.4): seed the algo id after a restart, mark estimated fills in the event log and audit, trade book for brokers other than Zerodha | S | |
-| 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica | L | |
+| 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica. Plan: runtime plan 0018 (phases A–E), written 2026-12-22 | L | |
 | 5 | runtime 0060 | Run every PostgreSQL path on a real server | M | operator provides a server |
 | 6 | risk 0011 | Private engine fields; only audited resume calls; migrate runtime, agent, ffi first | M | |
 | 7 | root 0027 | One broker session per key, fixed outgoing address, shared rate limits | L | |
