@@ -1,17 +1,22 @@
 # HANDOFF — tantra-labs
 
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
-Date: 2026-12-21 · Workspace: `tantra-labs`
+Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: backlog audit (2026-12-21)
+## Latest batch: daily-loss limit (2026-12-22)
+
+- Plan 0027 step 1 done (`tantra-runtime` plan 0017, gap 0059 closed): the gate starts each IST day itself (`tantra-risk` `eddfc31`); live fills report realized losses to it and a restart rebuilds today's losses from the fill logs; after the limit trips, orders that only close held positions still pass (REST, live risk actor and account router, `tantra-exec` `RiskGatedExecutor`), checked against the broker in live trading. Operator and order-to-trade halts still block everything but cancels.
+- Leftovers: `tantra-runtime` 0062 (now step 1 of plan 0027). Server test binaries not run are listed in the runtime handoff.
+
+## Prior batch: backlog audit (2026-12-21)
 
 - Every open gap and plan was compared with the code. 19 gaps and 13 plans were closed, merged or retired; five new gaps filed. `python3 scripts/check_backlog.py` must say OK: it compares the open documents with plan 0027 and with each index.
-- **Safety finding**: the daily-loss limit cannot trip and daily risk counters never reset (`tantra-runtime` 0059, provider `tantra-risk` 0009). Do not trade live before this is closed.
+- **Safety finding** (fixed 2026-12-22): the daily-loss limit could not trip and daily risk counters never reset (`tantra-runtime` 0059, provider `tantra-risk` 0009).
 - Plans `0000` and `0021` are replaced by `0027`. Full text of the removed documents: git `197c9d4`.
 
 ## Immediate next step
 
-1. Plan 0027 step 1: daily loss and day rollover (`tantra-runtime` plan 0017). The gate part is done (`tantra-risk` `eddfc31`); next are phases B (engine), C (server), D (exits). Until B lands the limit still cannot trip. Operator's decision: closing orders stay possible after the daily-loss limit trips.
+1. Plan 0027 step 2: `tantra-runtime` 0031 (re-arm the stop after a partial target fill; reconcile an interrupted trail). Step 1 now holds the daily-loss leftovers (runtime 0062).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing

@@ -1,13 +1,13 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-21): step 0 (exact quotes and trades) is done, step 1 is under way. Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-22): steps 0 (exact quotes and trades) and 1 (daily-loss limit, runtime plan 0017) are done; step 2 is next. Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
 
 Every open gap and plan document was compared with the code. The documents that were finished, duplicated or out of date are closed and recorded in their index. This plan puts everything that is left into one order.
 
-**Most important finding**: the daily-loss limit has never been able to trip, and the daily risk counters never reset (`tantra-runtime` 0059). The limit exists and is tested in `tantra-risk`, but nothing tells it about losses. That is step 1.
+**Most important finding**: the daily-loss limit has never been able to trip, and the daily risk counters never reset (`tantra-runtime` 0059). The limit exists and is tested in `tantra-risk`, but nothing told it about losses. Step 1 fixed it (2026-12-22, runtime plan 0017); leftovers are runtime 0062.
 
 The plan is done when the tables in §2 are empty: each gap closed in its own index, or moved to §3 or §4 with a reason.
 
@@ -72,12 +72,12 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 1 | **runtime 0059** (runtime plan 0017) | The gate part is done (`tantra-risk` `eddfc31`). Left: realized losses reach the gate; a loss survives a crash; closing orders stay possible after the limit | M | |
+| 1 | runtime 0062 | Leftovers of the daily-loss work: a late fill after a crash, unknown-outcome exits blocking until restart, positions lagging the order book, broker reads per refused order, refusal logged for approved exits | M | |
 | 2 | runtime 0031 | Re-arm the stop after a partial target fill; reconcile an interrupted trail with the broker | M | |
 | 3 | exec 0019 | Recovered fills take price, fee and algo id from the broker's trade book | M | |
 | 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica | L | |
 | 5 | runtime 0060 | Run every PostgreSQL path on a real server | M | operator provides a server |
-| 6 | risk 0011 | Private engine fields; only audited resume calls; migrate runtime, agent, ffi first | M | 1 |
+| 6 | risk 0011 | Private engine fields; only audited resume calls; migrate runtime, agent, ffi first | M | |
 | 7 | root 0027 | One broker session per key, fixed outgoing address, shared rate limits | L | |
 | 8 | runtime 0053, 0054, 0055 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders | L | 1–7, operator (§3) |
 
