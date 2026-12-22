@@ -3,9 +3,13 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: durable idempotency keys (2026-12-22)
+## Latest batch: durable approvals (2026-12-22)
 
-- Plan 0027 step 4, runtime plan 0018 phases A and B (`18a6633`, `4b0dfc2`, `0cbde80`, `813eaef`): with `TANTRA_DATABASE_URL`, each REST idempotency key is claimed in `order_ledger` before the paper venue sees the order and its outcome is saved before the reply; rows are restored at boot; a store failure is a 503 with nothing submitted. Postgres side not run (gap 0060). Next: phase C (durable approvals).
+- Plan 0027 step 4, runtime plan 0018 phase C (`bb093ef`, review fixes `d4e5ac0`): with a database the `approval_queue` table is the only source of truth for approvals; pending items survive a restart and are shared by replicas; only the winner of the atomic decision submits; 503 on store failure; lazy expiry at `max(now - approval_ttl, IST day start)`. Postgres side not run (gap 0060). Next: phase D (retention, bounded gateway maps).
+
+## Prior batch: durable idempotency keys (2026-12-22)
+
+- Plan 0027 step 4, runtime plan 0018 phases A and B (`18a6633`, `4b0dfc2`, `0cbde80`, `813eaef`): with `TANTRA_DATABASE_URL`, each REST idempotency key is claimed in `order_ledger` before the paper venue sees the order and its outcome is saved before the reply; rows are restored at boot; a store failure is a 503 with nothing submitted. Postgres side not run (gap 0060).
 
 ## Prior batch: recovered fills from the trade book (2026-12-22)
 
@@ -28,7 +32,7 @@ Date: 2026-12-22 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 4: `tantra-runtime` plan 0018 phases C (approvals), D (retention, gateway maps), E (halts across replicas). Steps 1 and 3 hold leftovers (runtime 0062, 0063).
+1. Plan 0027 step 4: `tantra-runtime` plan 0018 phases D (retention, gateway maps), E (halts across replicas). Steps 1 and 3 hold leftovers (runtime 0062, 0063).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
