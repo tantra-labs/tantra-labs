@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-22): steps 0 to 3 are done (§1.4); steps 1 and 3 now hold their leftovers; step 4 is under way (runtime plan 0018: phases A to C done, D next). Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-22): steps 0 to 4 are done (§1.4); steps 1, 3 and 4 now hold their leftovers; step 5 is next. Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -73,6 +73,8 @@ Several were closed because the remaining work already had its own gap elsewhere
 | 2 (2026-12-22) | Synthetic OCO stops: after a partial target fill the old stop is cancelled, then one is submitted for the remaining quantity (never two resting); a failed cancel or submit is reported (`StopUnprotected`) and retried on later bars and trails; `reconcile` checks the bracket against the venue's open orders (new `SimExecutionPort::open_orders`), cancels orphan stops, adopts a stop whose ack was lost and flags one that vanished; typed `OcoError` | runtime 0031 | exec `923eef9`; runtime `a9d81c3`, `52724ac`, 2563133 | Any real broker; `Dispatcher` has no production caller, so only engine tests exercise it |
 | 3 (2026-12-22) | Fills recovered after a stream gap: built from the broker's trade book when it adds up (exact price and time; new `BrokerExecutor::fetch_trades`, Zerodha implemented), else derived and tagged `EventSource::ReconciledEstimate`; the order's algo id is carried (from live fills or `seed_algo_id`); a fill reported without a price no longer counts as seen, so a later price still books it. Review fixes: algo id kept by `seed_known`, no trade-book read for outside orders, stable trade order | exec 0019 | exec `30a59cf`, `24d9cc3`, `a794592`, `e0c4c9b`; runtime `7577090` (gap 0063) | Zerodha's trade-book endpoint against the real API; fees stay zero (journal books them, runtime 0058) |
 
+| 4 (2026-12-22) | Durable order state (runtime plan 0018): with a database, each REST idempotency key is claimed in `order_ledger` before submit, its outcome saved before the reply, and rows restored at boot (503 and nothing submitted if the store fails); the approval table is the only source of truth, so pending approvals survive a restart and are shared by replicas, and only the winner of the atomic decision submits; lazy expiry after `approval_ttl` (30 min) or at the IST day change; a retention task every 10 minutes prunes decided approvals, finished ledger and OMS rows older than 30 days and finished unfilled rows in memory; paper-gateway id maps bounded; operator state changes reach every replica through `trading_state_events` on the 5 s tick, deferred while a replica holds its own limit halt | runtime 0021, runtime plan 0018 | runtime `18a6633`, `4b0dfc2`, `0cbde80`, `813eaef`, `bb093ef`, `d4e5ac0`, `c92b5a2`, `8f3b61e`, `744648b`, `0fe8168` (gaps 0064, 0065) | Every PostgreSQL path (gap 0060, step 5); more than one real replica |
+
 Found and fixed on the way in step 1: the same REST order sent twice at once could be placed twice; a queued or waiting close could open a short once the position was gone; the order-to-trade cooldown lifted operator halts; an operator halt during a limit halt was ignored.
 
 ## 2. Component Specifications & Phases
@@ -85,8 +87,8 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 |---|---|---|---|---|
 | 1 | runtime 0062 | Leftovers of the finished daily-loss work (§1.4): a late fill after a crash, unknown-outcome exits blocking until restart, positions lagging the order book, broker reads per refused order, refusal logged for approved exits | M | |
 | 3 | runtime 0063 | Leftovers of the finished recovered-fill work (§1.4): seed the algo id after a restart, mark estimated fills in the event log and audit, trade book for brokers other than Zerodha | S | |
-| 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica. Plan: runtime plan 0018 (phases A–E), written 2026-12-22. Done: A (`order_ledger` table and store, runtime `18a6633`) and B (each REST idempotency key claimed in the store before submit, outcome saved before the reply, restored at boot, 503 if the store fails; runtime `4b0dfc2`, `0cbde80`, `813eaef`; known limits in plan 0018 §6; Postgres side not run, gap 0060) and C (with a database the approval table is the only source of truth, so pending approvals survive a restart and every replica sees them; only the caller that wins the atomic decision submits; lazy expiry after `approval_ttl` or at the IST day change; runtime `bb093ef`, `d4e5ac0`). Left: D retention and bounded gateway maps, E halts across replicas | L | |
-| 5 | runtime 0060 | Run every PostgreSQL path on a real server | M | operator provides a server |
+| 4 | runtime 0065 | Leftovers of the finished durable-order-state work (§1.4): filled rows kept in memory and lost after a restart past 30 days (needs a position aggregate), claimed key after a 503, approval consumed when the order is refused, non-atomic halt event append, concurrency tests | M | |
+| 5 | runtime 0060 | Run every PostgreSQL path on a real server (a throwaway local container, operator's choice 2026-12-22); include migrations 020 and 021 and the event commit-order check in runtime 0064 item 4 | M | |
 | 6 | risk 0011 | Private engine fields; only audited resume calls; migrate runtime, agent, ffi first | M | |
 | 7 | root 0027 | One broker session per key, fixed outgoing address, shared rate limits | L | |
 | 8 | runtime 0053, 0054, 0055 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders | L | 1–7, operator (§3) |
@@ -152,7 +154,7 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 |---|---|
 | runtime 0053 | Choose the broker, the credentials, the accounts and the opening cash |
 | runtime 0054 | Run the NSE price-band ingest and compare three symbols with the NSE page |
-| runtime 0060 | A PostgreSQL server to test against |
+| runtime 0060 | Step 5 runs it in a throwaway local container (operator's choice 2026-12-22); a shared server is still needed before deployment |
 | risk 0015 | Measure the latency tail on a host with isolated CPUs, or accept a different target |
 | root 0034 | The manual list: terminal behaviour, browser checks, long test suites on an idle machine |
 | root 0024 | Push, so that CI runs at all |
@@ -170,6 +172,7 @@ Not scheduled. Each stays open in its own index until someone asks for it.
 | market 0003 | Upstox, Fyers and Angel One feeds; build when one of them is the chosen broker |
 | market 0013, market 0014 | Cloud object storage and shared file schemas; needed for the first deployment outside one machine |
 | ledger 0028 | US, UK and Japan fees; nothing trades there |
+| runtime 0064 | Daily-loss and order-to-trade limits per replica; matters only with more than one replica, which the deployment plans (root 0022, 0023) bring. Item 4 is checked in step 5 |
 
 ## 5. Verification of this plan
 

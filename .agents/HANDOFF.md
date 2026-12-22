@@ -3,7 +3,11 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: durable approvals (2026-12-22)
+## Latest batch: durable order state done (2026-12-22)
+
+- Plan 0027 step 4 done: runtime plan 0018 phases D (retention task, bounded gateway maps, `c92b5a2`) and E (operator state across replicas through `trading_state_events`, `8f3b61e`; review fix `744648b`: remote changes wait while a replica holds its own limit halt). Gap 0021 and plan 0018 closed (`0fe8168`). Leftovers: runtime 0065 (now step 4) and 0064 (limits per replica, §4). PostgreSQL not run: step 5 next, in a throwaway local container (operator's choice).
+
+## Prior batch: durable approvals (2026-12-22)
 
 - Plan 0027 step 4, runtime plan 0018 phase C (`bb093ef`, review fixes `d4e5ac0`): with a database the `approval_queue` table is the only source of truth for approvals; pending items survive a restart and are shared by replicas; only the winner of the atomic decision submits; 503 on store failure; lazy expiry at `max(now - approval_ttl, IST day start)`. Postgres side not run (gap 0060). Next: phase D (retention, bounded gateway maps).
 
@@ -32,7 +36,7 @@ Date: 2026-12-22 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 4: `tantra-runtime` plan 0018 phases D (retention, gateway maps), E (halts across replicas). Steps 1 and 3 hold leftovers (runtime 0062, 0063).
+1. Plan 0027 step 5: `tantra-runtime` 0060, every PostgreSQL path, against a throwaway local postgres container (removed after). Steps 1, 3 and 4 hold leftovers (runtime 0062, 0063, 0065).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
