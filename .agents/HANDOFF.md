@@ -3,7 +3,11 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: durable order state done (2026-12-22)
+## Latest batch: PostgreSQL suite (2026-12-22)
+
+- Plan 0027 step 5 done (`tantra-runtime` 0060 closed): every persistence test runs on PostgreSQL through `scripts/test-postgres.sh` (throwaway podman container, removed after); 25 binaries / 136 tests green on PostgreSQL 17.12. Four kinds of dialect bug fixed, including a shared `CAST AS NUMERIC` that turned SQLite money into floats (reverted to a PostgreSQL-only cast). Open question for the operator (§3): keep both SQLite and PostgreSQL?
+
+## Prior batch: durable order state done (2026-12-22)
 
 - Plan 0027 step 4 done: runtime plan 0018 phases D (retention task, bounded gateway maps, `c92b5a2`) and E (operator state across replicas through `trading_state_events`, `8f3b61e`; review fix `744648b`: remote changes wait while a replica holds its own limit halt). Gap 0021 and plan 0018 closed (`0fe8168`). Leftovers: runtime 0065 (now step 4) and 0064 (limits per replica, §4). PostgreSQL not run: step 5 next, in a throwaway local container (operator's choice).
 
@@ -36,7 +40,7 @@ Date: 2026-12-22 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 5: `tantra-runtime` 0060, every PostgreSQL path, against a throwaway local postgres container (removed after). Steps 1, 3 and 4 hold leftovers (runtime 0062, 0063, 0065).
+1. Plan 0027 step 6: `tantra-risk` 0011 (private engine fields, only audited resume calls; migrate runtime, agent, ffi first). Steps 1, 3 and 4 hold leftovers (runtime 0062, 0063, 0065).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
