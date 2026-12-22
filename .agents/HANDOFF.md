@@ -3,10 +3,14 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: daily-loss limit (2026-12-22)
+## Latest batch: synthetic OCO stops (2026-12-22)
+
+- Plan 0027 step 2 done (`tantra-runtime` 0031 closed, `52724ac`): the synthetic-OCO driver re-arms its stop after a partial target fill (cancel, then submit), reports and retries a missing stop, and reconciles with the venue's open orders (provider `tantra-exec` `923eef9`). No production caller yet; no real broker exercised.
+
+## Prior batch: daily-loss limit (2026-12-22)
 
 - Plan 0027 step 1 done (`tantra-runtime` plan 0017, gap 0059 closed): the gate starts each IST day itself (`tantra-risk` `eddfc31`); live fills report realized losses to it and a restart rebuilds today's losses from the fill logs; after the limit trips, orders that only close held positions still pass (REST, live risk actor and account router, `tantra-exec` `RiskGatedExecutor`), checked against the broker in live trading. Operator and order-to-trade halts still block everything but cancels.
-- Leftovers: `tantra-runtime` 0062 (now step 1 of plan 0027). Server test binaries not run are listed in the runtime handoff.
+- Leftovers: `tantra-runtime` 0062 (now step 1 of plan 0027).
 
 ## Prior batch: backlog audit (2026-12-21)
 
@@ -16,7 +20,7 @@ Date: 2026-12-22 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 2: `tantra-runtime` 0031 (re-arm the stop after a partial target fill; reconcile an interrupted trail). Step 1 now holds the daily-loss leftovers (runtime 0062).
+1. Plan 0027 step 3: `tantra-exec` 0019 (recovered fills take price, fee and algo id from the broker's trade book). Step 1 still holds the daily-loss leftovers (runtime 0062).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing

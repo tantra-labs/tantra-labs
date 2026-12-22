@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-22): steps 0 and 1 are done (§1.4); step 1 now holds their leftovers, and step 2 is next. Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-22): steps 0, 1 and 2 are done (§1.4); step 1 now holds the daily-loss leftovers, and step 3 is next. Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -70,6 +70,7 @@ Several were closed because the remaining work already had its own gap elsewhere
 |---|---|---|---|---|
 | 0 (2026-12-21) | Exact quotes and trades: `QuoteTick` and `TradeTick` hold decimals; a one-sided quote is no longer averaged with zero (`wire::mark`); the f64 quote and trade conversions in the runtime are gone | market plan 0009; runtime 0024 in part (instrument data stays f64: market 0024, step 11) | market `394ef36`, `5378f08`; runtime `1d46dd5`; root `26c9262` | Runtime server test binaries changed only for the new types: `bar_pump`, `market_data`, `options_chain`, `portfolio_rebalance`, `portfolio_risk`, `portfolio_risk_series_http`, `portfolio_valuation`, `rest_backtest_l2`, `rest_backtest_l2_parquet`, `strategy_loop`, `ticks_tests` |
 | 1 (2026-12-22) | Daily-loss limit (runtime plan 0017): the gate starts each IST day itself and keeps halt causes; live fills report realized losses and a restart rebuilds today's losses from the fill logs; REST uses the server clock; after the limit trips, orders that only close held positions still pass on REST, in the live risk actor and account router (checked against the broker), and in `RiskGatedExecutor`; operator and order-to-trade halts still block everything but cancels (operator's decision) | risk 0009, runtime 0059, runtime plan 0017 | risk `eddfc31`, `3512910`; runtime `7e44fe7`, `baa4aef`, `a8fa3d6`, `c5471d3`; exec `3560a60`; root `ee8fec3`, `a9f23c8` | Runtime server test binaries `orders_gateway`, `dispatch`, `route_registry`, `malformed_bodies`, `profile`, `bar_ingest`, `bootstrap`, `chat_remaining_t7_tests`, `live_execution_serve`; any real broker |
+| 2 (2026-12-22) | Synthetic OCO stops: after a partial target fill the old stop is cancelled, then one is submitted for the remaining quantity (never two resting); a failed cancel or submit is reported (`StopUnprotected`) and retried on later bars and trails; `reconcile` checks the bracket against the venue's open orders (new `SimExecutionPort::open_orders`), cancels orphan stops, adopts a stop whose ack was lost and flags one that vanished; typed `OcoError` | runtime 0031 | exec `923eef9`; runtime `a9d81c3`, `52724ac`, 2563133 | Any real broker; `Dispatcher` has no production caller, so only engine tests exercise it |
 
 Found and fixed on the way in step 1: the same REST order sent twice at once could be placed twice; a queued or waiting close could open a short once the position was gone; the order-to-trade cooldown lifted operator halts; an operator halt during a limit halt was ignored.
 
@@ -82,7 +83,6 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
 | 1 | runtime 0062 | Leftovers of the finished daily-loss work (§1.4): a late fill after a crash, unknown-outcome exits blocking until restart, positions lagging the order book, broker reads per refused order, refusal logged for approved exits | M | |
-| 2 | runtime 0031 | Re-arm the stop after a partial target fill; reconcile an interrupted trail with the broker | M | |
 | 3 | exec 0019 | Recovered fills take price, fee and algo id from the broker's trade book | M | |
 | 4 | runtime 0021 | Order idempotency, approvals and execution maps survive a restart; bounded; halt seen by every replica | L | |
 | 5 | runtime 0060 | Run every PostgreSQL path on a real server | M | operator provides a server |
