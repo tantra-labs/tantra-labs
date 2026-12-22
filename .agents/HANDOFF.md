@@ -3,7 +3,11 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-22 · Workspace: `tantra-labs`
 
-## Latest batch: recovered fills from the trade book (2026-12-22)
+## Latest batch: durable idempotency keys (2026-12-22)
+
+- Plan 0027 step 4, runtime plan 0018 phases A and B (`18a6633`, `4b0dfc2`, `0cbde80`, `813eaef`): with `TANTRA_DATABASE_URL`, each REST idempotency key is claimed in `order_ledger` before the paper venue sees the order and its outcome is saved before the reply; rows are restored at boot; a store failure is a 503 with nothing submitted. Postgres side not run (gap 0060). Next: phase C (durable approvals).
+
+## Prior batch: recovered fills from the trade book (2026-12-22)
 
 - Plan 0027 step 3 done (`tantra-exec` 0019 closed, `24d9cc3`, review fixes `a794592`): fills missed by the live stream come from the broker's trade book (`fetch_trades`, Zerodha only) with exact price and time, else a derived fill tagged `ReconciledEstimate`; algo id carried; a priceless fill is no longer counted as seen. Leftovers: `tantra-runtime` 0063 (now step 3).
 
@@ -24,7 +28,7 @@ Date: 2026-12-22 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 4: `tantra-runtime` 0021 (order idempotency, approvals and execution maps survive a restart; size L, needs its own plan first). Steps 1 and 3 hold leftovers (runtime 0062, 0063).
+1. Plan 0027 step 4: `tantra-runtime` plan 0018 phases C (approvals), D (retention, gateway maps), E (halts across replicas). Steps 1 and 3 hold leftovers (runtime 0062, 0063).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
