@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-23): steps 0 to 6 are done (§1.4); steps 3 and 4 now hold their leftovers; step 6 leftovers (risk 0018) closed 2026-12-23; step 7 is deferred by the operator (plan 0028 drafted, §3 partly answered), step 1 leftovers (runtime 0062) closed 2026-12-23; the leftovers of steps 3 and 4 come next. Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-23): steps 0 to 6 and their leftovers are done (§1.4), except the leftovers of steps 3 and 4 (runtime 0063, 0065), which come next. Step 7 is deferred by the operator; plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
