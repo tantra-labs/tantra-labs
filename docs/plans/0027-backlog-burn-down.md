@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-23): steps 0 to 6 are done (§1.4); steps 1, 3, 4 and 6 now hold their leftovers; step 7 is next. Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-23): steps 0 to 6 are done (§1.4); steps 1, 3, 4 and 6 now hold their leftovers; step 7 is next (plan 0028 drafted, awaiting the operator's §3 decisions). Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -90,7 +90,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 | 3 | runtime 0063 | Leftovers of the finished recovered-fill work (§1.4): seed the algo id after a restart, mark estimated fills in the event log and audit, trade book for brokers other than Zerodha | S | |
 | 4 | runtime 0065 | Leftovers of the finished durable-order-state work (§1.4): filled rows kept in memory and lost after a restart past 30 days (needs a position aggregate), claimed key after a 503, approval consumed when the order is refused, non-atomic halt event append, concurrency tests | M | |
 | 6 | risk 0018 | Leftovers of the finished private-engine work (§1.4): scrip halts in snapshots, refusal records without a time, audited configuration setters, a test for resuming a scrip halt; found in review: `roll_session`/`roll_to` lift limit halts with no `StateChange`, `clear_market_circuit` is unaudited | S | |
-| 7 | root 0027 | One broker session per key, fixed outgoing address, shared rate limits | L | |
+| 7 | root 0027 (root plan 0028) | One broker session per key, fixed outgoing address, shared rate limits | L | |
 | 8 | runtime 0053, 0054, 0055 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders | L | 1–7, operator (§3) |
 
 ### Phase B — Exact numbers and one schema change

@@ -2,7 +2,7 @@
 
 **Status**: open (`tantra-adapters` `0014` & `0018` closed; Rust `SessionLease`, `EgressConfig`, supervised ticker, composition root & shared rate limits remain)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: deployment · **Severity**: high
-**Plan**: [0022](../plans/0022-future-deployment-architecture.md)
+**Plan**: [0028](../plans/0028-broker-session-gateway-and-static-egress.md), [0022](../plans/0022-future-deployment-architecture.md)
 
 ## What's stubbed or hardcoded
 
@@ -11,11 +11,11 @@ Today nothing owns the live session and no Rust outbound client can pin its sour
 
 - No singleton broker-session gateway or lease across processes: login in a second runtime replica, a Python
   adapter script or a rolling deploy evicts the live session; tokens are in memory.
-- The WS ticker gives up after 8 attempts with no supervisor (`tantra-exec` `ticker.rs:317-345`).
+- The WS ticker gives up after 8 attempts with no supervisor (`tantra-exec-zerodha` `ticker.rs:440-456` config, loop at `:501`).
 - The REST server only has `ExecGateway::default_sim()`; there is no live composition root.
 - Static egress: HTTP/WS clients in exec, market feeds, TUI/CLI reqwest clients and the agent LLM client have no
   bind-address or proxy option (`tantra-adapters` now supports `proxy_url`/`source_address` + locked `build_refresh()`).
-- Rate limiters (exec token buckets, risk order-rate limiter) are process-local; two processes sharing a key double the rate.
+- Rate limiters are process-local: the `RateLimitStore` port exists in `tantra-exec-core` (`ratelimit.rs`) but only `InMemoryRateLimitStore` implements it; a shared store is missing, and so is one for the risk order-rate limiter. Two processes sharing a key double the rate.
 
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
@@ -42,7 +42,7 @@ Today nothing owns the live session and no Rust outbound client can pin its sour
 3. `tantra-runtime`: single composition root (runtime 0026) wiring the real gateway; other processes call the
    gateway API or use market-data-only keys.
 4. `tantra-market`, `tantra-agent`, `tantra-ui`: consume `EgressConfig`. (~~`tantra-adapters` `proxy_url`/`source_address` & locked refresh~~ — **Done 2026-12-06 (`0aae3ad`)**.)
-5. Move rate-limit counters to the gateway (or a leased shared counter) so thresholds are config, never inferred.
+5. Add a shared `RateLimitStore` implementation (the port exists) behind the gateway or a leased shared counter so thresholds are config, never inferred.
 
 **Verification**: two-contender lease test; chaos reconnect test; loopback-proxy integration test asserting the
 source address; startup self-check negative test.

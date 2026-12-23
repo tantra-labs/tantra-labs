@@ -19,7 +19,7 @@ Date: 2026-12-23 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 7: root 0027 (one broker session per key, fixed outgoing address, shared rate limits; size L, needs its own plan first). Steps 1, 3, 4 and 6 hold leftovers (runtime 0062, 0063, 0065; risk 0018).
+1. Plan 0027 step 7: root 0027 (one broker session per key, fixed outgoing address, shared rate limits). Its plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md) is drafted; implementation waits for the operator's four §3 decisions (lease backend, market-data-only keys, first broker and egress path, renew-failure grace) and the market-to-exec dependency question in step C1. Steps 1, 3, 4 and 6 hold leftovers (runtime 0062, 0063, 0065; risk 0018).
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
