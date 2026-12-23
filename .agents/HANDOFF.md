@@ -19,7 +19,7 @@ Date: 2026-12-23 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 6 leftovers (risk 0018) closed 2026-12-23 (risk `2bd195e`, exec `d00c1bb`); next are the leftovers of steps 1, 3 and 4 (runtime 0062, 0063, 0065). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`). Open: renew-failure grace.
+1. Plan 0027 step 6 leftovers (risk 0018) closed 2026-12-23 (risk `2bd195e`, exec `d00c1bb`); runtime 0062 (step 1 leftovers) closed 2026-12-23 (runtime `b3ba905`, `2bc28cb`; risk `9b081b9`; exec `777fd95`); next are the leftovers of steps 3 and 4 (runtime 0063, 0065). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`). Open: renew-failure grace.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
