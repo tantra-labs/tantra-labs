@@ -6,7 +6,6 @@ Date: 2026-12-23 · Workspace: `tantra-labs`
 ## Latest batch: private risk-engine state (2026-12-23)
 
 - Plan 0027 step 6 done (`tantra-risk` 0011 closed, `13804f3`): engine fields are private; resume, reduce-only and registry changes exist only as audited `*_by(operator, now)` calls returning a `StateChange`. `PUT /trading-state` answers 409 `limit_halt_in_force` for `active`/`reducing` during a daily-loss or order-to-trade halt unless `override_limit_halt: true` (operator's decision, runtime `32a9ce7`). Python risk methods take `operator` and `ts_iso` (ffi `39f94b5`). Leftovers: risk 0018 (now step 6).
-- Not moved in the root: the `tantra-agent` and `tantra-ffi` pointers already lagged before this step; their commits `fb17ae5` and `39f94b5` sit on top of that older work.
 
 ## Earlier batches (2026-12-22)
 
