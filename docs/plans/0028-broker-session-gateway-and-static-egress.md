@@ -89,7 +89,7 @@ Size: **S** one repo and a few files, **M** several files or two repos. Phases f
 Answered by the operator on 2026-12-23. Step 7 of plan 0027 is deferred; this plan stays a draft until it is picked up again.
 
 1. **Lease backend: SQLite.** A lease row in the runtime's SQLite database (the same file as approvals and the order ledger), unless a hard requirement for PostgreSQL appears. Limit: SQLite coordinates processes on one host only; replicas on several machines (plan 0022) would need PostgreSQL or a Kubernetes `Lease`, which the `SessionLease` port leaves open.
-2. *Open*: market-data-only keys for other processes, or every process through the gateway. Trade-offs were given to the operator on 2026-12-23; waiting on the choice.
+2. **Every process through the gateway.** The runtime holds the only broker session; research scripts, Python adapters and other tools use its authenticated REST read routes. Separate market-data-only keys are recorded for later in [`docs/future/market-data-only-broker-keys.md`](../future/market-data-only-broker-keys.md) (build when research traffic eats the rate limit).
 3. **First broker: Dhan, read-only.** Market data, holdings, positions and order-book reads only; no order placement until the operator says so (no Dhan `BrokerExecutor` write path; order routes stay on the paper gateway). `tantra-market-dhan` already exists for feeds. The egress path (static-IP host or proxy) is still to be chosen before any order placement; reads may run from the current host.
 4. *Open*: grace period when renew fails. Proposed: no new orders at once, cancels allowed until the ttl ends.
 
