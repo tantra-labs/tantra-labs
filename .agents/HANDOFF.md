@@ -5,7 +5,7 @@ Date: 2026-12-23 · Workspace: `tantra-labs`
 
 ## Latest batch: private risk-engine state (2026-12-23)
 
-- Plan 0027 step 6 done (`tantra-risk` 0011 closed, `13804f3`): engine fields are private; resume, reduce-only and registry changes exist only as audited `*_by(operator, now)` calls returning a `StateChange`. `PUT /trading-state` answers 409 `limit_halt_in_force` for `active`/`reducing` during a daily-loss or order-to-trade halt unless `override_limit_halt: true` (operator's decision, runtime `32a9ce7`). Python risk methods take `operator` and `ts_iso` (ffi `39f94b5`). Leftovers: risk 0018 (now step 6).
+- Plan 0027 step 6 done (`tantra-risk` 0011 closed, `13804f3`): engine fields are private; resume, reduce-only and registry changes exist only as audited `*_by(operator, now)` calls returning a `StateChange`. `PUT /trading-state` answers 409 `limit_halt_in_force` for `active`/`reducing` during a daily-loss or order-to-trade halt unless `override_limit_halt: true` (operator's decision, runtime `32a9ce7`). Python risk methods take `operator` and `ts_iso` (ffi `39f94b5`). Leftovers closed 2026-12-23 (risk 0018).
 
 ## Earlier batches (2026-12-22)
 
@@ -19,7 +19,7 @@ Date: 2026-12-23 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 step 6 leftovers (risk 0018) in progress. Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided so far: lease in SQLite, first broker Dhan read-only. Open: market-data-only keys vs gateway, renew-failure grace.
+1. Plan 0027 step 6 leftovers (risk 0018) closed 2026-12-23 (risk `2bd195e`, exec `d00c1bb`); next are the leftovers of steps 1, 3 and 4 (runtime 0062, 0063, 0065). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided so far: lease in SQLite, first broker Dhan read-only. Open: market-data-only keys vs gateway, renew-failure grace.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
