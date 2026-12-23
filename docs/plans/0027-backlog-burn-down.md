@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-23): steps 0 to 6 are done (§1.4); steps 1, 3, 4 and 6 now hold their leftovers; step 7 is next (plan 0028 drafted, awaiting the operator's §3 decisions). Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-23): steps 0 to 6 are done (§1.4); steps 1, 3, 4 and 6 now hold their leftovers; step 7 is deferred by the operator (plan 0028 drafted, §3 partly answered); the step 6 leftovers (risk 0018) are next. Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -152,9 +152,9 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 
 | Item | What is needed |
 |---|---|
-| runtime 0053 | Choose the broker, the credentials, the accounts and the opening cash |
+| runtime 0053 | Broker chosen 2026-12-23: **Dhan, read-only** (no order placement yet; plan 0028 §3). Still needed: the credentials, the accounts and the opening cash |
 | runtime 0054 | Run the NSE price-band ingest and compare three symbols with the NSE page |
-| SQLite and PostgreSQL | Decide whether to keep both backends: every migration and store is written twice and the dialects drift (step 5 found four kinds of bug). Keeping both needs the PostgreSQL suite in CI (step 28); a single-machine product could drop PostgreSQL; replicas across machines need it (runtime 0064, root plans 0022, 0023) |
+| SQLite and PostgreSQL | **Operator, 2026-12-23: stay on SQLite unless a hard requirement for PostgreSQL appears.** Still open: whether to drop the PostgreSQL code. Background: keeping both backends means every migration and store is written twice and the dialects drift (step 5 found four kinds of bug). Keeping both needs the PostgreSQL suite in CI (step 28); a single-machine product could drop PostgreSQL; replicas across machines need it (runtime 0064, root plans 0022, 0023) |
 | risk 0015 | Measure the latency tail on a host with isolated CPUs, or accept a different target |
 | root 0034 | The manual list: terminal behaviour, browser checks, long test suites on an idle machine |
 | root 0024 | Push, so that CI runs at all |

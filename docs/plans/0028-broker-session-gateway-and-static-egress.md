@@ -86,10 +86,12 @@ Size: **S** one repo and a few files, **M** several files or two repos. Phases f
 
 ## 3. Decisions only the operator can make
 
-1. Lease backend: Postgres lease row (needs the PostgreSQL decision of plan 0027 §3 to keep PostgreSQL) or a Kubernetes `Lease` object (needs a cluster, no database), or both behind the port?
-2. Should other processes (research scripts, Python adapters, second replicas) get market-data-only keys, or must they call the gateway? Market-data-only keys need a second key per broker with its own registered IP.
-3. Which broker first, and which egress path: a static-IP VM with `bind_addr`, or a proxy with a registered address? This is also the broker choice of runtime 0053 and the registered IP list for B4.
-4. Grace period when renew fails: stop trading at once, or keep the open session for N seconds while only cancels pass? Proposed: N = 0 for new orders, cancels allowed until the ttl ends.
+Answered by the operator on 2026-12-23. Step 7 of plan 0027 is deferred; this plan stays a draft until it is picked up again.
+
+1. **Lease backend: SQLite.** A lease row in the runtime's SQLite database (the same file as approvals and the order ledger), unless a hard requirement for PostgreSQL appears. Limit: SQLite coordinates processes on one host only; replicas on several machines (plan 0022) would need PostgreSQL or a Kubernetes `Lease`, which the `SessionLease` port leaves open.
+2. *Open*: market-data-only keys for other processes, or every process through the gateway. Trade-offs were given to the operator on 2026-12-23; waiting on the choice.
+3. **First broker: Dhan, read-only.** Market data, holdings, positions and order-book reads only; no order placement until the operator says so (no Dhan `BrokerExecutor` write path; order routes stay on the paper gateway). `tantra-market-dhan` already exists for feeds. The egress path (static-IP host or proxy) is still to be chosen before any order placement; reads may run from the current host.
+4. *Open*: grace period when renew fails. Proposed: no new orders at once, cancels allowed until the ttl ends.
 
 ## 4. Out of scope
 
