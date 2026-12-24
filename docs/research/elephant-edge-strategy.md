@@ -488,3 +488,33 @@ An empirical audit and real NSE lakehouse ablation (`NIFTYBEES` 5m: 4,495 bars A
 3. **Observed Lakehouse Ablation (Net of NSE Costs):**
    - `NIFTYBEES 5m` (4,495 bars): Legacy `ZoneTouch` (`n=1,515`, `-0.049R`, PF `0.87`, Sharpe `-2.42`, MaxDD `81.51R`) & `RejectionWick` (`n=428`, `-0.070R`, PF `0.82`, Sharpe `-2.28`, MaxDD `32.58R`) → **V4 Footprint + Plus-2 + EMA50 Gate (`n=61`, `42.62%` WR, `+0.072R`, PF `1.16`, Annualized Sharpe `+0.96`, MaxDD `5.10R`)**.
    - `1D` NSE Equities (2020–2026): `INFY` (`+0.344R`, PF `1.80`, Sharpe `0.49`, MaxDD `4.23R`; Revisit-only `+0.493R`, PF `2.14`), `ICICIBANK` (`+0.158R`, PF `1.39`, MaxDD `5.06R`), `RELIANCE` (Revisit-only P&T `+0.264R`, PF `1.57`, Sharpe `0.42`, MaxDD `5.00R`), `SBIN` (`+0.081R`, PF `1.17`, MaxDD `6.09R`), `TCS` (`+0.069R`, PF `1.14`, MaxDD `3.99R`).
+
+---
+
+## 10. 2026-12-24 Multi-Instrument F&O Equities & Causal Past Option-Chain Backtest
+
+Evaluated across **8 options-enabled NSE equities** (`RELIANCE`, `HDFCBANK`, `ICICIBANK`, `INFY`, `TCS`, `SBIN`, `BAJFINANCE`, `AXISBANK`) over 58 calendar days of `5m`/`15m` bars (+ 7d `1m` anchors) paired with **45 trading days of real NSE UDiFF F&O Bhavcopy option chains** (`2026-10-19` to `2026-12-23`, strict `as_of_date < session_date` causal lookup, net of `4 bps` spread + Indian statutory costs):
+
+1. **Causal Past Option-Chain Integration (`tantra-market-compute` & `tantra-strategies`):**
+   - Added `DatedOptionChainSnapshot`, `SessionOptionContext`, and `OptionChainFilterConfig` (`LoopEvalRequest::option_chain_history`), plus `open_interest_change` / `gamma` on `LiveOptionStrikeQuote` (`options_events.rs`, `pipeline/types.rs`, `pipeline/zones.rs`, `pipeline/signals.rs`, `pipeline/kernel.rs`).
+   - Added `SimulatedContext.seed_options_history` (`tantra-strategies/sdk/context.py`) with causal `as_of <= bar.ts` lookup.
+   - `ZoneExtractor::extract_with_options` snaps `ElephantClub1m` / `ElephantZones` bands to top-2 Put/Call OI walls (`<= 1 * strike_step`) and emits `OI_CE_1`, `OI_PE_1`, and `MaxPain` levels; `ElephantFootprintSignalFilter::detect_signals_with_options` blocks breakouts into defending OI writing walls (`ΔOI >= 0` within `min_opposing_rr * 1R`), allows short-covering squeezes (`ΔOI < 0`), and filters revisits where nearby Put/Call writers are unwinding or local PCR contradicts direction.
+2. **Observed Portfolio Ablation (`5m`, 8 F&O Equities, Net of Costs):**
+   - Legacy `Zones+Touch` (`1,267` trades, `-0.2478R`, PF `0.53`, Sharpe `-6.27`, MaxDD `58.14R`) & `Zones+Wick` (`773` trades, `-0.2047R`, PF `0.57`, Sharpe `-4.56`).
+   - Baseline `FootprintV4` (`PartialAndTrail 1.5R/4R`): No OC (`253` trades, `45.8%` WR, `+0.0764R`, PF `1.23`, Sharpe `0.63`, IS `+0.096R` / OOS `-0.016R`) → **Past OC** (`178` trades, `47.8%` WR, `+0.1236R`, PF `1.39`, Sharpe `1.01`, MaxDD `9.28R`, IS `+0.099R` / OOS `+0.091R`).
+   - **Optimized `5m` Config (`disp=1.35×ATR`, `sl_buffer=0.50×ATR`, `min_opposing_rr=1.35`, `adx_min=22`, Revisit-only `p2=false`, `OuterSL_3R`, `horizon=24`):**
+     - Without OC: `200` trades, `50.0%` WR, `+0.2122R` (`+42.44R`), PF `1.49`, Sharpe `1.50`, MaxDD `11.36R`, IS `+0.237R` / OOS `+0.258R`.
+     - **With Past OC (`oc=true`)**: `127` trades, `54.3%` WR, **`+0.3725R`** (`+47.31R`), **PF `1.90`**, **Sharpe `1.99`**, **MaxDD `7.78R`**, IS `+0.343R` / OOS `+0.701R`.
+     - Top individual equities (`5m` Past OC): `SBIN` (`+1.063R`, `73.3%` WR, PF `4.37`, Sharpe `4.73`), `RELIANCE` (`+0.560R`, `64.3%` WR, PF `2.44`, Sharpe `3.81`), `AXISBANK` (`+0.497R`, `56.5%` WR, PF `1.97`, Sharpe `3.33`), `BAJFINANCE` (`+0.286R`, PF `1.51`, Sharpe `1.88`), `HDFCBANK` (`+0.301R`, PF `1.55`, Sharpe `1.07`), `TCS` (`+0.233R`, PF `1.36`, Sharpe `0.93`).
+
+---
+
+## 11. 2026-12-24 Strategy Builder Unification & EE-Club-v2.0 Reconstruction
+
+1. **Unified Strategy Builder & Non-F&O Support (`tantra-runtime` & `tantra-ui-web`):**
+   - Added selectable filter & chain parameters to `StrategyLoopRequest` (`enable_plus_two_breakouts`, `trend_adx_min` `0..=60`, `min_opposing_rr` `0..=10`, `use_option_chain`), regenerating `schema/openapi.v2.json` and `src/lib/api-schema.d.ts` (contract verified across `tantra-agent-mcp` & `tantra-ui-web`).
+   - Added `load_historical_chain_snapshots` in `tantra-runtime-server`: returns empty `Vec` gracefully when an instrument has no option-chain history, allowing cash equities, ETFs, commodities, and forex to run `ElephantFootprintExtractor` / `ElephantClub1m` cleanly (verified via `elephant_edge_v4_works_on_instruments_without_option_chain`).
+   - Exposed all Elephant Edge / Club modes (`elephant_edge_v4`, `elephant_club_pdhl`, `elephant_club_ore`, `elephant_club_percentile`, `elephant_edge_v3_zones`), `1m` timeframe support, Plus-2/ADX/R:R/`use_option_chain` parameters, non-F&O fallback notice, and `Stop Px`/`Target Px` columns under one `elephant_edge` Strategy Builder entry.
+2. **Modular EE-Club-v2.0 Reconstruction & Pine v5 Suite (`tantra_strategies/ee_club_v2/`):**
+   - Implemented the 8-module confirmed-bar `Decimal`-only engine: M1 `ee2_context.py` (IST `09:15–15:30`, `09:16` anchor `O`, daily `LOW`/`NORM`/`HIGH` volatility regime), M2 `ee2_zones.py` (causal trailing `N=120` per-minute percentile bands, `round(O,50)` strikes, PD OHLC), M3 `ee2_midline.py` (5 selectable Blue Line variants `A–E`), M4 `ee2_validate.py` (`engulfing`/`wick`/`body`/`any` + volume + momentum), M5 `ee2_bias.py` (`BULL`/`BEAR`/`NEUT` + confidence), M6 `ee2_signals.py` (`S1–S5`, `S5` off by default, `F1–F9` gates + optional `F10` first-candle in-zone bias toggle, conflict suppression, precedence, partial/trail/time/session-close FSM), M7 `ee2_risk.py`, and M8 `ee2_alerts.py`.
+   - Added reproducible `120/20` walk-forward + sensitivity grid + bootstrap 95% CI + Deflated Sharpe harness (`ee2_backtest.py`), non-repainting Pine Script v5 strategy (`ee_club_v2.pine`), methodology & ambiguity register (`docs/METHODOLOGY.md`), `README.md`, and `15/15` unit/truth-table tests (`pytest -v tests/strategies/test_ee_club_v2.py`).

@@ -3,42 +3,15 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-24 · Workspace: `tantra-labs`
 
-## Latest batch: Elephant-Club 1m-Anchor Chart Modes & Reverse-Engineering Fitter (2026-12-24)
+## Latest batch: Elephant Edge v4, EE-Club v2, bars download (2026-12-24)
 
-- Added 1m-anchored Elephant-Club zone modes (`club_1m_ore`, `club_1m_percentile`, `club_1m_pdhl`) with `requireFirst1mClose` + `PDH`/`PDL`/`PDC` support alongside `footprint_v4` (`tantra-ui-web`: `elephant-edge-overlay.ts`, `overlay-scene.ts`, `chart-indicators.ts`, `ChartCanvas.tsx` live `1m` anchor fetch on `5m`/`15m`/`1H`, `369/369` node tests, `tsc`, `eslint`, `next build` green).
-- Added pure-Python reverse-engineering fitter `scripts/reverse_engineer_elephant_club.py` (`--template`, `--input`, `--self-test`, `ruff` + `mypy --strict` green) to fit exact closed-source Elephant-Club TradingView zone bounds from 3–5 session observations.
+- Elephant Edge v4 and Club 1m zones with causal option-chain history: market `f567f25`, runtime `4e6a13f`, strategies `27f0a01`, docs `f6f4aea`; results in `docs/research/elephant-edge-strategy.md` §9–10; fitter `scripts/reverse_engineer_elephant_club.py`. EE-Club v2 package (Decimal-only, Pine, tests): strategies `0fa3b6f`.
+- `POST /bars/download` is a bounded stopgap over a yfinance subprocess (runtime `04dcc1d`, gap 0067); the real source is tantra-data plan 0013 (Nifty 100 + Midcap 150, Dhan 5-minute bars; plan 0027 step 37). The lakehouse has 5-minute bars for only NIFTYBEES, INFY and RELIANCE.
+- Known failing tests (plan 0027 step 38): market 0025 (`chart_patterns_causal` proptest seed, `PatternAnalyzer` repaint) and runtime 0068 (`strategy_loop` metrics test finds no trades since the v4 extractor).
 
-## Prior batch: schema v22 (2026-12-24)
+## Prior batches (2026-12-21 to 2026-12-24)
 
-- Plan 0027 step 9 done (core plan 0008, closed): `TaxLot.cost_basis: Money`, typed `Decision::PlaceOrder` (`instrument: InstrumentId`, checked `AlgoId`; legacy `symbol` reads as NSE), `CommodityClass` on `FeeEstimateRequest`. Core `5d0336f` freezes v22; every consumer migrated (commits: plan 0027 §1.4). Model prompt asks for `instrument "EXCHANGE:SYMBOL"`.
-
-## Prior batch: Elephant Edge v4 Footprint & Regime Upgrade (2026-12-24)
-
-- Deep research + forensic audit diagnosed why Elephant Edge stalled around Sharpe ~0.55 (AlgoBing asymmetric percentile bands vs. Elephant Club Base+Explosive Supply/Demand + Plus-2 breakouts, overlapping positions, doji leakage, unannualized t-stat Sharpe, and Python `OI×Gamma`/signed-excursion bugs).
-- **Modified across repos**:
-  - `tantra-market`: Added `IndicatorSpec::Adx`, `ElephantFootprintExtractor`, `ElephantFootprintSignalFilter` (first-touch revisit + exact Plus-2 breakout + EMA/ADX/RSI regime gate + opposing R:R filter), doji-safe `RejectionWickFilter`, non-overlapping `OuterBufferStopPolicy` + directional `PartialAndTrail`, annualized daily-equity Sharpe, and live OI-wall snapping in `StrategyLoopKernel` (`pipeline_unit`, `elephant_zones_unit`, `make prod` green).
-  - `tantra-strategies`: Added `ElephantFootprintExtractor` (`sdk/primitives.py`), upgraded `ElephantEdgeStrategy` (20-session window, EMA trend gate, exact Plus-2 extreme breaks, opposing R:R filter, `OI×Gamma` GEX, MTD mid-month stretch, signed-excursion stagnation/trailing stops; `ruff`, `mypy --strict`, full `pytest` green).
-  - `tantra-runtime`: Wired `ElephantFootprintExtractor`/`ElephantFootprintSignalFilter`, intraday minute-bar loading, and non-overlapping stops in `strategy_loop.rs` / `strategy_runner.rs` (`cargo fmt --check` clean; build blocked by pre-existing `tantra-core` v22 `AlgoId` migration mismatch in `tantra-exec-core/src/executor.rs:596`).
-  - `docs/research/elephant-edge-strategy.md`: Added §9 empirical NSE lakehouse ablation (`NIFTYBEES 5m` Sharpe `-2.42 -> +0.96`, MaxDD `81.51R -> 5.10R`).
-  - `tantra-ui-web`: Fixed Screener Technicals `PivotLevelsBar` (`technicals.ts`); renamed `EE 3.0 Zones` -> `EE v4 Zones` and wired `ChartCanvas` + `overlay-scene.ts` to per-session `computeElephantFootprintOverlay` (`S1–S3` / `R1–R3`, non-overlapping, no cross-day carry-forward); added automatic missing time-series download trigger, notification, and continuous polling (`bars-autoload.ts`); kept all 16 Research internal study tabs always visible and moved `Given Symbol` to the top header bar next to `Asset Universe` in `ExperimentalAnalysisTab` (`tsc`, `eslint`, `368/368` node tests, `next build` green).
-
-## Prior batch: unsubmitted order claims (2026-12-24)
-
-- Runtime 0066 closed (`fd43717`): `order_ledger.submitted` (migration 026) is false until the first save; a retry inside a 2-minute lease gets 409 `claim_unconfirmed`, after it the abandoned claim is taken over and placed once. Live-venue broker lookup before re-placing: runtime 0053.
-
-## Prior batch: private risk-engine state (2026-12-23)
-
-- Plan 0027 step 6 done (`tantra-risk` 0011 closed, `13804f3`): engine fields are private; resume, reduce-only and registry changes exist only as audited `*_by(operator, now)` calls returning a `StateChange`. `PUT /trading-state` answers 409 `limit_halt_in_force` for `active`/`reducing` during a daily-loss or order-to-trade halt unless `override_limit_halt: true` (operator's decision, runtime `32a9ce7`). Python risk methods take `operator` and `ts_iso` (ffi `39f94b5`). Leftovers closed 2026-12-23 (risk 0018).
-
-## Earlier batches (2026-12-22)
-
-- Steps 1–5 of plan 0027: daily-loss limit, synthetic OCO stops, recovered fills, durable order state, PostgreSQL suite. Details and commits: plan 0027 §1.4. Open operator question (§3): keep both SQLite and PostgreSQL?
-
-## Prior batch: backlog audit (2026-12-21)
-
-- Every open gap and plan was compared with the code. 19 gaps and 13 plans were closed, merged or retired; five new gaps filed. `python3 scripts/check_backlog.py` must say OK: it compares the open documents with plan 0027 and with each index.
-- **Safety finding** (fixed 2026-12-22): the daily-loss limit could not trip and daily risk counters never reset (`tantra-runtime` 0059, provider `tantra-risk` 0009).
-- Plans `0000` and `0021` are replaced by `0027`. Full text of the removed documents: git `197c9d4`.
+- Plan 0027 steps 0–6 and 9, the ledger part of step 10 (ledger 0021, `c19ae7e`), private risk-engine state (risk 0011), unsubmitted order claim lease (runtime 0066). Commits: plan 0027 §1.4. `python3 scripts/check_backlog.py` must say OK.
 
 ## Immediate next step
 
