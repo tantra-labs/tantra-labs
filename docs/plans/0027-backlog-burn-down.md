@@ -96,7 +96,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 10 | runtime 0058, core plan 0009 | Use v22: risk keyed by algo id (done 2026-12-24, risk `f96fa95`); runtime adjusts lots for demergers (ledger part done, §1.4); schema v23 puts the product on orders and fills so holdings are booked by product (operator, 2026-12-24) | L | 9 |
+| 10 | runtime 0058, core plan 0009 | Use v22: risk keyed by algo id (done 2026-12-24, risk `f96fa95`); runtime adjusts lots for demergers (ledger part done, §1.4); schema v23 puts the product on orders and fills so holdings are booked by product (operator, 2026-12-24; core plan phases 1–4 done, runtime `98144c5`, ledger `0825e33`: product on REST orders, stored orders and fills, holdings booked by product, corporate actions applied to the actor's lots once; left: phase 5 literals in agent, ffi, ui, then the full suites) | L | 9 |
 | 11 | market 0024, runtime 0024 | Exact lot size, tick size and strike; remove the last f64 conversions | M | |
 | 12 | ledger 0018, ledger 0020 | Journal legs in `Money`, one transaction type; required entry date | M | 9 |
 | 13 | ledger 0019 | Store the order-book snapshot and restore from it | M | 4 |

@@ -17,7 +17,7 @@ Date: 2026-12-24 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 steps 0–6 and 9 are closed, and the ledger part of step 10 (ledger 0021, exact demerger and flooring basis: ledger `c19ae7e`) (records: plan 0027 §1.4). Next: rest of step 10 (risk 0012 re-key on `AlgoId`, a public API change used by exec, runtime, ffi and agent; runtime 0058 demerger caller and holding product type). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
+1. Plan 0027 steps 0–6 and 9 are closed, and the ledger part of step 10 (ledger 0021, exact demerger and flooring basis: ledger `c19ae7e`) (records: plan 0027 §1.4). Next: rest of step 10 (risk 0012 re-key on `AlgoId`, a public API change used by exec, runtime, ffi and agent; runtime 0058 demerger caller and holding product type: done 2026-12-24, runtime `98144c5`, ledger `0825e33`; left: core plan 0009 phase 5 literals in agent, ffi, ui, then the full suites). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
