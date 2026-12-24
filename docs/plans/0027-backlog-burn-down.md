@@ -93,7 +93,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 9 | core 0017, core 0018, market 0019 | Schema v22 in one change: total cost basis on tax lots, typed instrument and algo id in `PlaceOrder`, commodity class in fee requests | L | 6 |
+| 9 | core 0017, core 0018, market 0019 (core plan 0008) | Schema v22 in one change: total cost basis on tax lots, typed instrument and algo id in `PlaceOrder`, commodity class in fee requests | L | 6 |
 | 10 | risk 0012, ledger 0021, runtime 0058 | Use v22: risk keyed by algo id, exact basis in splits and demergers, product type of holdings | M | 9 |
 | 11 | market 0024, runtime 0024 | Exact lot size, tick size and strike; remove the last f64 conversions | M | |
 | 12 | ledger 0018, ledger 0020 | Journal legs in `Money`, one transaction type; required entry date | M | 9 |
