@@ -3,7 +3,11 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-24 · Workspace: `tantra-labs`
 
-## Latest batch: Elephant Edge v4 Footprint & Regime Upgrade (2026-12-24)
+## Latest batch: schema v22 (2026-12-24)
+
+- Plan 0027 step 9 done (core plan 0008, closed): `TaxLot.cost_basis: Money`, typed `Decision::PlaceOrder` (`instrument: InstrumentId`, checked `AlgoId`; legacy `symbol` reads as NSE), `CommodityClass` on `FeeEstimateRequest`. Core `5d0336f` freezes v22; every consumer migrated (commits: plan 0027 §1.4). Model prompt asks for `instrument "EXCHANGE:SYMBOL"`.
+
+## Prior batch: Elephant Edge v4 Footprint & Regime Upgrade (2026-12-24)
 
 - Deep research + forensic audit diagnosed why Elephant Edge stalled around Sharpe ~0.55 (AlgoBing asymmetric percentile bands vs. Elephant Club Base+Explosive Supply/Demand + Plus-2 breakouts, overlapping positions, doji leakage, unannualized t-stat Sharpe, and Python `OI×Gamma`/signed-excursion bugs).
 - **Modified across repos**:
@@ -33,7 +37,7 @@ Date: 2026-12-24 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 steps 0–6 and every leftover are closed (records: plan 0027 §1.4; runtime 0066 closed 2026-12-24, `fd43717`). Next: step 9 (schema v22: core 0017, core 0018, market 0019). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
+1. Plan 0027 steps 0–6 and 9 are closed (records: plan 0027 §1.4). Next: step 10 (use v22: risk 0012 re-key on `AlgoId`, ledger 0021 exact demerger basis and cash-in-lieu, runtime 0058). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
