@@ -473,3 +473,18 @@ plot(bear_5r, title="Bear 5R Target", color=color.blue,   style=plot.style_circl
 6. **Cluster-map:** mark all levels that coincide; score 0–4 (applying the mid-month reversal boost/penalty if inside the 14th–16th window).
 7. **Execute:** Trade only at score ≥ 3 levels with a clean reaction candle + volume (+ Plus-Two confirmation on breakouts), first-touch preference, inside the entry window (09:20–14:30).
 8. **Manage Risk:** Anchor SL beyond the zone cluster ($1R$); book partial at $3R$, trail runner for $4R\text{--}5R$ on short-gamma/squeeze or confirmed mid-month reversal setups; exit after 6 stagnant candles; square off by 15:10 IST.
+
+---
+
+## 9. 2026-12-24 Empirical Audit & v4 Upgrade Findings
+
+An empirical audit and real NSE lakehouse ablation (`NIFTYBEES` 5m: 4,495 bars Aug–Nov 2026; 7 NSE 1D equities: 1,679 bars each, Jan 2020–Oct 2026, net of spread & statutory costs) identified why the earlier v3 percentile-band implementation stalled around Sharpe `<= 0.55`:
+
+1. **Lineage & Zone-Model Mismatch:** Earlier v3 relied on AlgoBing-style static session-open percentile bands (`25/35` support vs `63/74` resistance applied to one-sided excursions `(open - low)` / `(high - open)`), causing `S1` to be breached on ~75% of sessions. By contrast, Elephant Club's actual core is **Base + Explosive institutional Supply/Demand footprints** paired with **first-touch revisits** and **exact Plus-2 breakouts** (`bar[t+1..t+2]` breaking the breakout bar's high/low).
+2. **Resolved Code & Math Defects:**
+   - **Rust study-loop pipeline (`tantra-market-compute/src/finance/studies/pipeline/`):** Added `IndicatorSpec::Adx`, `ElephantFootprintExtractor` (Base 1–3 bars + `1.35× ATR` displacement + FVG + mitigation end-index + 4S/4R cap), `ElephantFootprintSignalFilter` (first-touch consumption, EMA(20)/EMA(50)/ADX/RSI regime gating, exact Plus-2 breakout trigger, `>= 1.35×` opposing-zone R:R filter), doji-filtering in `RejectionWickFilter`, non-overlapping single-position simulation + directional stagnation/trailing in `OuterBufferStopPolicy`, true **annualized daily-equity Sharpe** (`mean_daily / std_daily × √252`), and live option-chain OI wall snapping in `StrategyLoopKernel`.
+   - **Python strategy (`tantra-strategies`):** Added `ElephantFootprintExtractor` (`sdk/primitives.py`) and updated `ElephantEdgeStrategy` (`strategies/elephant_edge.py`) with 20-session rolling cap, optional symmetric percentiles, EMA(20)/EMA(50)/RSI trend gating, exact Plus-2 extreme breakouts, opposing-zone R:R filtering, weighted `OI × Gamma` GEX/flip/walls, consistent ΔOI scoring, true MTD mid-month stretch tracking, and signed excursion in 6-bar stagnation and trailing stop activation.
+   - **Runtime wiring (`tantra-runtime`):** Updated `build_strategy_pipeline` and `RuntimeStrategyRunner` to use `ElephantFootprintExtractor` + `ElephantFootprintSignalFilter`, intraday minute-bar loading (`timeframe_minutes`), and non-overlapping `OuterBufferStopPolicy`.
+3. **Observed Lakehouse Ablation (Net of NSE Costs):**
+   - `NIFTYBEES 5m` (4,495 bars): Legacy `ZoneTouch` (`n=1,515`, `-0.049R`, PF `0.87`, Sharpe `-2.42`, MaxDD `81.51R`) & `RejectionWick` (`n=428`, `-0.070R`, PF `0.82`, Sharpe `-2.28`, MaxDD `32.58R`) → **V4 Footprint + Plus-2 + EMA50 Gate (`n=61`, `42.62%` WR, `+0.072R`, PF `1.16`, Annualized Sharpe `+0.96`, MaxDD `5.10R`)**.
+   - `1D` NSE Equities (2020–2026): `INFY` (`+0.344R`, PF `1.80`, Sharpe `0.49`, MaxDD `4.23R`; Revisit-only `+0.493R`, PF `2.14`), `ICICIBANK` (`+0.158R`, PF `1.39`, MaxDD `5.06R`), `RELIANCE` (Revisit-only P&T `+0.264R`, PF `1.57`, Sharpe `0.42`, MaxDD `5.00R`), `SBIN` (`+0.081R`, PF `1.17`, MaxDD `6.09R`), `TCS` (`+0.069R`, PF `1.14`, MaxDD `3.99R`).

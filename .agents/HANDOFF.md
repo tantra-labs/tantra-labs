@@ -3,7 +3,17 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-24 · Workspace: `tantra-labs`
 
-## Latest batch: unsubmitted order claims (2026-12-24)
+## Latest batch: Elephant Edge v4 Footprint & Regime Upgrade (2026-12-24)
+
+- Deep research + forensic audit diagnosed why Elephant Edge stalled around Sharpe ~0.55 (AlgoBing asymmetric percentile bands vs. Elephant Club Base+Explosive Supply/Demand + Plus-2 breakouts, overlapping positions, doji leakage, unannualized t-stat Sharpe, and Python `OI×Gamma`/signed-excursion bugs).
+- **Modified across repos**:
+  - `tantra-market`: Added `IndicatorSpec::Adx`, `ElephantFootprintExtractor`, `ElephantFootprintSignalFilter` (first-touch revisit + exact Plus-2 breakout + EMA/ADX/RSI regime gate + opposing R:R filter), doji-safe `RejectionWickFilter`, non-overlapping `OuterBufferStopPolicy` + directional `PartialAndTrail`, annualized daily-equity Sharpe, and live OI-wall snapping in `StrategyLoopKernel` (`pipeline_unit`, `elephant_zones_unit`, `make prod` green).
+  - `tantra-strategies`: Added `ElephantFootprintExtractor` (`sdk/primitives.py`), upgraded `ElephantEdgeStrategy` (20-session window, EMA trend gate, exact Plus-2 extreme breaks, opposing R:R filter, `OI×Gamma` GEX, MTD mid-month stretch, signed-excursion stagnation/trailing stops; `ruff`, `mypy --strict`, full `pytest` green).
+  - `tantra-runtime`: Wired `ElephantFootprintExtractor`/`ElephantFootprintSignalFilter`, intraday minute-bar loading, and non-overlapping stops in `strategy_loop.rs` / `strategy_runner.rs` (`cargo fmt --check` clean; build blocked by pre-existing `tantra-core` v22 `AlgoId` migration mismatch in `tantra-exec-core/src/executor.rs:596`).
+  - `docs/research/elephant-edge-strategy.md`: Added §9 empirical NSE lakehouse ablation (`NIFTYBEES 5m` Sharpe `-2.42 -> +0.96`, MaxDD `81.51R -> 5.10R`).
+  - `tantra-ui-web`: Fixed Screener Technicals `PivotLevelsBar` (`technicals.ts`); renamed `EE 3.0 Zones` -> `EE v4 Zones` and wired `ChartCanvas` + `overlay-scene.ts` to per-session `computeElephantFootprintOverlay` (`S1–S3` / `R1–R3`, non-overlapping, no cross-day carry-forward); added automatic missing time-series download trigger, notification, and continuous polling (`bars-autoload.ts`); kept all 16 Research internal study tabs always visible and moved `Given Symbol` to the top header bar next to `Asset Universe` in `ExperimentalAnalysisTab` (`tsc`, `eslint`, `368/368` node tests, `next build` green).
+
+## Prior batch: unsubmitted order claims (2026-12-24)
 
 - Runtime 0066 closed (`fd43717`): `order_ledger.submitted` (migration 026) is false until the first save; a retry inside a 2-minute lease gets 409 `claim_unconfirmed`, after it the abandoned claim is taken over and placed once. Live-venue broker lookup before re-placing: runtime 0053.
 
