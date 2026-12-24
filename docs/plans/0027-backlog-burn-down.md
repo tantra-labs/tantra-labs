@@ -95,7 +95,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 10 | risk 0012, runtime 0058, core plan 0009 | Use v22: risk keyed by algo id; runtime adjusts lots for demergers (ledger part done, §1.4); schema v23 puts the product on orders and fills so holdings are booked by product (operator, 2026-12-24) | L | 9 |
+| 10 | runtime 0058, core plan 0009 | Use v22: risk keyed by algo id (done 2026-12-24, risk `f96fa95`); runtime adjusts lots for demergers (ledger part done, §1.4); schema v23 puts the product on orders and fills so holdings are booked by product (operator, 2026-12-24) | L | 9 |
 | 11 | market 0024, runtime 0024 | Exact lot size, tick size and strike; remove the last f64 conversions | M | |
 | 12 | ledger 0018, ledger 0020 | Journal legs in `Money`, one transaction type; required entry date | M | 9 |
 | 13 | ledger 0019 | Store the order-book snapshot and restore from it | M | 4 |
@@ -144,7 +144,7 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 | 34 | root plan 0008; runtime plan 0006, agent plan 0014, ffi plan 0004, strategies plan 0003, market plan 0002 | Trade planner served to chat, MCP, Python and backtests. The planner and trade manager exist; the wiring does not. | L | 2 |
 | 35 | root plan 0010; runtime plan 0007, agent plan 0013, ui-web plan 0014 | Group screener alerts. The agent tools exist; the runtime engine does not. | L | 33 |
 | 36 | ui 0009, ui 0011, ui 0012, runtime 0043, runtime plan 0015 | Resize and paste in the TUI, run manifest strategies, wasm `marginRequired`, stored lots and orders, web order blotter | M | |
-| 37 | data plan 0013, data 0038, 0039, 0040, 0041, runtime 0067 | Nifty 100 and Midcap 150 membership, daily catch-up, 5-minute bars from Dhan for all 250; then `POST /bars/download` uses it instead of yfinance (phase 1 done 2026-12-24; phase 2 blocked by data 0038) | M | Dhan credentials (§3) for the 5-minute part |
+| 37 | data plan 0013, data 0039, 0040, 0041, runtime 0067 | Nifty 100 and Midcap 150 membership, daily catch-up, 5-minute bars from Dhan for all 250; then `POST /bars/download` uses it instead of yfinance (phases 1 and 2 done 2026-12-24: daily bars to 2026-12-24 in the lakehouse, data `bd12431`) | M | Dhan credentials (§3) for the 5-minute part |
 | 38 | market 0025, runtime 0068 | Failing tests from the Elephant Edge work: `PatternAnalyzer` drops a confirmed breakout once later bars arrive (saved proptest seed); strategy-runner metrics test finds no trades with the v4 extractor | S | |
 
 ### Phase G — DDD strategy composition, loose coupling & `Mammoth-Footprint`
