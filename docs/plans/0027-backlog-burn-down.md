@@ -144,7 +144,7 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 | 34 | root plan 0008; runtime plan 0006, agent plan 0014, ffi plan 0004, strategies plan 0003, market plan 0002 | Trade planner served to chat, MCP, Python and backtests. The planner and trade manager exist; the wiring does not. | L | 2 |
 | 35 | root plan 0010; runtime plan 0007, agent plan 0013, ui-web plan 0014 | Group screener alerts. The agent tools exist; the runtime engine does not. | L | 33 |
 | 36 | ui 0009, ui 0011, ui 0012, runtime 0043, runtime plan 0015 | Resize and paste in the TUI, run manifest strategies, wasm `marginRequired`, stored lots and orders, web order blotter | M | |
-| 37 | data plan 0013, data 0040, 0041, runtime 0067 | Nifty 100 and Midcap 150 membership, daily catch-up, 5-minute bars from Dhan for all 250; then `POST /bars/download` uses it instead of yfinance (phases 1 and 2 done 2026-12-24: daily bars to 2026-12-24 in the lakehouse, data `bd12431`; the membership-overwrite gap closed 2026-12-24, data `281379a`: membership runs merge into the previous snapshot, 2026-12-24 holds all four indices) | M | Dhan credentials (§3) for the 5-minute part |
+| 37 | data plan 0013, runtime 0067 | Nifty 100 and Midcap 150 membership, daily catch-up, 5-minute bars from Dhan for all 250; then `POST /bars/download` uses it instead of yfinance (phases 1 and 2 done 2026-12-24: daily bars to 2026-12-24 in the lakehouse, data `bd12431`; the membership-overwrite gap closed 2026-12-24, data `281379a`: membership runs merge into the previous snapshot, 2026-12-24 holds all four indices; `tantra-ingest` passes `--root` on, data `2d813e7`; compaction labels `asset_class=equity`, market `ddab9a4`, data `d0f4a19`, and the 124 `EQ` entries are dropped from `main`. Phases 1–2 and their gaps are done; phase 3 waits on the Dhan credentials) | M | Dhan credentials (§3) for the 5-minute part |
 | 38 | market 0025, runtime 0068 | Failing tests from the Elephant Edge work: `PatternAnalyzer` drops a confirmed breakout once later bars arrive (saved proptest seed); strategy-runner metrics test finds no trades with the v4 extractor | S | |
 
 ### Phase G — DDD strategy composition, loose coupling & `Mammoth-Footprint`
@@ -155,6 +155,15 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 | 40 | market 0026 | Reusable L2 `Mammoth-Footprint` domain primitives (`DynamicEqEngine`, `SeparatedZoneBuilder` with `min_sep` & `p75–p90` sweep-resilient bounds, 4-pattern `Doji`/`Pinbar`/`Engulfing`/`Slash` classifier, `SweepShieldStopPolicy`, Research Tab causal ports) | M | 39 |
 | 41 | runtime 0069 | Loose-coupled `PositionIntent -> PositionSizingActor -> RiskActor` trait wiring, `SweepShield` underlying-close invalidation, `E1/E2` + `3R/5R/7R` partial scaling, and `StrategyLoop` API schema | L | 39, 40 |
 | 42 | strategies 0022 | Protocol-driven Python SDK composition (`ZoneBuilderPort`, `EquilibriumLinePort`, `CandleClassifierPort`, `StopPolicyPort` + `plan_trade` / `PortfolioPort`) plus `MammothFootprintStrategy` & `catalog_steps/signal/mammoth_footprint` | M | 39, 40 |
+
+### Phase H — Pine-ergonomic chart visuals (`barcolor`, `bgcolor`, `fill`, plot styles) & Python visual/series DSL
+
+| Step | Gap or plan | Work | Size | Needs |
+|---|---|---|---|---|
+| 43 | ui 0017 | Additive `OverlayScene` visual primitives (`bar_colors`, `bg_spans`, `fills`, `ChartSeries` plot styles/colors/`pane_id`, marker shape/location/text, `tables`, validated `ColorSpec`) + `scene_projector` / TUI ANSI support | M | |
+| 44 | runtime 0070 | `OverlaySceneDto` wire parity with `ui 0017`, bounded caps & color validation, and OpenAPI v2 + client codegen regeneration | M | 43 |
+| 45 | ui-web 0095 | Extend `parseOverlayScene()` and wire `bar_colors`, `bg_spans`, `fills`, plot styles, multi-pane `pane_id`, shapes/labels, and HUD `tables` into `openalgo-charts` via `tantra-bridge.js` (with clean bar-color restore on clear) | M | 43, 44 |
+| 46 | strategies plan 0008 | Pine-ergonomic Python visual & causal series DSL (`sdk/scene.py` wire parity, causal `Decimal` `Series[T]` + `ta` + HTF cursor, fluent `PlotContext`, `tantra_library` `VisualSpec` projection, `ee_club_v2` parity proof) | L | 43, 44, 45 |
 
 ## 3. Only a person can do these
 
