@@ -144,6 +144,7 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 | 34 | root plan 0008; runtime plan 0006, agent plan 0014, ffi plan 0004, strategies plan 0003, market plan 0002 | Trade planner served to chat, MCP, Python and backtests. The planner and trade manager exist; the wiring does not. | L | 2 |
 | 35 | root plan 0010; runtime plan 0007, agent plan 0013, ui-web plan 0014 | Group screener alerts. The agent tools exist; the runtime engine does not. | L | 33 |
 | 36 | ui 0009, ui 0011, ui 0012, runtime 0043, runtime plan 0015 | Resize and paste in the TUI, run manifest strategies, wasm `marginRequired`, stored lots and orders, web order blotter | M | |
+| 37 | data plan 0013 | Nifty 100 and Midcap 150 membership, daily catch-up, 5-minute bars from Dhan for all 250; then `POST /bars/download` uses it instead of yfinance | M | Dhan credentials (§3) for the 5-minute part |
 
 ## 3. Only a person can do these
 
