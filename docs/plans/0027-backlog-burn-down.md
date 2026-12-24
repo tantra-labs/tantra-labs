@@ -100,7 +100,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 | 12 | ledger 0018, ledger 0020 | Journal legs in `Money`, one transaction type; required entry date | M | 9 |
 | 13 | ledger 0019 | Store the order-book snapshot and restore from it | M | 4 |
 | 14 | runtime 0061, ledger 0027 | Shorts in portfolio risk; missing prices flagged in the rebalance simulation | S | |
-| 15 | core 0007, market 0015, exec 0018, ui 0016 | Small removals: old calendar call, three `InstrumentMaster` types to one, one risk import, test build | S | |
+| 15 | core 0007, market 0015, exec 0018, exec 0020, ui 0016 | Small removals: old calendar call, three `InstrumentMaster` types to one, one risk import, test build; modify keeps the order's product | S | |
 
 ### Phase C — Server
 
