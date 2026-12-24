@@ -1,9 +1,13 @@
 # HANDOFF — tantra-labs
 
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
-Date: 2026-12-23 · Workspace: `tantra-labs`
+Date: 2026-12-24 · Workspace: `tantra-labs`
 
-## Latest batch: private risk-engine state (2026-12-23)
+## Latest batch: unsubmitted order claims (2026-12-24)
+
+- Runtime 0066 closed (`fd43717`): `order_ledger.submitted` (migration 026) is false until the first save; a retry inside a 2-minute lease gets 409 `claim_unconfirmed`, after it the abandoned claim is taken over and placed once. Live-venue broker lookup before re-placing: runtime 0053.
+
+## Prior batch: private risk-engine state (2026-12-23)
 
 - Plan 0027 step 6 done (`tantra-risk` 0011 closed, `13804f3`): engine fields are private; resume, reduce-only and registry changes exist only as audited `*_by(operator, now)` calls returning a `StateChange`. `PUT /trading-state` answers 409 `limit_halt_in_force` for `active`/`reducing` during a daily-loss or order-to-trade halt unless `override_limit_halt: true` (operator's decision, runtime `32a9ce7`). Python risk methods take `operator` and `ts_iso` (ffi `39f94b5`). Leftovers closed 2026-12-23 (risk 0018).
 
@@ -19,7 +23,7 @@ Date: 2026-12-23 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Every leftover gap of plan 0027 steps 1–6 is closed (records: plan 0027 §1.4). Next: runtime 0066 (step 4: a claimed row that never reached the venue is replayed as accepted). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
+1. Plan 0027 steps 0–6 and every leftover are closed (records: plan 0027 §1.4; runtime 0066 closed 2026-12-24, `fd43717`). Next: step 9 (schema v22: core 0017, core 0018, market 0019). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
