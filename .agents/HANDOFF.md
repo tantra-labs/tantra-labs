@@ -3,7 +3,12 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-24 · Workspace: `tantra-labs`
 
-## Latest batch: schema v22 (2026-12-24)
+## Latest batch: Elephant-Club 1m-Anchor Chart Modes & Reverse-Engineering Fitter (2026-12-24)
+
+- Added 1m-anchored Elephant-Club zone modes (`club_1m_ore`, `club_1m_percentile`, `club_1m_pdhl`) with `requireFirst1mClose` + `PDH`/`PDL`/`PDC` support alongside `footprint_v4` (`tantra-ui-web`: `elephant-edge-overlay.ts`, `overlay-scene.ts`, `chart-indicators.ts`, `ChartCanvas.tsx` live `1m` anchor fetch on `5m`/`15m`/`1H`, `369/369` node tests, `tsc`, `eslint`, `next build` green).
+- Added pure-Python reverse-engineering fitter `scripts/reverse_engineer_elephant_club.py` (`--template`, `--input`, `--self-test`, `ruff` + `mypy --strict` green) to fit exact closed-source Elephant-Club TradingView zone bounds from 3–5 session observations.
+
+## Prior batch: schema v22 (2026-12-24)
 
 - Plan 0027 step 9 done (core plan 0008, closed): `TaxLot.cost_basis: Money`, typed `Decision::PlaceOrder` (`instrument: InstrumentId`, checked `AlgoId`; legacy `symbol` reads as NSE), `CommodityClass` on `FeeEstimateRequest`. Core `5d0336f` freezes v22; every consumer migrated (commits: plan 0027 §1.4). Model prompt asks for `instrument "EXCHANGE:SYMBOL"`.
 
@@ -37,7 +42,7 @@ Date: 2026-12-24 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 steps 0–6 and 9 are closed (records: plan 0027 §1.4). Next: step 10 (use v22: risk 0012 re-key on `AlgoId`, ledger 0021 exact demerger basis and cash-in-lieu, runtime 0058). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
+1. Plan 0027 steps 0–6 and 9 are closed, and the ledger part of step 10 (ledger 0021, exact demerger and flooring basis: ledger `c19ae7e`) (records: plan 0027 §1.4). Next: rest of step 10 (risk 0012 re-key on `AlgoId`, a public API change used by exec, runtime, ffi and agent; runtime 0058 demerger caller and holding product type). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
