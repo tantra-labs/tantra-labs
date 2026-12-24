@@ -5,6 +5,7 @@ Date: 2026-12-24 · Workspace: `tantra-labs`
 
 ## Latest batch: Elephant Edge v4, EE-Club v2, bars download (2026-12-24)
 
+- **`docs/research/mammoth-footprint-strategy.md` & plan `0027` Phase G**: Added `Mammoth-Footprint` specification (Dynamic Eq line, sweep-resilient separated zones, Research Tab integration, 4-pattern Doji/Pinbar/Engulfing/Slash entry/exit grammar, post-sweep retracement primary + gated Zone-1→Zone-2 breakout, zone-edge / whole-zone SL with Sweep-Shield 1-bar probation, and 3R/5R/7R partial entry/exit ladder) and filed bottom-up DDD/hexagonal gaps (`core 0019`, `market 0026`, `runtime 0069`, `strategies 0022` in `0027-backlog-burn-down.md` steps 39–42).
 - Elephant Edge v4 and Club 1m zones with causal option-chain history: market `f567f25`, runtime `4e6a13f`, strategies `27f0a01`, docs `f6f4aea`; results in `docs/research/elephant-edge-strategy.md` §9–10; fitter `scripts/reverse_engineer_elephant_club.py`. EE-Club v2 package (Decimal-only, Pine, tests): strategies `0fa3b6f`.
 - `POST /bars/download` is a bounded stopgap over a yfinance subprocess (runtime `04dcc1d`, gap 0067); the real source is tantra-data plan 0013 (Nifty 100 + Midcap 150, Dhan 5-minute bars; plan 0027 step 37). The lakehouse has 5-minute bars for only NIFTYBEES, INFY and RELIANCE.
 - Known failing tests (plan 0027 step 38): market 0025 (`chart_patterns_causal` proptest seed, `PatternAnalyzer` repaint) and runtime 0068 (`strategy_loop` metrics test finds no trades since the v4 extractor).

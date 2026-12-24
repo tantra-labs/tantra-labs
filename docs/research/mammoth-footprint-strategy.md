@@ -77,10 +77,10 @@ Zones are synthesized from up to 5 institutional inputs (a zone must score $\ge 
 4. **15m ORB / Opening Anchor (`+1`):** 15-minute Opening Range High/Low or `09:16` 1m anchor projection.
 5. **Research Tab Probability / Straddle Boundary (`+1`):** `option_lab` ATM straddle implied bounds or `returns` empirical probability percentiles.
 
-### 3.2 Zone Thickness & Mandatory Separation Invariants
-- **Zone Thickness ($w_Z$):** Defined naturally by the origin base / strike liquidity band, bounded within:
-  $$w_Z \in [0.25 \times \text{ATR}_{14},\ 0.75 \times \text{ATR}_{14}]$$
-  *(Wide enough to absorb minor tick noise without an extra external SL; tight enough to keep `1R` crisp for `3R/5R/7R` payoffs.)*
+### 3.2 Zone Thickness, Sweep-Envelope Calibration & Separation Invariants
+- **Zone Thickness ($w_Z$) — Sweep-Resilient Bounds:** Defined by the origin base (wick-inclusive) and **calibrated to empirical sweep depths** from the Research Tab's `StopHuntBufferPanel` (`p75–p90` penetration quantiles) plus the strike's option-premium dealer cushion:
+  $$w_Z \in [0.40 \times \text{ATR}_{14},\ 0.90 \times \text{ATR}_{14}]$$
+  - **Why this matters without an external SL:** Because the **zone's opposite edge IS the stop-loss**, drawing a thin candle-body box (`< 0.30 × ATR`) puts your stop directly inside the dealer sweep pocket. Expanding the outer zone edge to cover the **wick extreme + `p75–p90` sweep depth** (or OI-wall premium cushion) keeps the zone-edge SL safely beyond routine retail stop-hunts while preserving crisp `1R` geometry.
 - **Minimum Separation ($\text{min\_sep}$):**
   $$\text{min\_sep} = \max(0.75 \times \text{ATR}_{14},\ 0.50 \times \text{strike\_step})$$
 - **Strict Non-Overlap Rules:**
@@ -156,66 +156,93 @@ Every pattern is evaluated **strictly on candle close** and **only when the cand
 
 ---
 
-## 6. Entry Modes: Retracement Primary & Conditional Zone-1 Breakout
+## 6. Entry Modes: Post-Sweep Retracement Primary & Conditional Zone-1 Breakout
 
-### Mode A — Retracement / Re-test Entry (**Default / Primary**)
-1. **Trigger Location:** Price retraces into `S1` or `S2` (Long), `R1` or `R2` (Short), or pulls back to re-test a `BROKEN_FLIPPED` Zone 1 (`R1` from above for Long; `S1` from below for Short).
-2. **No-Air Check:** Trigger bar must touch/occupy the active zone and stay clear of the `Eq` dead-air corridor (unless `CONTESTED_EQ` override is met).
-3. **Pattern Trigger:** Valid `Pinbar`, `Engulfing`, `Slash`, or `Doji + Next-Bar Confirmation`.
-4. **R:R Pre-Check:** Distance from entry to the nearest opposing zone (or `Eq` on counter-trend fades) must be $\ge 1.5 \times 1R$ (with `3R+` clear space on primary trend setups).
+### Mode A — Post-Sweep Retracement / Re-test Entry (**Default / Primary**)
+To avoid becoming exit liquidity for operator stop-hunts, Mode A separates **arrival/sweep** from **entry**:
+1. **Sweep-First / Reclaim Rule (`post_sweep_reclaim = true`):**
+   - **Never place blind limit orders at the inner zone edge** on the first touch.
+   - Treat the initial dip below `S1_low`/`S2_low` (or poke above `R1_high`/`R2_high`) as **Phase 1 (Stop-Flush)** rather than an entry or immediate failure.
+   - Enter **Phase 2 (Reclaim)** only when a confirmed bar **closes back inside the zone or beyond the trigger extreme** (`Pinbar` sweeping outside `Z` and closing inside, `Engulfing` reclaiming `Z`, `Slash`, or `Doji + Next-Bar Reclaim`). Because retail stops have *already* been flushed, your opposite-edge SL sits behind a **cleared liquidity pool**.
+2. **Deep-Zone Entry Preference:** Prefer entries occurring in the **mid-to-outer half of the zone** (closer to `S1_low` for Long / `R1_high` for Short) or immediately post-sweep; this cuts `1R` width by `~30–40%` and pulls `3R/5R/7R` targets closer.
+3. **Anti-Trap Pre-Entry Filters (Skip Operator Bait):**
+   - **OI-Bleeding Filter (`derivatives_options`):** Do **not** buy `S1` if Put OI at `S1` is actively unwinding ($\Delta\text{OI}_{\text{PE}} \ll 0$) while Call OI builds overhead—that signals a **bull trap** about to cascade to `S2`. Wait for `S2`. (Mirror check on `R1` shorts.)
+   - **Retail-Spike Time Blackout (`intraday` & `outliers`):** Block fresh entries during `09:15–09:25 IST` (opening auction wash), `14:45+ IST` (expiry-day pin whipsaws), and `±3 bars` around scheduled RBI/macro event releases.
+   - **No-Air & R:R Pre-Check:** Must stay outside `EqBand_t` (unless `CONTESTED_EQ` override) with $\ge 1.5 \times 1R$ room to the nearest opposing zone.
 
 ### Mode B — Zone-1 Breakout → Zone-2 Continuation (**Conditional / "Sometimes"**)
-Allowed **only** to enter on a breakout of **Zone 1** (`R1` upward toward `R2`, or `S1` downward toward `S2`) in the same direction when **all 5 gates pass**:
+Allowed **only** to enter on a breakout of **Zone 1** (`R1` upward toward `R2`, or `S1` downward toward `S2`) in the same direction when **all 6 gates pass**:
 1. **Candle Requirement:** Must be a **Bull/Bear Slash** or **Engulfing** closing decisively outside Zone 1 ($C_t > R_{1,\text{high}}$ for Long; $C_t < S_{1,\text{low}}$ for Short).
-2. **Hold / Fuel Proof:** Either **Plus-Two hold** (next 1–2 bars hold outside Zone 1 without closing back inside) **OR** immediate **short-covering $\Delta\text{OI}$ fuel** ($\Delta\text{OI}_{\text{CE}} < 0$ on `R1` break; $\Delta\text{OI}_{\text{PE}} < 0$ on `S1` break).
+2. **Hold / Fuel Proof:** Either **Plus-Two hold** (next 1–2 bars hold outside Zone 1 without closing back inside) **OR** immediate **short-covering $\Delta\text{OI}$ fuel** ($\Delta\text{OI}_{\text{CE}} < 0$ on `R1` break; $\Delta\text{OI}_{\text{PE}} < 0$ on `S1` break) — prevents buying false breakout bull-traps into defending Call writers.
 3. **Zone-2 Headroom ($\ge 2.5R$):** Distance from breakout entry to Zone-2 inner edge (`R2_low` or `S2_high`) must be $\ge 2.5 \times 1R$.
 4. **GEX & Wall Check:** Net dealer GEX is **Negative or Near-Flip** (`GEX <= 0`) and opposing writers are **not** aggressively reinforcing the broken strike ($\Delta\text{OI} \le 0$).
-5. **Time Gate:** Trigger occurs between `09:30` and `14:15 IST` (no late-session breakout chasing).
+5. **Expiry-Afternoon Pin Guard:** Disabled after `13:30 IST` on weekly index expiry days if net `GEX > 0` (`option_lab` / `derivatives_options`).
+6. **Time Gate:** Trigger occurs between `09:30` and `14:15 IST`.
 
 ---
 
-## 7. Stop-Loss Policy: Zone-Edge & Whole-Zone Protection
+## 7. Stop-Loss Policy: Zone-Edge, Whole-Zone & Anti-Stop-Hunt Shield
 
-**Mammoth-Footprint does not require a separate ATR or arbitrary point stop-loss.** The zone structure itself is the Stop-Loss:
+**Mammoth-Footprint does not require a separate ATR or arbitrary point stop-loss.** The zone structure itself is the Stop-Loss, hardened against operator stop-hunts through **Sweep-Shield Invalidation**:
 
 ```text
-  MODE A: RETRACEMENT / RE-TEST ENTRY (Long inside S1)
+  MODE A: POST-SWEEP RETRACEMENT ENTRY (Long inside S1)
   ────────────────────────────────────────────────────
-    [ S1_high ]  <── Entry on Pinbar / Engulfing / Slash / Doji+1 inside S1
-    [   S1    ]      1R = Entry - S1_low
+    [ S1_high ]
+    [   S1    ]  <── Enter AFTER sweep/reclaim inside S1 (Pinbar / Engulfing / Slash / Doji+1)
     [ S1_low  ]  <── STOP-LOSS = Opposite Edge of Entry Zone (S1_low)
+                     (Evaluated on underlying spot/futures Sweep-Shield Close, NOT option LTP wick!)
 
   MODE B: ZONE-1 BREAKOUT TO ZONE-2 (Long R1 -> R2)
   ────────────────────────────────────────────────────
     [ R2_low  ]      Target / Next Zone (R2)
         ▲
-        │            Breakout Entry (Slash / Engulfing above R1_high)
+        │            Breakout Entry (Slash / Engulfing above R1_high + Plus-2 / ΔOI < 0)
     [ R1_high ]  ──┐
     [   R1    ]    ├─ WHOLE ZONE 1 ACTS AS STOP-LOSS (1R = Entry - R1_low)
     [ R1_low  ]  ──┘ <── STOP-LOSS = Back Edge of Whole Broken Zone 1 (R1_low)
 ```
 
-### Exact Stop-Loss Rules
+### Exact Stop-Loss & Anti-Hunt Rules
 1. **Retracement / Re-test Entry (Inside Zone $Z = [Z_{\text{low}}, Z_{\text{high}}]$):**
    - **Long:** $\text{SL} = Z_{\text{low}}$ (the zone's lower/opposite edge).
    - **Short:** $\text{SL} = Z_{\text{high}}$ (the zone's upper/opposite edge).
    - **Unit Risk ($1R$):** $|\text{Entry} - \text{SL}|$.
 2. **Zone-1 → Zone-2 Breakout Entry (Across Whole Zone 1):**
-   - **Upward Breakout (`R1 → R2`):** The **entire `R1` zone** acts as the stop cushion; **$\text{SL} = R_{1,\text{low}}$** (trade is invalidated only if price crosses all the way back through `R1` to its opposite edge `R1_low`).
-   - **Downward Breakout (`S1 → S2`):** The **entire `S1` zone** acts as the stop cushion; **$\text{SL} = S_{1,\text{high}}$** (trade is invalidated only if price crosses all the way back through `S1` to its opposite edge `S1_high`).
+   - **Upward Breakout (`R1 → R2`):** The **entire `R1` zone** acts as the stop cushion; **$\text{SL} = R_{1,\text{low}}$** (invalidated only if price fails back across the entire `R1` zone through `R1_low`).
+   - **Downward Breakout (`S1 → S2`):** The **entire `S1` zone** acts as the stop cushion; **$\text{SL} = S_{1,\text{high}}$** (invalidated only if price fails back across the entire `S1` zone through `S1_high`).
    - **Unit Risk ($1R$):** $|\text{Breakout Entry} - \text{Back Edge of Whole Zone 1}|$.
-3. **Edge Invalidation Policy (`edge_invalidation_mode`):**
-   - `close` *(default for index options)*: Stop triggers on a **confirmed bar close** beyond the stop edge (`C_t < SL` for Long; `C_t > SL` for Short), preventing single-tick wick shakeouts.
-   - `touch` *(strict futures/spot)*: Immediate stop on intraday touch of `SL`.
-4. **Sanity Risk Guard:** Because `1R` equals the distance to the zone edge (or whole Zone-1 span), position sizing scales inversely with `1R` (`qty_lots = floor(risk_budget / (1R * lot_size))`), keeping rupee risk identical regardless of zone width. If a zone is abnormally wide ($1R > 2.0 \times \text{ATR}_{14}$), wait for a deeper retracement closer to the stop edge rather than widening rupee risk.
+3. **Sweep-Shield Invalidation (`edge_invalidation_mode = "sweep_shield"`):**
+   - **Never stop out on intrabar wicks or option-LTP spread spikes:** Stop checks run strictly on the **underlying index spot/futures confirmed bar close** (not noisy CE/PE option bid-ask ticks).
+   - **Immediate Exit (No Probation) if ANY of:**
+     - An **opposing `Slash` or `Engulfing`** closes beyond `SL`, **OR**
+     - Price closes beyond `SL` by $\ge 0.35 \times \text{ATR}_{14}$ (or breaches `SL` by $\ge 0.50 \times \text{ATR}_{14}$ intrabar — emergency hard circuit), **OR**
+     - Volume $\ge 1.35 \times \text{SMA}_{20}(\text{Vol})$ with opposing $\Delta\text{OI}$ confirmation.
+   - **1-Bar Sweep Probation (Escaping Mild Stop-Hunts):** If a bar closes beyond `SL` by **$< 0.35 \times \text{ATR}_{14}$** on **light/average volume** without an opposing `Slash`/`Engulfing`:
+     - **Hold for 1 confirmation bar** (probation).
+     - If the **next bar reclaims back inside the zone** ($\ge Z_{\text{low}}$ for Long; $\le Z_{\text{high}}$ for Short), the poke was an operator stop-hunt—stay in the trade (and optionally record the reclaimed sweep as a reinforced floor/ceiling).
+     - If the **next bar also closes beyond `SL`** (2 consecutive closes outside `SL`), exit immediately at market.
+4. **Sanity Risk Guard:** Position sizing scales inversely with `1R` (`qty_lots = floor(risk_budget / (1R * lot_size))`), keeping rupee risk identical regardless of zone width. If $1R > 2.0 \times \text{ATR}_{14}$, wait for a deeper pullback closer to the stop edge before entering.
 
 ---
 
-## 8. Partial Entry & Partial Exit Ladder (`3R`, `5R`, `7R`)
+## 8. Anti-Stop-Hunt Optimization Summary (Why Operator Traps Fail Against This Spec)
 
-### 8.1 Partial Entry (2-Tranche Scaling, Capped at `1.0×` Trade Risk Budget)
+| Common Operator Trap | Old Vulnerability | Mammoth-Footprint Defense |
+| :--- | :--- | :--- |
+| **1. First-Touch Stop Flush** | Entering on the first touch of `S1`/`R1` with stops right under `S1_low`/`R1_high`. | **Post-Sweep Reclaim (§6):** Wait for the sweep first; enter only on the reclaim candle *after* retail stops have been flushed. |
+| **2. Thin-Zone Wick Poke** | Narrow candle-body zones get pierced by routine `0.25–0.45 × ATR` dealer hedging sweeps. | **Sweep-Envelope Zone Bounds (§3.2):** Zone width calibrated to `StopHuntBufferPanel` `p75–p90` sweep depth + option-premium cushion (`0.40–0.90 × ATR`). |
+| **3. 1-Bar Fake Close Beyond Edge** | Single 5-pt close beyond `S1_low` triggers exit right before a sharp V-reversal. | **Sweep-Shield 1-Bar Probation (§7.3):** Mild, low-volume close pokes (`< 0.35 × ATR`) require a 2nd confirming close (while heavy `Slash`/volume breaks exit instantly). |
+| **4. Option-Chart Spread Spike** | Placing stops on CE/PE option LTP gets clipped when market makers widen spreads on a 5-pt index spike. | **Underlying Spot/Futures Trigger (§7.3):** All zone edges and `Sweep-Shield` invalidations track the liquid underlying index/futures close. |
+| **5. Unwinding "Fake Wall" Support** | Buying `S1` when Put writers are actually fleeing ($\Delta\text{OI}_{\text{PE}} \ll 0$). | **OI-Bleeding & GEX Trap Gate (§6):** Blocks `S1`/`R1` fades when writers unwind, and blocks `R1` breakouts into `+GEX` / rising Call OI walls. |
+
+---
+
+## 9. Partial Entry & Partial Exit Ladder (`3R`, `5R`, `7R`)
+
+### 9.1 Partial Entry (Sweep-Aware 2-Tranche Scaling, Capped at `1.0×` Trade Risk Budget)
 - **Tranche `E1` (`60%` of target position — Core Entry):**
-  - Entered on the primary **Mode A Retracement/Re-test** trigger (or qualified **Mode B Zone-1 Breakout**).
+  - Entered on the primary **Mode A Post-Sweep Retracement/Re-test** trigger (or qualified **Mode B Zone-1 Breakout**).
 - **Tranche `E2` (`40%` of target position — Confirmation Add-On):**
   - Added **only if `E1` is already profitable ($\ge +0.5R$)** and price produces a secondary confirmation:
     1. Shallow re-test of the **Dynamic `Eq` line** or **`BROKEN_FLIPPED` Zone 1** with a valid `Pinbar`/`Engulfing`/`Slash` in the same direction, **OR**
@@ -223,7 +250,7 @@ Allowed **only** to enter on a breakout of **Zone 1** (`R1` upward toward `R2`, 
   - When `E2` fills, move the combined stop-loss to the **newer flipped zone edge / `E1` breakeven** so **total combined rupee risk never exceeds the initial `1R` budget**.
   - If `E2` never triggers, `E1` simply completes the exit ladder at `60%` size.
 
-### 8.2 Partial Exit Ladder (`3R` / `5R` / `7R`) & Protective Rules
+### 9.2 Partial Exit Ladder (`3R` / `5R` / `7R`) & Protective Rules
 
 | Exit Trigger | Size Closed | Stop-Loss / Trailing Update | Notes |
 | :--- | :---: | :--- | :--- |
@@ -236,19 +263,22 @@ Allowed **only** to enter on a breakout of **Zone 1** (`R1` upward toward `R2`, 
 
 ---
 
-## 9. Summary Parameter Reference (Proposed `mammoth_footprint` Spec)
+## 10. Summary Parameter Reference (Proposed `mammoth_footprint` Spec)
 
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
 | `timeframe` | `"5m"` | Execution timeframe (`"1m"` or `"5m"`). |
 | `eq_weights` | `0.70 / 0.15 / 0.15` | Blend of `VWAP` / `09:16 or ORB anchor` / `Inner MidZone`. |
 | `eq_dead_air_atr` | `"0.35"` | Half-width $\delta_{\text{eq}}$ around `Eq` blocking air chop. |
+| `zone_width_atr_bounds` | `"0.40–0.90"` | Sweep-resilient zone thickness bounds calibrated via `StopHuntBufferPanel` (`p75–p90`). |
 | `min_zone_sep_atr` | `"0.75"` | Minimum separation (`min_sep`) enforced between adjacent zones. |
 | `min_operator_score` | `60` | `0–100` gate combining `Eq`, OI/$\Delta\text{OI}$, Zone Confluence, GEX/Futures. |
+| `post_sweep_reclaim` | `true` | Require sweep-and-reclaim confirmation instead of blind first-touch limit orders. |
 | `allow_zone1_breakout` | `true` | Enables gated Mode B (`R1 → R2` / `S1 → S2`) continuations ("sometimes" rule). |
 | `min_breakout_headroom_r` | `"2.5"` | Minimum distance in `R` from Zone-1 breakout to Zone-2. |
-| `edge_invalidation_mode` | `"close"` | `"close"` (confirmed bar beyond zone edge) or `"touch"`. |
+| `edge_invalidation_mode` | `"sweep_shield"` | `"sweep_shield"` (1-bar mild-poke probation, instant exit on Slash/Engulfing/deep breach), `"close"`, or `"touch"`. |
+| `sweep_probation_max_atr` | `"0.35"` | Max excursion beyond `SL` eligible for 1-bar Sweep-Shield probation (hard circuit at `0.50 × ATR`). |
 | `entry_split` | `"60/40"` | `E1` core / `E2` confirmation add-on split. |
 | `exit_ladder_r` | `"3R:40% / 5R:35% / 7R:25%"` | Asymmetric partial take-profit ladder. |
 | `stagnation_bars` | `6` | Bars allowed before scratching stagnant chop trades. |
-| `entry_window_ist` | `"09:20–14:30"` | Mode A window (`"09:30–14:15"` for Mode B breakouts); hard exit `"15:10"`. |
+| `entry_window_ist` | `"09:25–14:30"` | Mode A window (`"09:30–14:15"` for Mode B breakouts; blocks `09:15–09:25` wash & `14:45+` expiry pin); hard exit `"15:10"`. |
