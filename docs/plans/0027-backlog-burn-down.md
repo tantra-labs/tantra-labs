@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-25): steps 0 to 6, 9 to 13 and 38 and all their leftovers are done. Next is step 14 (runtime 0061, ledger 0027, ledger 0020). Step 7 is deferred by the operator; step 37 phase 3 is on hold (§4). Plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-25): steps 0 to 6, 9 to 13 and 38 and all their leftovers are done. Step 14 is under way (ledger 0027 done; runtime 0061 and ledger 0020 left). Step 7 is deferred by the operator; step 37 phase 3 is on hold (§4). Plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -101,7 +101,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 14 | runtime 0061, ledger 0027, ledger 0020 | Shorts in portfolio risk; missing prices flagged in the rebalance simulation; the runtime sets lot classifications (product, holding threshold) so tax matching is product-aware | M | |
+| 14 | runtime 0061, ledger 0020 | Shorts in portfolio risk; missing prices flagged in the rebalance simulation (done 2026-12-25: unpriced holdings marked to their last price and listed, ledger `6f0001e`; ledger 0027 closed `803a1d8`); the runtime sets lot classifications (product, holding threshold) so tax matching is product-aware | M | |
 | 15 | core 0007, market 0015, exec 0018, exec 0020, ui 0016, runtime 0058 | Small removals: old calendar call, three `InstrumentMaster` types to one, one risk import, test build; modify keeps the order's product; stored fills keep their product (nullable column, delivery default); runtime 0058 leftovers: trade-journal compare by account, open paper lots across a restart, paper short sales, a zero-price allotment fill (live adapter fees: step 25; PostgreSQL side: gap 0060) | M | |
 
 ### Phase C — Server
