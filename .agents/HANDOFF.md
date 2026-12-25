@@ -1,7 +1,7 @@
 # HANDOFF — tantra-labs
 
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
-Date: 2026-12-24 · Workspace: `tantra-labs`
+Date: 2026-12-25 · Workspace: `tantra-labs`
 
 ## Latest batch: Elephant Edge v4, EE-Club v2, bars download (2026-12-24)
 
@@ -17,7 +17,7 @@ Date: 2026-12-24 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. Plan 0027 steps 0–6 and 9 are closed, and the ledger part of step 10 (ledger 0021, exact demerger and flooring basis: ledger `c19ae7e`) (records: plan 0027 §1.4). Next: rest of step 10 (risk 0012 re-key on `AlgoId`, a public API change used by exec, runtime, ffi and agent; runtime 0058 demerger caller and holding product type: done 2026-12-24, runtime `98144c5`, ledger `0825e33`; left: core plan 0009 phase 5 literals in agent, ffi, ui, then the full suites). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
+1. Plan 0027 steps 0–6, 9, 10, 11 and 38 are closed (records: plan 0027 §1.4). Step 10 closed 2026-12-25 with core plan 0009 (schema v23, product on orders and fills; ffi `07d8348`); phase B full suites run once when phase B closes. Next: step 12, ledger 0018 (journal legs stored as `Money`, merge `Transaction` and `JournalTransaction`; touches runtime `backtest/engine.rs` and `actors/portfolio.rs`); ledger 0020 item 5 is done (ledger `0e99f94`). Step 37 phase 3 is on hold (§4). Step 7 (root 0027, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) deferred by the operator; decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires.
 2. Then plan 0027 from top to bottom. Its §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
