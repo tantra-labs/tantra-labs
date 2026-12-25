@@ -10,13 +10,7 @@ phase = "Phase 2"
 [[allow]]
 gate = "A1"
 key = "lateral:tantra-exec-paper->tantra-ledger"
-reason = "Legacy: exec-paper (L1) depends on risk/ledger sibling L1 repos; resolved by L2 exec consolidation."
-phase = "Phase 2"
-
-[[allow]]
-gate = "A1"
-key = "lateral:tantra-exec-paper->tantra-risk"
-reason = "Legacy: exec-paper (L1) depends on risk/ledger sibling L1 repos; resolved by L2 exec consolidation."
+reason = "Kept by decision (tantra-exec gap 0018): paper fills reuse ledger AccountState position math; a copy would be worse than the dependency. Revisit at L2 exec consolidation."
 phase = "Phase 2"
 
 [[allow]]
