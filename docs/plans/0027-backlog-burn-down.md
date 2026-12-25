@@ -107,7 +107,7 @@ Steps 9–15 are done and the full suites ran (§1.4, "Phase B full suites").
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 17 | runtime 0026, root 0028 | One start-up path (`serve`, `serve_with_shutdown`, `run_tape_serve`) and a shipped `tantra-runtime` binary over `serve_config::resolve`; `tantra serve` in `tantra-ui` delegates; data and state dirs from one root (root 0028 step 4). Done so far (2026-12-25): runtime 0073 and 0025 closed (runtime `5325232`, `4d53a11`); old env names retired (exec `05bd08b`, ui `40984c2`, ffi `47f0739`); settings registry and generated reference page (core, root guard `f5ec4fa`); one configuration source with request limits (runtime `83cd92c`, `7ed9b8b`) | L | |
+| 17 | runtime 0026, root 0028 | One start-up path (`serve`, `serve_with_shutdown`, `run_tape_serve`) and a shipped `tantra-runtime` binary over `serve_config::resolve`; `tantra serve` in `tantra-ui` delegates; data and state dirs from one root (root 0028 step 4). Done so far (2026-12-25): the runtime gaps for the engine router and the clock closed (`5325232`, `4d53a11`); old env names retired (exec `05bd08b`, ui `40984c2`, ffi `47f0739`); settings registry and generated reference page (core, root guard `f5ec4fa`); one configuration source with request limits (runtime `83cd92c`, `7ed9b8b`) | L | |
 | 18 | runtime 0022 | Mount `/metrics` (the router exists but nothing uses it), readiness checks, drain on SIGTERM | M | 17 |
 | 19 | runtime 0033, root 0023 | One audit sink over the hash-chained log; verify command; retention | L | 6 |
 | 20 | runtime 0023, root 0022 | Routes, OpenAPI and all clients generated from one table | L | |
