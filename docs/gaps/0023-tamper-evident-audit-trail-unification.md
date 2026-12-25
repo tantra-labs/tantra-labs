@@ -1,6 +1,6 @@
 # 0023 — Tamper-evident audit trail unification (exec WAL, runtime audit ledger, risk refusals)
 
-**Status**: open
+**Status**: partial — on hold for deployment-level remainder (items 2, 3, and local verify/retention part of 5 closed 2026-12-25 via root plan 0029 / plan 0027 step 19: `tantra-exec` `06276e3` + `tantra-runtime` gap 0033 closed; items 1, 4, and off-host shipping/anchoring in 5 remain on hold with deployment plans 0022 and 0023)
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: duplication · **Severity**: high
 **Plan**: [0021](../plans/README.md#implemented-plans)
 
@@ -20,8 +20,8 @@ Two audit trails exist and only one is tamper-evident; risk refusals and operato
 | Repo tracker / evidence | Severity | What it covers |
 |---|---|---|
 | [exec 0009](../../tantra-exec/docs/gaps/README.md#closed-gaps) | high | WAL hash does not bind order fields; torn tail; not wired |
-| [runtime 0033](../../tantra-runtime/docs/gaps/0033-audit-ledger-unification.md) | high | SQLite-only ledger, not tamper-evident |
-| [runtime 0025](../../tantra-runtime/docs/gaps/0025-async-purity-auth-sse.md) | medium | Sync file/NDJSON/audit I/O in async paths |
+| [runtime 0033 (closed 2026-12-25)](../../tantra-runtime/docs/gaps/README.md#closed-gaps) | high | `AuditSink` port, `JournalAuditSink`, fan-out in live execution, `tantra-audit` CLI, daily verify/compaction task, and hash-chained auth audit log landed (root plan 0029) |
+| [runtime 0025 (closed 2026-12-25)](../../tantra-runtime/docs/gaps/README.md#closed-gaps) | medium | Sync file/NDJSON/audit I/O in async paths |
 | [ledger 0019 (closed)](../../tantra-ledger/docs/gaps/README.md#closed-gaps) | high | No event log or snapshots to audit |
 | risk 0011 (closed 2026-12-22) | medium | Fields private; resume and registry changes return a `StateChange` and reach the observer; runtime only logs them (this gap) |
 
