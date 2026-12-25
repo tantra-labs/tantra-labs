@@ -22,6 +22,8 @@ jobs:
         run: bash scripts/check-fabricated-data.sh
       - name: Run architectural fitness checks (A1-A6)
         run: python3 scripts/fitness/check_fitness.py
+      - name: Check configuration registry (root gap 0028)
+        run: python3 scripts/check_config_registry.py
       - name: Enforce parallel tests/ rule (no #[cfg(test)] in src/)
         run: |
           if rg -n '#\[cfg\(test\)\]' tantra-*/crates/*/src tantra-*/src --glob '!**/target/**' 2>/dev/null; then

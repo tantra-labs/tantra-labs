@@ -3,7 +3,7 @@
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: deployment · **Severity**: medium
 **Plan**: [0022](../plans/0022-future-deployment-architecture.md)
-**Checked against the code 2026-12-25**: Old names retired (root plan 0027 step 17): the `HONBA_` credential alias is gone (exec `05bd08b`); `QUANTCEPT_LOG_LEVEL` (ui `40984c2`) and `VYAAPAAR_SIM_BACKEND` (ffi `47f0739`, now `TANTRA_SIM_BACKEND`) are read only when the `TANTRA_` name is unset, with a deprecation warning. `HONBA_DATASET_MANIFEST_V1` in `tantra-agent-research` is a hash domain tag, not an env name, and stays (changing it would change every manifest hash). Left: one registry and a generated reference page.
+**Checked against the code 2026-12-25**: Old names retired (root plan 0027 step 17): the `HONBA_` credential alias is gone (exec `05bd08b`); `QUANTCEPT_LOG_LEVEL` (ui `40984c2`) and `VYAAPAAR_SIM_BACKEND` (ffi `47f0739`, now `TANTRA_SIM_BACKEND`) are read only when the `TANTRA_` name is unset, with a deprecation warning. `HONBA_DATASET_MANIFEST_V1` in `tantra-agent-research` is a hash domain tag, not an env name, and stays (changing it would change every manifest hash). Registry done 2026-12-25 (core `bcaa85e`): `tantra_core::settings` + generated `tantra-core/docs/config-reference.md`; `scripts/check_config_registry.py` (CI) rejects any unregistered `TANTRA_*` name. Left: step 4 (runtime/ui data and state dirs from one root; documented bind, CORS, JWT, OTLP settings), with runtime gap 0026's single configuration source (root plan 0027 step 17).
 
 ## What's stubbed or hardcoded
 
