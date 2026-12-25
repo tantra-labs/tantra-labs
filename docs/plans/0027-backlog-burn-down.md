@@ -95,19 +95,18 @@ Found and fixed on the way in step 1: the same REST order sent twice at once cou
 
 Size: **S** is one repo and a few files, **M** is several files or two repos, **L** needs its own plan document first.
 
-### Phase A — Safe to trade (before any broker is connected)
+### Phase A — Safe to trade (before any broker is connected) — steps 1–6 done; 7 and 8 open
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
 | 7 | root 0027 (root plan 0028) | One broker session per key, fixed outgoing address, shared rate limits | L | |
 | 8 | runtime 0053, 0054, 0055, 0071 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders; once cancels and amends go through the OMS, a restart keeps them pending (runtime 0071) | L | 1–7, operator (§3) |
 
-### Phase B — Exact numbers and one schema change
+### Phase B — Exact numbers and one schema change — done (2026-12-25)
 
-| Step | Gap | Work | Size | Needs |
-|---|---|---|---|---|
+Steps 9–15 are done and the full suites ran (§1.4, "Phase B full suites").
 
-### Phase C — Server
+### Phase C — Server — step 16 done; step 17 in progress
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
