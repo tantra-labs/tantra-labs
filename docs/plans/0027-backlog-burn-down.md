@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-25): steps 0 to 6, 9 to 12 and 38 and all their leftovers are done. Next is step 13 (ledger 0019, order-book snapshot). Step 7 is deferred by the operator; step 37 phase 3 is on hold (§4). Plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-25): steps 0 to 6, 9 to 13 and 38 and all their leftovers are done. Next is step 14 (runtime 0061, ledger 0027, ledger 0020). Step 7 is deferred by the operator; step 37 phase 3 is on hold (§4). Plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -81,6 +81,7 @@ Several were closed because the remaining work already had its own gap elsewhere
 | 11 (2026-12-25) | Exact instrument data: `wire::Instrument` lot size, tick size and strike are `Decimal`, validated on construction and on deserialize; the catalog reads them without f64; the option chain no longer turns a bad strike into zero; runtime lot and tick checks fail closed in `Decimal`; the lot/tick fallbacks are gone; `GET /instruments` sends exact ticks. Found on the way: exact quotes (step 0) had made spot prices lose their second decimal (`1382.4`), now kept at 2 (`money_2dp`) | market 0024, runtime 0024 | market `b2b72a4`, `3017d7b`; runtime `3ab08cc` | Full runtime suite not run (only `orders_risk`, `paper_orders_tests`, `options_chain`, `strategy_loop`) |
 | 37, phases 1 and 2 (2026-12-24) | Nifty 100 and Midcap 150 membership and daily catch-up: daily bars to 2026-12-24 in the lakehouse; membership runs merge into the previous snapshot (2026-12-24 holds all four indices); `tantra-ingest` passes `--root` on; compaction labels `asset_class=equity` and the 124 `EQ` entries are dropped from `main` | data gaps 0040, 0041 | data `bd12431`, `281379a`, `2d813e7`, `d0f4a19`; market `ddab9a4` | Phase 3 (5-minute bars from Dhan) on hold, §4 |
 | 12 (2026-12-25) | Journal transactions record their currency (stored data without one reads as INR) and a ledger refuses another currency without changing state; one transaction type (`JournalTransaction`, `PostingEntry` removed; `LedgerRepository::post_entry(&Transaction)`); the portfolio actor journals in its base currency, a dividend in another currency is refused when the corporate-action list is set, before any lot changes; replays and snapshot restores take the currency of the first transaction; `HeldPosition::new` needs an entry date (no 2026-01-01 default; a fill opening a position uses its IST date; rebuilt positions take the earliest open lot) | ledger 0018; ledger 0020 item 5 | ledger `0e99f94`, `174da93`, `8091ec3`, `db240f4`, `8de5a63`; runtime `03110e8`, `99fe413`; ffi `e3f586a` | Full suites at the close of phase B. Ledger 0020 stays open for the runtime part (step 14) |
+| 13 (2026-12-25) | Re-scoped by the operator: the ledger already serializes and replays the OMS, journal and portfolio (events, versioned snapshots, record versions); the runtime restores the OMS from its tables, which lose only the pending cancel and replace flags, and nothing in the runtime sets them yet (cancels go straight to the broker). No speculative store; the follow-up is runtime 0071 under step 8 | ledger 0019 | ledger `cd0f2ee`; runtime `d10a4dc` (gap 0071 filed) | Runtime 0071 (step 8) |
 | 38 (2026-12-24) | Failing tests from the Elephant Edge work: `PatternAnalyzer::finish` deduplicated same-key patterns only when adjacent after the sort, so a forming setup invalidated by later bars changed which candlesticks survived; it now keeps the first `(key, stage)` in push order before sorting (saved proptest seed passes). The strategy-runner metrics test feeds RELIANCE the 35-bar v4 base/displacement/first-touch sequence and trades again | market 0025, runtime 0068 | market `10029c1`; runtime `a4d21ba` | `strategy_loop` ran against another session's uncommitted runtime changes |
 
 Found and fixed on the way in step 1: the same REST order sent twice at once could be placed twice; a queued or waiting close could open a short once the position was gone; the order-to-trade cooldown lifted operator halts; an operator halt during a limit halt was ignored.
@@ -94,13 +95,12 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
 | 7 | root 0027 (root plan 0028) | One broker session per key, fixed outgoing address, shared rate limits | L | |
-| 8 | runtime 0053, 0054, 0055 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders | L | 1–7, operator (§3) |
+| 8 | runtime 0053, 0054, 0055, 0071 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders; once cancels and amends go through the OMS, a restart keeps them pending (runtime 0071) | L | 1–7, operator (§3) |
 
 ### Phase B — Exact numbers and one schema change
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 13 | ledger 0019 | Store the order-book snapshot and restore from it | M | 4 |
 | 14 | runtime 0061, ledger 0027, ledger 0020 | Shorts in portfolio risk; missing prices flagged in the rebalance simulation; the runtime sets lot classifications (product, holding threshold) so tax matching is product-aware | M | |
 | 15 | core 0007, market 0015, exec 0018, exec 0020, ui 0016, runtime 0058 | Small removals: old calendar call, three `InstrumentMaster` types to one, one risk import, test build; modify keeps the order's product; stored fills keep their product (nullable column, delivery default); runtime 0058 leftovers: trade-journal compare by account, open paper lots across a restart, paper short sales, a zero-price allotment fill (live adapter fees: step 25; PostgreSQL side: gap 0060) | M | |
 

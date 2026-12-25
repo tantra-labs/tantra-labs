@@ -22,7 +22,7 @@ Two audit trails exist and only one is tamper-evident; risk refusals and operato
 | [exec 0009](../../tantra-exec/docs/gaps/README.md#closed-gaps) | high | WAL hash does not bind order fields; torn tail; not wired |
 | [runtime 0033](../../tantra-runtime/docs/gaps/0033-audit-ledger-unification.md) | high | SQLite-only ledger, not tamper-evident |
 | [runtime 0025](../../tantra-runtime/docs/gaps/0025-async-purity-auth-sse.md) | medium | Sync file/NDJSON/audit I/O in async paths |
-| [ledger 0019](../../tantra-ledger/docs/gaps/0019-event-log-and-snapshots.md) | high | No event log or snapshots to audit |
+| [ledger 0019 (closed)](../../tantra-ledger/docs/gaps/README.md#closed-gaps) | high | No event log or snapshots to audit |
 | risk 0011 (closed 2026-12-22) | medium | Fields private; resume and registry changes return a `StateChange` and reach the observer; runtime only logs them (this gap) |
 
 ## Why
