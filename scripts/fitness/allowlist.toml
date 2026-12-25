@@ -76,13 +76,6 @@ phase = "Phase 2"
 max_count = 4
 
 [[allow]]
-gate = "A2"
-key = "tantra-agent-core:crates/tantra-agent-core/src/jobs/spec.rs:Utc::now"
-reason = "Legacy: agent-core stamps Utc::now; inject a clock during agent consolidation."
-phase = "Phase 3"
-max_count = 1
-
-[[allow]]
 gate = "A4"
 key = "dep:tantra-ffi-py:axum"
 reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
