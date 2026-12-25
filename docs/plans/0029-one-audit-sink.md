@@ -41,6 +41,6 @@ Gaps: runtime 0033 (whole), root 0023 items 2, 3 and part of 5. Root 0023 items 
 
 1. A `tantra-audit` binary in `tantra-runtime-server`: `verify` (table chain, journal chain when given, and the auth audit file when given; exit 1 on a break, naming where), `export --format ndjson|csv` and `reconcile` (table against journal).
 2. A server task (beside `retention.rs`) that verifies the table chain once a day and, when a journal directory is configured, compacts and prunes it under `RetentionPolicy::sebi_eight_year`; a broken chain logs an error and sets `tantra_audit_chain_ok` to 0 on `/metrics`.
-3. The auth audit file is hash-chained (each line carries `prev_hash` and `hash`, using `tantra-exec-audit` hashing) and rotated by size; `tantra-audit verify --auth-log` checks it.
+3. The auth audit file is hash-chained (each line carries `prev_hash` and `hash`, using `tantra-exec-audit` hashing) and rotated by size, and flushed when the server drains (`serve_with_config`, gap 0022); `tantra-audit verify --auth-log` checks it.
 
 **Verification**: per phase, clippy and the touched test binaries with `--profile prod`, `make prod` in each changed repo; tamper tests (edit a row, a journal byte, an auth line: verify fails); the full runtime and exec suites at the close of phase C (plan 0027).

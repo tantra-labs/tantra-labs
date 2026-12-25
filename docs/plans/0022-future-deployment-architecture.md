@@ -51,7 +51,7 @@ Per-repo gaps this plan sequences (not duplicated here):
 - Durable state: [ledger 0019 (closed; OMS restore follow-up runtime 0071)](../../tantra-ledger/docs/gaps/README.md#closed-gaps), [risk 0010](../../tantra-risk/docs/gaps/README.md#closed-gaps), [runtime 0021](../../tantra-runtime/docs/gaps/0021-durable-trading-state.md), runtime 0032 (closed `7743a9d`), [exec 0005](../../tantra-exec/docs/gaps/README.md#closed-gaps), [exec 0006](../../tantra-exec/docs/gaps/README.md#closed-gaps), [agent 0017](../../tantra-agent/docs/gaps/README.md#closed-gaps).
 - Broker session, secrets, egress: [exec 0008](../../tantra-exec/docs/gaps/README.md#closed-gaps), [exec 0012](../../tantra-exec/docs/gaps/README.md#closed-gaps).
 - Exposure and composition: [runtime 0020](../../tantra-runtime/docs/gaps/README.md#closed-gaps), [runtime 0026](../../tantra-runtime/docs/gaps/0026-single-composition-root-serve.md), [agent 0016](../../tantra-agent/docs/gaps/README.md#closed-gaps), [ui 0010](../../tantra-ui/docs/gaps/README.md#closed-gaps).
-- Observability and audit: [runtime 0022](../../tantra-runtime/docs/gaps/0022-observability-health-readiness.md), [runtime 0033](../../tantra-runtime/docs/gaps/0033-audit-ledger-unification.md).
+- Observability and audit: [runtime 0022](../../tantra-runtime/docs/gaps/README.md#closed-gaps), [runtime 0033](../../tantra-runtime/docs/gaps/0033-audit-ledger-unification.md).
 - Web tier: ~~[ui-web 0082](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed `d847793`)*, ~~[ui-web 0083](../../tantra-ui-web/docs/gaps/README.md#closed-gaps)~~ *(closed `d847793`)*.
 - Data at scale: [market 0013](../../tantra-market/docs/gaps/0013-store-memory-bounds-and-object-store.md), ~~[data 0028](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed)*, ~~[data 0031](../../tantra-data/docs/gaps/README.md#closed-gaps)~~ *(closed `f936266`)*.
 - Wire compatibility: core 0004 (closed `tantra-core` `7926c59`: N-2 recursive schema gate, `WireEnvelope<T>`). Operator docs: ~~[docs 0002](../../tantra-docs/docs/gaps/README.md#closed-gaps)~~ *(closed `e7e8458` / `34f111d`)*.
@@ -69,7 +69,7 @@ Plan-only items (no standalone gap doc):
 
 ### 2.1 Target deployment modes
 
-**(a) Workstation (today).** One `tantra serve`, Next.js, optional llama.cpp; local FS under `data_dir` and `~/.tantra`. Keep it working. Blockers are sharp but non-fatal: cwd-relative defaults ([ui 0010](../../tantra-ui/docs/gaps/README.md#closed-gaps)), `/health` that lies ([runtime 0022](../../tantra-runtime/docs/gaps/0022-observability-health-readiness.md)), legacy env prefixes ([0028](../gaps/0028-configuration-contract-and-legacy-env.md)), no build info (R1).
+**(a) Workstation (today).** One `tantra serve`, Next.js, optional llama.cpp; local FS under `data_dir` and `~/.tantra`. Keep it working. Blockers are sharp but non-fatal: cwd-relative defaults ([ui 0010](../../tantra-ui/docs/gaps/README.md#closed-gaps)), `/health` that lies ([runtime 0022](../../tantra-runtime/docs/gaps/README.md#closed-gaps)), legacy env prefixes ([0028](../gaps/0028-configuration-contract-and-legacy-env.md)), no build info (R1).
 
 **(b) Single-node compose.**
 - Service split: `runtime` (axum; paper or live exec), `web` (Next standalone), `llm` (llama.cpp/vLLM), `library-mcp` (Python sidecar), optional `ingest` one-shot, `docs` static. Volumes `/data` (lakehouse, journals, profiles), `/state` (`jobs.json`, audit WAL), `/models`.
