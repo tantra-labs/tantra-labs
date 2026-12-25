@@ -95,12 +95,9 @@ Found and fixed on the way in step 1: the same REST order sent twice at once cou
 
 Size: **S** is one repo and a few files, **M** is several files or two repos, **L** needs its own plan document first.
 
-### Phase A — Safe to trade (before any broker is connected) — steps 1–6 done; 7 and 8 open
+### Phase A — Safe to trade (before any broker is connected) — done (2026-12-25)
 
-| Step | Gap | Work | Size | Needs |
-|---|---|---|---|---|
-| 7 | root 0027 (root plan 0028) | One broker session per key, fixed outgoing address, shared rate limits | L | |
-| 8 | runtime 0053, 0054, 0055, 0071 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders; once cancels and amends go through the OMS, a restart keeps them pending (runtime 0071) | L | 1–7, operator (§3) |
+Steps 1–6 are done (§1.4). Steps 7 and 8 moved to Phase I (operator, 2026-12-25): step 7 was deferred on 2026-12-23 and step 8 needs it and the operator.
 
 ### Phase B — Exact numbers and one schema change — done (2026-12-25)
 
@@ -110,7 +107,7 @@ Steps 9–15 are done and the full suites ran (§1.4, "Phase B full suites").
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 17 | runtime 0026, root 0028, runtime 0073, runtime 0025 | One start-up path; one configuration source (now also the request limits); last old variable names; generated reference page; the exec router built at the composition root and injected, so the engine drops `tantra-exec-router` (runtime 0073); the chat/study readers and paper exchanges get `AppState`'s clock and the auth audit queue a configurable capacity (runtime 0025) | L | |
+| 17 | runtime 0026, root 0028 | One start-up path (`serve`, `serve_with_shutdown`, `run_tape_serve`) and a shipped `tantra-runtime` binary over `serve_config::resolve`; `tantra serve` in `tantra-ui` delegates; data and state dirs from one root (root 0028 step 4). Done so far (2026-12-25): runtime 0073 and 0025 closed (runtime `5325232`, `4d53a11`); old env names retired (exec `05bd08b`, ui `40984c2`, ffi `47f0739`); settings registry and generated reference page (core, root guard `f5ec4fa`); one configuration source with request limits (runtime `83cd92c`, `7ed9b8b`) | L | |
 | 18 | runtime 0022 | Mount `/metrics` (the router exists but nothing uses it), readiness checks, drain on SIGTERM | M | 17 |
 | 19 | runtime 0033, root 0023 | One audit sink over the hash-chained log; verify command; retention | L | 6 |
 | 20 | runtime 0023, root 0022 | Routes, OpenAPI and all clients generated from one table | L | |
@@ -165,6 +162,15 @@ Step 28 may be done at any time and is worth doing early: it protects everything
 | 44 | runtime 0070 | `OverlaySceneDto` wire parity with `ui 0017`, bounded caps & color validation, and OpenAPI v2 + client codegen regeneration | M | 43 |
 | 45 | ui-web 0095 | Extend `parseOverlayScene()` and wire `bar_colors`, `bg_spans`, `fills`, plot styles, multi-pane `pane_id`, shapes/labels, and HUD `tables` into `openalgo-charts` via `tantra-bridge.js` (with clean bar-color restore on clear) | M | 43, 44 |
 | 46 | strategies plan 0008 | Pine-ergonomic Python visual & causal series DSL (`sdk/scene.py` wire parity, causal `Decimal` `Series[T]` + `ta` + HTF cursor, fluent `PlotContext`, `tantra_library` `VisualSpec` projection, `ee_club_v2` parity proof) | L | 43, 44, 45 |
+
+### Phase I — Live broker (needs the operator)
+
+Moved from Phase A on 2026-12-25. Step 7 is planned in root plan 0028 (draft; the operator's four decisions are recorded there); step 8 needs step 7 and the operator (§3).
+
+| Step | Gap | Work | Size | Needs |
+|---|---|---|---|---|
+| 7 | root 0027 (root plan 0028) | One broker session per key, fixed outgoing address, shared rate limits | L | |
+| 8 | runtime 0053, 0054, 0055, 0071 | Connect one broker, import holdings, one watched account with minimum quantities; resting live orders; once cancels and amends go through the OMS, a restart keeps them pending (runtime 0071) | L | 1–7, operator (§3) |
 
 ## 3. Only a person can do these
 
