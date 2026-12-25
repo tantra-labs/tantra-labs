@@ -3,7 +3,7 @@
 **Status**: open
 **Filed**: 2026-11-23 — workspace design review (root plan 0021) · **Kind**: deployment · **Severity**: medium
 **Plan**: [0022](../plans/0022-future-deployment-architecture.md)
-**Checked against the code 2026-12-21**: Old names left: the `HONBA_` alias in `tantra-exec-auth` and `QUANTCEPT_LOG_LEVEL` in `tantra-app` (`args.rs`). Also left: one registry and a generated reference page.
+**Checked against the code 2026-12-25**: Old names retired (root plan 0027 step 17): the `HONBA_` credential alias is gone (exec `05bd08b`); `QUANTCEPT_LOG_LEVEL` (ui `40984c2`) and `VYAAPAAR_SIM_BACKEND` (ffi `47f0739`, now `TANTRA_SIM_BACKEND`) are read only when the `TANTRA_` name is unset, with a deprecation warning. `HONBA_DATASET_MANIFEST_V1` in `tantra-agent-research` is a hash domain tag, not an env name, and stays (changing it would change every manifest hash). Left: one registry and a generated reference page.
 
 ## What's stubbed or hardcoded
 
