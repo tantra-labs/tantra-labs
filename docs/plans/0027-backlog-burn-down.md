@@ -1,6 +1,6 @@
 # 0027 — Clearing the backlog of gaps and plans
 
-**Status**: In Progress (2026-12-25): steps 0 to 6, 9 to 14 and 38 and all their leftovers are done. Step 15, the last of phase B, is done except the runtime 0058 leftovers, which wait on operator decisions; the phase B full suites run after it. Step 7 is deferred by the operator; step 37 phase 3 is on hold (§4). Plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
+**Status**: In Progress (2026-12-25): steps 0 to 6, 9 to 14 and 38 and all their leftovers are done. Step 15, the last of phase B, is done except the runtime 0058 leftovers (decided by the operator, to build); the phase B full suites run after it. Step 7 is deferred by the operator; step 37 phase 3 is on hold (§4). Plan 0028 is drafted and all its operator questions are answered (§3 there). Replaces plan `0000` and the design-review umbrella `0021`.
 **Scope**: every open gap and plan in the root and all repos, checked against the code on 2026-12-21.
 
 ## 0. Executive Summary & Objective
@@ -103,7 +103,7 @@ Size: **S** is one repo and a few files, **M** is several files or two repos, **
 
 | Step | Gap | Work | Size | Needs |
 |---|---|---|---|---|
-| 15 | runtime 0058 | The rest is done (§1.4, step 15 part). Runtime 0058 leftovers, each waiting on an operator decision: trade-journal compare by account, open paper lots across a restart, paper short sales, a zero-price allotment fill (live adapter fees: step 25; PostgreSQL side: gap 0060) | M | |
+| 15 | runtime 0058 | The rest is done (§1.4, step 15 part). Runtime 0058 leftovers (operator decided 2026-12-25, recorded in the gap: replay stored fills, model paper shorts, account on `ClosedTrade`, allotments through a corporate-action path): trade-journal compare by account, open paper lots across a restart, paper short sales, a zero-price allotment fill (live adapter fees: step 25; PostgreSQL side: gap 0060) | M | |
 
 ### Phase C — Server
 
