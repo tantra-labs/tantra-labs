@@ -143,7 +143,10 @@ umbrella facades under revised §4.2.)*
      `ratatui`/`clap` crates, breaking `wasm32-unknown-unknown` compilation and inflating LTO
      link memory.
   4. **FFI packaging**: `tantra-ffi` holds a Python `cdylib` (`tantra-ffi-py`) and a schema CLI
-     binary (`tantra-ffi-codegen`) that no Rust consumer imports as a library.
+     binary (`tantra-ffi-codegen`) that no Rust consumer imports as a library. `tantra-ffi-py`
+     dispatches `Client.inproc` via `tantra-runtime-engine::inproc` + `tantra-runtime-api`
+     (HTTP-free in-process dispatch; zero `tantra-runtime-server`, `axum`, `tower`, or `http`
+     dependencies).
 - **Migration executed**: Relocated unique `UserMemory` from `tantra-agent/src/memory/user.rs`
   into `tantra-agent-core::memory::user` (Plan `0019 P2.2`), dropped duplicated facade modules,
   retargeted remaining test imports to `tantra-agent-replay` / `tantra-market-finance`, and deleted

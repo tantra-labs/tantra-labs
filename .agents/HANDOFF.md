@@ -3,7 +3,11 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase D complete — Step 25 closed, Steps 26–28 (2026-12-26)
+## Latest batch: Plan 0027 Phase E complete — Step 30 (2026-12-26)
+
+- **Step 30 (Plan `0026` Phases 5.1 & 6)**: Extracted HTTP-free `/api/v2` dispatch into `tantra-runtime-engine::inproc` (`InprocConfig`, `InprocDispatcher`), retargeted `tantra-ffi-py` onto `tantra-runtime-engine` + `tantra-runtime-api` (dropping `tantra-runtime-server`, `axum`, `tower`, and `http`), removed the `A4` `tantra-ffi-py` entries from `scripts/fitness/allowlist.toml`, and updated `docs/design/architecture.md` and `docs/design/0001-crate-topology-audit-and-target.md`.
+
+## Prior batch: Plan 0027 Phase D complete — Step 25 closed, Steps 26–28 (2026-12-26)
 
 - **Step 25 closed (plan `0032` retired; `runtime 0072`, `runtime 0058`, `root 0017`, `adapters 0010`, `strategies 0009` closed; `runtime 0055` item 2 deferred to Step 8)**:
   - **Phase 1 (`runtime 0072` closed)**: `PortfolioActor::rebuild()` re-applies corporate actions on restart; `Book::apply_actions_to_lots` checks `journal_full()` only before dividend postings (`Allotment`s apply with a full journal); `actors_portfolio_*` `54/54` + `make -C tantra-runtime prod` passed.
@@ -35,7 +39,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. **Next is Plan 0027 Phase D, step 23** (`ffi 0010`, `ffi 0004`: thread safety and CI-checked generated stubs), then steps 24–26, followed by Phases E–I top to bottom.
+1. **Next is Plan 0027 Phase F, step 31** (`runtime 0056`, `runtime 0044`, `ui 0014`). Phases A–E (Steps 0–6, 9–30, 38) are complete.
 2. Step 37 phase 3 is on hold (§4). Step 7 (`root 0027`, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) is deferred by the operator (Phase I); decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires. Plan 0027 §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
@@ -43,7 +47,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 - **Live execution** is built and tested, but no broker is connected (`tantra-runtime` 0053). `tantra serve` saves trading halts and refreshes price bands.
 - **Risk gate** (ADR [`0008`](../docs/design/0008-shared-in-process-risk-gate.md)): one shared gate on every order path. A crash of the risk or execution actor halts trading; an audited `resume_global_by` resumes it. Engine state is private; every resume names an operator, and limit halts lift only at the IST day change or through `resume_limit_halts_by` (REST: `override_limit_halt`).
 - **REST contract**: `tantra-runtime/crates/tantra-runtime-server/schema/openapi.v2.json` is the only source; clients are generated from it.
-- **Plan 0026**: `tantra-ffi-py` still links the web server. Its in-process runtime dispatches through the server's router, so removing it needs a design decision, not a dependency swap.
+- **Plan 0026**: `tantra-ffi-py` now dispatches `Client.inproc` via `tantra-runtime-engine::inproc` + `tantra-runtime-api` (zero `tantra-runtime-server`/`axum`/`tower`/`http`; Gate A4 passes with 0 violations).
 - Per-repo detail: each submodule's `.agents/HANDOFF.md`.
 
 ## Operating Invariants

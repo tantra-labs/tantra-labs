@@ -48,6 +48,28 @@ jobs:
           test -f requirements-lock.txt
           python3 scripts/check-licenses.py --check-docs
 
+  verify-generated:
+    name: Generated Artifact Drift Gate (make verify-generated)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tantra-ui-web/package-lock.json
+      - name: Install tantra-ui-web dependencies
+        run: npm --prefix tantra-ui-web ci
+      - name: Verify generated schemas, OpenAPI clients, stubs, and WASM
+        run: make verify-generated
+
   docs:
     name: Documentation Site Gate (tantra-docs)
     runs-on: ubuntu-latest

@@ -76,18 +76,6 @@ phase = "Phase 2"
 max_count = 4
 
 [[allow]]
-gate = "A4"
-key = "dep:tantra-ffi-py:axum"
-reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
-phase = "Phase 4"
-
-[[allow]]
-gate = "A4"
-key = "dep:tantra-ffi-py:tower"
-reason = "Legacy: ffi-py links axum/tower server frameworks; split delivery out of the wheel."
-phase = "Phase 4"
-
-[[allow]]
 gate = "A1"
 key = "lateral:tantra-runtime-engine->tantra-agent-analytics"
 reason = "Legacy: runtime-engine (extracted from api-rest in plan 0026 Ph 4) still depends on agent crates across L3 repos; resolved by agent/runtime composition-root inversion (runtime gap 0026)."
@@ -104,12 +92,6 @@ gate = "A1"
 key = "lateral:tantra-runtime-engine->tantra-agent-core"
 reason = "Legacy: runtime-engine (extracted from api-rest in plan 0026 Ph 4) still depends on agent crates across L3 repos; resolved by agent/runtime composition-root inversion (runtime gap 0026)."
 phase = "Phase 3"
-
-[[allow]]
-gate = "A4"
-key = "dep:tantra-ffi-py:tantra-runtime-server"
-reason = "ffi-py still links tantra-runtime-server; retarget onto tantra-runtime-engine + tantra-runtime-api (plan 0026 Ph 5.1)."
-phase = "Phase 5"
 
 [[allow]]
 gate = "A6"

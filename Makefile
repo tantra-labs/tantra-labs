@@ -4,7 +4,7 @@ REPOS := tantra-core tantra-risk tantra-ledger tantra-market tantra-exec tantra-
 SSH_SOCK := $(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR),/run/user/$(shell id -u))/ssh-agent.sock
 export SSH_AUTH_SOCK ?= $(SSH_SOCK)
 
-.PHONY: default build build-dev build-prod build-release build-debug dev prod release debug check check-dev check-prod fitness test fmt clippy clean prepare api-gate data-gate
+.PHONY: default build build-dev build-prod build-release build-debug dev prod release debug check check-dev check-prod fitness test fmt clippy clean prepare api-gate data-gate verify-generated
 
 # Default build is 'prod' (no debug build unless asked for specifically)
 default: prod
@@ -50,6 +50,26 @@ api-gate:
 # (synthetic bars, zero stand-ins for missing values, invented tool results).
 data-gate:
 	@scripts/check-fabricated-data.sh
+
+# Root gap 0029 / plan 0027 Step 29: verify all generated schemas, OpenAPI clients,
+# Python stubs, TS API contract, and WASM artifacts are in sync with no drift.
+verify-generated:
+	@echo "==> [1/5] tantra-core schema-check"
+	@$(MAKE) -C tantra-core schema-check
+	@echo "==> [2/5] domain_schema.json parity (core == ffi)"
+	@cmp -s tantra-core/schema/domain/domain_schema.json tantra-ffi/schema/domain_schema.json || { \
+		echo "ERROR: tantra-ffi/schema/domain_schema.json differs from tantra-core/schema/domain/domain_schema.json" >&2; \
+		exit 1; \
+	}
+	@echo "==> [3/5] tantra-ffi-codegen tests + codegen drift"
+	@(cd tantra-ffi && cargo test -p tantra-ffi-codegen --locked --profile prod)
+	@(cd tantra-ffi && cargo run --locked --profile prod -q -p tantra-ffi-codegen --bin tantra-codegen -- --print-schema | cmp -s - schema/domain_schema.json)
+	@(cd tantra-ffi && cargo run --locked --profile prod -q -p tantra-ffi-codegen --bin tantra-codegen -- --print-pyi | cmp -s - python/tantra/_tantra.pyi)
+	@echo "==> [4/5] OpenAPI v2 + generated clients drift"
+	@python3 scripts/check_openapi_drift.py
+	@echo "==> [5/5] tantra-ui-web API contract + WASM parity"
+	@npm --prefix tantra-ui-web run check:api-contract
+	@python3 scripts/check_wasm_drift.py
 
 fmt:
 	@for r in $(REPOS); do (cd $$r && $(MAKE) fmt); done
