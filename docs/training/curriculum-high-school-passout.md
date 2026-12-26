@@ -1,5 +1,22 @@
 # SEBI Capital Markets Professional — Course Curriculum (High School Passout Track)
 
+> **Feynman Edition Update (2026-12-25).** The companion mdBook in
+> [`book/src/`](book/src/SUMMARY.md) has been rewritten end-to-end as **Tantra
+> Capital Markets & Quantitative Trading — The Feynman Edition**. Every chapter
+> now runs on the **4-Step Feynman Learning Loop** (Plain-English Mental Model →
+> Exact `Decimal` Derivation → Break the Model → Blank-Page Teach-Back & Tantra
+> Verification Lab) and expands this baseline certification syllabus with full
+> dedicated parts on **Instruments** (Part I), **GDP, Inflation, Bonds &
+> Cross-Asset Macro Regimes** (Part II), **Quantitative Analysis** (Part V: fat
+> tails, OLS/ANOVA, cointegration, Fama-MacBeth factors, IC/IR, walk-forward,
+> Monte Carlo, Deflated Sharpe, VaR/CVaR, Kelly, Risk Parity), and **ITPM
+> Institutional Process & Long-Short Trading** (Part VI: retail vs pro edge,
+> top-down macro-to-micro funnel, variant perception, gross/net/beta-neutral
+> books, pairs/relative value, volatility-adjusted sizing, and attribution).
+> See [`book/src/p8-capstones-appendices/03-coverage-matrix.md`](book/src/p8-capstones-appendices/03-coverage-matrix.md)
+> for the live traceability matrix mapping every NIFM, IFMC, NISM PGP, CFTe,
+> Quant, and ITPM topic to exact book chapters.
+
 > **Purpose.** A robust, end-to-end curriculum that takes a Class 12 (high school)
 > passout with **no college-level finance, accounting, or statistics background**
 > and builds them into an employable capital-markets professional, ready to clear

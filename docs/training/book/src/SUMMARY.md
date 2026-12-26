@@ -2,77 +2,69 @@
 
 [Course Home](front/about.md)
 
-# Part I — Program Foundations
+# Front Matter — Learning How to Think
 
-- [Learner Profile & Prerequisites](front/prerequisites.md)
-- [Program Learning Outcomes](front/outcomes.md)
-- [Assessment & Grading Scheme](front/assessment.md)
-- [Certification Ladder](front/certifications.md)
-- [Tantra Platform & Lab Environment](front/tantra-environment.md)
+- [The Feynman Way of Learning](front/feynman-method.md)
+- [Prerequisites, Study Rhythm & Assessment](front/prerequisites-assessment.md)
+- [Tantra Platform & Exact-Decimal Lab Setup](front/tantra-environment.md)
 
-# Part II — Semester 1: Foundations of Capital Markets
+# Part I — First Principles: Math, Markets & Instruments
 
-- [Semester 1 Overview](s1/overview.md)
-  - [M1 — Financial Literacy & Business Math Bootcamp](s1/m1-math.md)
-  - [M2 — Excel for Finance](s1/m2-excel.md)
-  - [M3 — How Capital Markets Work](s1/m3-markets.md)
-  - [M4 — Market Microstructure & Participants](s1/m4-microstructure.md)
-  - [M5 — Securities & Instruments](s1/m5-instruments.md)
-  - [M6 — Corporate Actions & Financial Terminology](s1/m6-corporate-actions.md)
-  - [M7 — Introduction to Financial Statements](s1/m7-financial-statements.md)
-  - [M8 — Introduction to Technical Analysis](s1/m8-intro-technical-analysis.md)
-  - [M9 — Professional Skills & Markets Lab](s1/m9-professional-skills.md)
+- [1.1 — Money, Compounding, Logs & Exact Decimal Math](p1-foundations/01-math-compounding.md)
+- [1.2 — How Capital Markets Work: Exchanges, Order Books & Settlement](p1-foundations/02-markets-microstructure.md)
+- [1.3 — Equities, Ownership, Share Math & Corporate Actions](p1-foundations/03-equities-corporate-actions.md)
+- [1.4 — Debt Instruments: T-Bills, G-Secs, Bonds, Debentures & Hybrids](p1-foundations/04-fixed-income-instruments.md)
+- [1.5 — Mutual Funds, NAV, ETFs, REITs/InvITs & Alternative Assets](p1-foundations/05-funds-alternatives.md)
+- [1.6 — Derivatives & Short-Selling Vehicles (Futures, Options, Swaps & SLBM)](p1-foundations/06-derivatives-shorting-overview.md)
 
-# Part III — Semester 2: Technical Analysis & Trading Practice
+# Part II — Macroeconomics: GDP, Inflation, Bonds & Cross-Asset Regimes
 
-- [Semester 2 Overview](s2/overview.md)
-  - [M1 — Dow Theory, Trends & Chart Construction](s2/m1-dow-theory.md)
-  - [M2 — Candlestick Analysis](s2/m2-candlesticks.md)
-  - [M3 — Chart Patterns & Reversals](s2/m3-chart-patterns.md)
-  - [M4 — Technical Indicators: The Math](s2/m4-indicators-math.md)
-  - [M5 — Gaps, Sentiment & Time Cycles](s2/m5-gaps-sentiment-cycles.md)
-  - [M6 — Advanced Indicators & Systems](s2/m6-advanced-indicators.md)
-  - [M7 — Elliott Wave & Market Psychology](s2/m7-elliott-wave-psychology.md)
-  - [M8 — Trading Terminal & Paper Trading Lab](s2/m8-trading-terminal-paper.md)
-  - [M9 — CFTe I Mock Sprint](s2/m9-cfte-sprint.md)
+- [2.1 — GDP, Output Gap, IIP, PMI & Rate-of-Change Dynamics](p2-macro/01-gdp-growth-cycles.md)
+- [2.2 — Inflation (CPI/WPI/PCE), Monetary Policy (RBI/Fed) & Fiscal Policy](p2-macro/02-inflation-central-banks.md)
+- [2.3 — Bonds Deep Dive: Pricing, YTM, Duration, Convexity, Yield Curves & Credit](p2-macro/03-bonds-yields-duration-convexity.md)
+- [2.4 — Cross-Asset Intermarket Transmission & The Four Macro Regimes](p2-macro/04-cross-asset-regimes.md)
 
-# Part IV — Semester 3: Fundamental Analysis, Valuation & Modeling
+# Part III — Fundamental Analysis, Valuation & Financial Modeling
 
-- [Semester 3 Overview](s3/overview.md)
-  - [M1 — Economics for Securities Markets](s3/m1-economics.md)
-  - [M2 — Industry & Company Qualitative Analysis](s3/m2-industry-company-qualitative.md)
-  - [M3 — Financial Statement Analysis](s3/m3-financial-statement-analysis.md)
-  - [M4 — Ratio Analysis & DuPont](s3/m4-ratios-dupont.md)
-  - [M5 — Time Value of Money & Capital Budgeting](s3/m5-tvm-capital-budgeting.md)
-  - [M6 — Cost of Capital, CAPM & WACC](s3/m6-cost-of-capital-capm.md)
-  - [M7 — Valuation Methods](s3/m7-valuation-methods.md)
-  - [M8 — Financial Modeling](s3/m8-financial-modeling.md)
+- [3.1 — The Three Financial Statements, Annual Reports & Forensic Red Flags](p3-fundamentals/01-financial-statements.md)
+- [3.2 — Ratios, Step-Wise DuPont, ROIC & Earnings Quality](p3-fundamentals/02-ratios-dupont-quality.md)
+- [3.3 — Time Value of Money, NPV/IRR, Cost of Capital (WACC) & CAPM](p3-fundamentals/03-tvm-wacc-capm.md)
+- [3.4 — Valuation Methods (DDM, DCF, EV/EBITDA, SOTP) & 3-Statement Modeling](p3-fundamentals/04-valuation-modeling.md)
 
-# Part V — Semester 4: Quantitative Methods, Derivatives, Research & Regulation
+# Part IV — Technical Analysis & Execution Mechanics
 
-- [Semester 4 Overview](s4/overview.md)
-  - [M1 — Statistics for Markets](s4/m1-statistics.md)
-  - [M2 — Correlation, Regression & ANOVA](s4/m2-correlation-regression.md)
-  - [M3 — Portfolio Theory: Markowitz, CAL, SML & CML](s4/m3-portfolio-theory.md)
-  - [M4 — Performance Measurement](s4/m4-performance-measurement.md)
-  - [M5 — Derivatives: Forwards & Futures](s4/m5-forwards-futures.md)
-  - [M6 — Options: Pricing & Strategies](s4/m6-options.md)
-  - [M7 — Hedging & Risk Management](s4/m7-hedging-risk.md)
-  - [M8 — Currency & Fixed Income Markets](s4/m8-currency-fixed-income.md)
-  - [M9 — Research Report Writing & Analyst Presentations](s4/m9-research-report-writing.md)
-  - [M10 — Regulatory Ecosystem & Ethics](s4/m10-regulatory-ethics.md)
-  - [M11 — NISM XV Mock Sprint & Final Exams](s4/m11-nism-sprint.md)
+- [4.1 — Dow Theory, Market Structure, Trends, S/R & Candlesticks](p4-technical/01-dow-trends-candlesticks.md)
+- [4.2 — Chart Patterns, Gaps, Volume, Sentiment & Market Cycles](p4-technical/02-patterns-gaps-volume-cycles.md)
+- [4.3 — The Mathematics Behind Technical Indicators & System Design](p4-technical/03-indicators-math.md)
+- [4.4 — Elliott Wave, Crowd Psychology, Terminal Ops & Paper Trading](p4-technical/04-elliott-psychology-terminal.md)
 
-# Part VI — Semester 5: Track Specialization & Capstone
+# Part V — Quantitative Analysis & Systematic Research
 
-- [Semester 5 Overview](s5/overview.md)
-  - [Track RA — Research Analyst](s5/track-ra.md)
-  - [Track TA — Technical Analyst](s5/track-ta.md)
-  - [Track PM — Portfolio Management](s5/track-pm.md)
-  - [Track IA — Investment Advisory](s5/track-ia.md)
+- [5.1 — Probability, Return Distributions, Skewness, Kurtosis & Fat Tails](p5-quant/01-probability-distributions-tails.md)
+- [5.2 — Correlation, Covariance, OLS Regression, ANOVA & Cointegration](p5-quant/02-correlation-regression-timeseries.md)
+- [5.3 — Factor Investing, Fama-MacBeth, IC/IR & The Fundamental Law](p5-quant/03-factors-alpha-research.md)
+- [5.4 — Backtesting Science, Biases, Walk-Forward, Monte Carlo & Deflated Sharpe](p5-quant/04-backtesting-overfitting-dsr.md)
+- [5.5 — Quantitative Risk & Portfolio Math: Markowitz, VaR/CVaR, Kelly & Risk Parity](p5-quant/05-quant-risk-portfolio-math.md)
 
-# Part VII — Appendices
+# Part VI — ITPM Institutional Process & Long-Short Trading
 
-- [Coverage Matrix](appendices/coverage-matrix.md)
-- [Reading & Resource List](appendices/reading-list.md)
-- [Career Pathways](appendices/career-pathways.md)
+- [6.1 — ITPM Foundations: Retail Traps vs. Institutional Edge & Expectancy](p6-itpm-long-short/01-retail-vs-institutional-mindset.md)
+- [6.2 — Top-Down Macro-to-Micro Idea Generation, Catalysts & Variant Perception](p6-itpm-long-short/02-macro-to-micro-idea-generation.md)
+- [6.3 — Long-Short Book Architecture: Gross/Net Exposure, Alpha vs. Beta & Shorting](p6-itpm-long-short/03-long-short-book-mechanics.md)
+- [6.4 — Pairs Trading, Sector Relative Value & Cointegrated Spreads](p6-itpm-long-short/04-pairs-relative-value.md)
+- [6.5 — Institutional Portfolio Construction, Vol Sizing, Journaling & Attribution](p6-itpm-long-short/05-portfolio-construction-attribution.md)
+
+# Part VII — Derivatives, Hedging, Research Output & SEBI Governance
+
+- [7.1 — Forwards & Futures: Cost of Carry, Basis, Margin, Rollover & FX](p7-derivatives-governance/01-forwards-futures.md)
+- [7.2 — Options from First Principles: Payoffs, Put-Call Parity, Black-Scholes & Greeks](p7-derivatives-governance/02-options-pricing-strategies.md)
+- [7.3 — Portfolio Hedging & Institutional Research Report Writing](p7-derivatives-governance/03-hedging-research-reports.md)
+- [7.4 — SEBI Regulatory Ecosystem, Compliance & Professional Ethics](p7-derivatives-governance/04-sebi-regulation-ethics.md)
+
+# Part VIII — Capstones, Certification Sprints & Appendices
+
+- [8.1 — Specialization Capstones (Long-Short PM, Quant, RA, TA & IA)](p8-capstones-appendices/01-capstone-tracks.md)
+- [8.2 — Certification Ladder & Mock Exam Sprints (NISM VIII/XV, CFTe, CMT)](p8-capstones-appendices/02-certification-sprints.md)
+- [8.3 — Master Coverage Matrix (SEBI/NISM, CFTe, Quant & ITPM)](p8-capstones-appendices/03-coverage-matrix.md)
+- [8.4 — Curated Reading & Resource List](p8-capstones-appendices/04-reading-list.md)
+- [8.5 — Career Pathways & Interview-Ready Portfolio Deliverables](p8-capstones-appendices/05-career-pathways.md)
