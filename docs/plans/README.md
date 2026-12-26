@@ -36,6 +36,7 @@ Per workspace rule `.agents/rules/gap-tracking.md`:
 
 | # | Title | Target Scope | Implemented In |
 |---|---|---|---|
+| 0030 | Single route table, canonical OpenAPI, and generated clients (plan 0027 step 20) | `tantra-runtime`, `tantra-market`, `tantra-ffi`, `tantra-agent`, `tantra-ui-web`, `tantra-docs`, root | Implemented 2026-12-26 (`tantra-runtime` `53ac551`, `tantra-market` `2e38cc7`, `tantra-ffi` `c7a2272`, `tantra-agent` `a8e6f61`, `tantra-docs` `70e2c5e`, root `scripts/check_openapi_drift.py`): closed `tantra-runtime` gap 0023 and root gap 0022. |
 | 0029 | One audit sink over the hash-chained trails (plan 0027 step 19) | `tantra-exec`, `tantra-runtime` | Implemented 2026-12-25 (`tantra-exec` `06276e3`, `tantra-runtime` step 19): `AuditSink`/`FanOutAuditSink`/`JournalAuditSink`, actor unification, `tantra-audit` verify/export/reconcile binary, daily retention/verify task (`tantra_audit_chain_ok`), and hash-chained size-rotated auth audit log flushed on drain; `tantra-runtime` gap 0033 closed. Remaining deployment-level items stay in root gap 0023 (on hold with plans 0022/0023). |
 | 0021 | Workspace design review (2026-11) | Platform-wide | Superseded 2026-12-21 by plan 0027: most of its 133 gaps are closed and the rest are sequenced there. |
 | 0020 | Dockview shell and VibePrompt migration | `tantra-ui-web` | Implemented 2026-11-22 (phases 0–4); retired 2026-12-21. Browser check: gap 0034. |
