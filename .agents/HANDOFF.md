@@ -3,7 +3,14 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase E complete — Step 30 (2026-12-26)
+## Latest batch: Plan 0027 Phase F — Step 31 complete (2026-12-27)
+
+- **Step 31 (`runtime 0056`, `runtime 0044`, `ui 0014` closed)**:
+  - Parameterized `POST /api/v2/backtests` (`params`, `portfolio_id`, named universe resolution via `IndexMembershipProjectionReader`) and exposed `StrategiesResponse.builtin` parameter schemas (`StrategyParameterSpec`).
+  - Added `EqualWeightLotSipRebalancer` (wired to `tantra-ledger` lot-SIP/rebalance, late-listing tolerant, sells + buys) and `CoreSwingRotation` in `tantra-runtime-engine`; wired `BacktestEngine::with_fee_schedule(india_fee_schedule())` and `BacktestMetrics.{rebalances, final_holdings, ignored_unaffordable, never_held}` + per-point `cash`/`invested`.
+  - Added `execute: true` paper execution on `POST /api/v2/portfolios/{id}/rebalance` (sells first, then buys through `post_orders` + shared risk gate), regenerated OpenAPI v2 + all 5 client bindings (`scripts/check_openapi_drift.py` green), and wired `tantra ask` (`tantra-ui` `backtest_gen.rs`) to named universes + `equal_weight_lot_sip`.
+
+## Prior batch: Plan 0027 Phase E complete — Step 30 (2026-12-26)
 
 - **Step 30 (Plan `0026` Phases 5.1 & 6)**: Extracted HTTP-free `/api/v2` dispatch into `tantra-runtime-engine::inproc` (`InprocConfig`, `InprocDispatcher`), retargeted `tantra-ffi-py` onto `tantra-runtime-engine` + `tantra-runtime-api` (dropping `tantra-runtime-server`, `axum`, `tower`, and `http`), removed the `A4` `tantra-ffi-py` entries from `scripts/fitness/allowlist.toml`, and updated `docs/design/architecture.md` and `docs/design/0001-crate-topology-audit-and-target.md`.
 
@@ -39,7 +46,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. **Next is Plan 0027 Phase F, step 31** (`runtime 0056`, `runtime 0044`, `ui 0014`). Phases A–E (Steps 0–6, 9–30, 38) are complete.
+1. **Next is Plan 0027 Phase F, step 32** (`ui-web 0093`). Phases A–E (Steps 0–6, 9–30, 38) and Step 31 are complete.
 2. Step 37 phase 3 is on hold (§4). Step 7 (`root 0027`, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) is deferred by the operator (Phase I); decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires. Plan 0027 §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
