@@ -3,7 +3,9 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase F — Step 31 complete (2026-12-27)
+## Latest batch: Plan 0027 Phase F — Steps 31–32 complete (2026-12-27)
+
+- **Step 32 (`ui-web 0093` closed)**: Deleted `src/lib/alpha30-universe.ts`, `src/lib/portfolio-lot-sip.ts`, and `portfolio-lot-sip.test.ts` in `tantra-ui-web`; extracted pure helpers to `src/lib/portfolio-universe.ts`; wired `PortfolioStrategyTab`, `StrategyBuilderPanel`, and `ScreenerTabContent` to `/api/v2/backtests`, `/api/v2/portfolios/{id}/rebalance`, and `/api/v2/universes`; raised `MAX_BASKET_ORDERS` to 100 (`tsc`, `lint`, `npm test` 366/366, `next build` 13/13 pass).
 
 - **Step 31 (`runtime 0056`, `runtime 0044`, `ui 0014` closed)**:
   - Parameterized `POST /api/v2/backtests` (`params`, `portfolio_id`, named universe resolution via `IndexMembershipProjectionReader`) and exposed `StrategiesResponse.builtin` parameter schemas (`StrategyParameterSpec`).
@@ -46,7 +48,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. **Next is Plan 0027 Phase F, step 32** (`ui-web 0093`). Phases A–E (Steps 0–6, 9–30, 38) and Step 31 are complete.
+1. **Next is Plan 0027 Phase F, step 33** (`runtime 0038`, `runtime 0046`, `agent 0029`). Phases A–E (Steps 0–6, 9–30, 38) and Steps 31–32 are complete.
 2. Step 37 phase 3 is on hold (§4). Step 7 (`root 0027`, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) is deferred by the operator (Phase I); decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires. Plan 0027 §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
