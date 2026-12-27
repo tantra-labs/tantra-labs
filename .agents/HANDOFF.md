@@ -3,7 +3,9 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase F — Steps 31–32 complete (2026-12-27)
+## Latest batch: Plan 0027 Phase F — Steps 31–33 complete (2026-12-27)
+
+- **Step 33 (`runtime 0038`, `runtime 0046`, `agent 0029` closed)**: Added `FuturesContinuousOiReader::list_futures_underlyings` (`tantra-market`), `MarketReader::{options_oi_timeseries, futures_buildup_cycle}` + `ToolCatalog` tools (`tantra-agent`) wired via `FeedMarketReader`, `ScreenerQuery.{sort_by, sort_dir}` + named universe resolution, `GET /api/v2/futures/heatmap` with sector aggregation, OpenAPI v2 + all 5 client bindings, `tantra-ui-web` `MAX_SCREENER_UNIVERSE = 1000` + cursor pagination + `options-lab.ts`/`futures-lab.ts`, and `ResearchDossier` display fields populated & rendered.
 
 - **Step 32 (`ui-web 0093` closed)**: Deleted `src/lib/alpha30-universe.ts`, `src/lib/portfolio-lot-sip.ts`, and `portfolio-lot-sip.test.ts` in `tantra-ui-web`; extracted pure helpers to `src/lib/portfolio-universe.ts`; wired `PortfolioStrategyTab`, `StrategyBuilderPanel`, and `ScreenerTabContent` to `/api/v2/backtests`, `/api/v2/portfolios/{id}/rebalance`, and `/api/v2/universes`; raised `MAX_BASKET_ORDERS` to 100 (`tsc`, `lint`, `npm test` 366/366, `next build` 13/13 pass).
 
@@ -48,7 +50,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. **Next is Plan 0027 Phase F, step 33** (`runtime 0038`, `runtime 0046`, `agent 0029`). Phases A–E (Steps 0–6, 9–30, 38) and Steps 31–32 are complete.
+1. **Next is Plan 0027 Phase F, step 34** (`root plan 0008`, `runtime plan 0006`, `agent plan 0014`, `ffi plan 0004`, `strategies plan 0003`, `market plan 0002`). Phases A–E (Steps 0–6, 9–30, 38) and Steps 31–33 are complete.
 2. Step 37 phase 3 is on hold (§4). Step 7 (`root 0027`, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) is deferred by the operator (Phase I); decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires. Plan 0027 §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
