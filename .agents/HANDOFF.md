@@ -3,7 +3,9 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase F — Steps 31–35 complete (2026-12-27)
+## Latest batch: Plan 0027 Phase F complete — Steps 31–36 (2026-12-27)
+
+- **Step 36 (`ui 0009`, `ui 0011`, `ui 0012`, `runtime 0043`, `runtime plan 0015` closed)**: Added TUI resize & bracketed paste (`terminal.rs`, `app.rs`), manifest-only strategy execution (`StrategyBridge::find_strategy_in`, `wasm32` CI), `tantra-ui-wasm` `marginRequired` (`Decimal`), stored `orders` & FIFO `tax_lots` on `CallerPortfolioReader` (`chat_portfolio.rs`), and `tantra-ui-web` Manual Order Blotter (`portfolio-orders.ts`, `PortfolioActivityTab`, `portfolios-store.test.ts`).
 
 - **Step 35 (`root plan 0010`, `runtime plan 0007`, `agent plan 0013`, `ui-web plan 0014` closed)**: Added `/api/v2/alerts/*` DTOs, migration `029_group_alerts`, `SqlxAlertStore`, `ScreenEdge` evaluator + 9 Alpha-Alert preset packs, `/api/v2/alerts/*` routes, `ScreenerPort`/`UniversePort`/`AlertRulePort`/`WatchlistPort` wired on `ToolRuntime`/`McpServer`, OpenAPI v2 + all 5 client bindings, and `tantra-ui-web` `alerts-client.ts`, polling retirement, `AlertsWorkspace` + `AlertRuleBuilderModal` + `"Create Alert from Screen"` / `"Manage Alerts"`.
 
@@ -54,7 +56,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. **Next is Plan 0027 Phase F, step 36** (`ui 0009`, `ui 0011`, `ui 0012`, `runtime 0043`, `runtime plan 0015`). Phases A–E (Steps 0–6, 9–30, 38) and Steps 31–35 are complete.
+1. **Next is Plan 0027 Phase G, step 39** (`core 0019`). Phases A–F (Steps 0–6, 9–36, 38) are complete.
 2. Step 37 phase 3 is on hold (§4). Step 7 (`root 0027`, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) is deferred by the operator (Phase I); decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires. Plan 0027 §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
