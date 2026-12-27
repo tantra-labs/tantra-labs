@@ -3,7 +3,12 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase G complete — Steps 39–42 (2026-12-27)
+## Latest batch: Alpha-30 flexible rebalancing, Midcap PIT rotation & `tantra-examples` Gap 0014 closed (2026-12-27)
+
+- **`tantra-strategies` (`00ef3a6`)**: Added `FlexibleRebalanceConfig`, `SellRule`/`BuyRule` (`OverweightThresholdSellRule`, `UnderweightThresholdBuyRule`, `CompositeSellRule`, `CompositeBuyRule`), `TaxLot`/`consume_fifo_lots` (STCG/LTCG tracking), and `evaluate_flexible_rebalance` in `tantra_strategies/sdk/rebalance_rules.py`.
+- **`tantra-examples` (`ccbe890`, `gap 0014` closed)**: Added `simulate_flexible_alpha30` + `xlsx_writer.py` + `11_alpha30_flexible_rebalance.py`, upgraded `11_midcap_momentum_rotation.py` with `--start`/`--end`/`--duration`/`--rebalance-period`/`--backtest`/Lakehouse v3 fallback, and standardized remaining examples across all 13 directories on `argparse`/`TantraExample`, `tantra.display` colorful tables, and Lakehouse v3 fallback (`118/118` smoke tests + `ruff check` passing).
+
+## Prior batch: Plan 0027 Phase G complete — Steps 39–42 (2026-12-27)
 
 - **Step 42 (`strategies 0022` closed)**: Added `@runtime_checkable` protocols (`EquilibriumLinePort`, `ZoneBuilderPort`, `CandleClassifierPort`, `StopPolicyPort`) + pure-`Decimal` adapters (`DynamicEqAdapter`, `SeparatedZoneAdapter`, `CandlePatternAdapter`, `SweepShieldStopAdapter`) in `tantra_strategies/sdk/mammoth.py`, composed `MammothFootprintStrategy` with `plan_trade`/`PortfolioPort`/`risk_per_trade_qty` (`60/40` `E1/E2` + `3R/5R/7R` + `Sweep-Shield`), and registered `catalog_steps/signal/mammoth_footprint/` in `registry.json` (+ `_data/` mirror) (`strategies` `8d08c00`).
 - **Step 41 (`runtime 0069` closed)**: Added `PositionSizingMsg::SizeIntent` (`PositionSizer::calculate_size_for_intent`, `E1` scaling, `RiskMsg::EvaluateOrder`), `LoopEntryTriggerMode::MammothFootprint` & `LoopStopPolicyMode::SweepShield` (`StrategyLoopRequest.{stop_invalidation_mode, partial_ladder, sweep_probation_bars}`), composed `SeparatedZoneBuilder` + `CandlePatternClassifier` + `SweepShieldStopPolicy` in `strategy_loop.rs`, and regenerated `openapi.v2.json` + all 5 client bindings (`runtime` `715afdf`, `ffi` `8d59caa`, `agent` `40177be`, `ui-web` `e2fb253`, `docs` `947b8ea`).
