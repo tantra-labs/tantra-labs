@@ -3,7 +3,14 @@
 **Status**: backlog checked against the code; one ordered plan for all open work: [`0027`](../docs/plans/0027-backlog-burn-down.md).
 Date: 2026-12-26 · Workspace: `tantra-labs`
 
-## Latest batch: Plan 0027 Phase F complete — Steps 31–36 (2026-12-27)
+## Latest batch: Plan 0027 Phase G complete — Steps 39–42 (2026-12-27)
+
+- **Step 42 (`strategies 0022` closed)**: Added `@runtime_checkable` protocols (`EquilibriumLinePort`, `ZoneBuilderPort`, `CandleClassifierPort`, `StopPolicyPort`) + pure-`Decimal` adapters (`DynamicEqAdapter`, `SeparatedZoneAdapter`, `CandlePatternAdapter`, `SweepShieldStopAdapter`) in `tantra_strategies/sdk/mammoth.py`, composed `MammothFootprintStrategy` with `plan_trade`/`PortfolioPort`/`risk_per_trade_qty` (`60/40` `E1/E2` + `3R/5R/7R` + `Sweep-Shield`), and registered `catalog_steps/signal/mammoth_footprint/` in `registry.json` (+ `_data/` mirror) (`strategies` `8d08c00`).
+- **Step 41 (`runtime 0069` closed)**: Added `PositionSizingMsg::SizeIntent` (`PositionSizer::calculate_size_for_intent`, `E1` scaling, `RiskMsg::EvaluateOrder`), `LoopEntryTriggerMode::MammothFootprint` & `LoopStopPolicyMode::SweepShield` (`StrategyLoopRequest.{stop_invalidation_mode, partial_ladder, sweep_probation_bars}`), composed `SeparatedZoneBuilder` + `CandlePatternClassifier` + `SweepShieldStopPolicy` in `strategy_loop.rs`, and regenerated `openapi.v2.json` + all 5 client bindings (`runtime` `715afdf`, `ffi` `8d59caa`, `agent` `40177be`, `ui-web` `e2fb253`, `docs` `947b8ea`).
+- **Step 40 (`market 0026` closed)**: Added `tantra-market-compute::finance::studies::pipeline::mammoth` (`DynamicEqEngine`, `SeparatedZoneBuilder`, `CandlePatternClassifier`, `SweepShieldStopPolicy`) behind `IndicatorPrimitive`/`ZoneExtractor`/`EntrySignalPrimitive`/`StopExitPolicy` using `tantra_core::{StopInvalidationMode, StopEdgeKind, PartialLadderSpec, PartialTranche}` (`market` `3260827`).
+- **Step 39 (`core 0019` closed)**: Reconciled `tantra-core/src/signal.rs` & `src/signals.rs`, removed `ELEPHANT_EDGE_SIGNAL_GENERATOR`, added `Signal::try_new`, `StrategySignal::try_new`/`generated_by`, `StopInvalidationMode`, `StopEdgeKind`, `PartialTranche`, `PartialLadderSpec`, wired `PositionSizingRequest::from_intent` & `PositionSizer::calculate_size_for_intent`, and bumped `SCHEMA_VERSION` to 24 (`core` `7c4c7c2`, `ffi` `0317a47`).
+
+## Prior batch: Plan 0027 Phase F complete — Steps 31–36 (2026-12-27)
 
 - **Step 36 (`ui 0009`, `ui 0011`, `ui 0012`, `runtime 0043`, `runtime plan 0015` closed)**: Added TUI resize & bracketed paste (`terminal.rs`, `app.rs`), manifest-only strategy execution (`StrategyBridge::find_strategy_in`, `wasm32` CI), `tantra-ui-wasm` `marginRequired` (`Decimal`), stored `orders` & FIFO `tax_lots` on `CallerPortfolioReader` (`chat_portfolio.rs`), and `tantra-ui-web` Manual Order Blotter (`portfolio-orders.ts`, `PortfolioActivityTab`, `portfolios-store.test.ts`).
 
@@ -56,7 +63,7 @@ Date: 2026-12-26 · Workspace: `tantra-labs`
 
 ## Immediate next step
 
-1. **Next is Plan 0027 Phase G, step 39** (`core 0019`). Phases A–F (Steps 0–6, 9–36, 38) are complete.
+1. **Next is Plan 0027 Phase H, step 43** (`ui 0017`). Phases A–G (Steps 0–6, 9–36, 38–42) are complete.
 2. Step 37 phase 3 is on hold (§4). Step 7 (`root 0027`, plan [`0028`](../docs/plans/0028-broker-session-gateway-and-static-egress.md)) is deferred by the operator (Phase I); decided: lease in SQLite, first broker Dhan read-only, every process through the gateway (separate data keys: `docs/future/`), and on a failed lease renew new orders stop at once while cancels go out until the lease expires. Plan 0027 §3 lists what only the operator can do (broker choice, PostgreSQL server, NSE check, manual checks in root gap 0034).
 
 ## State worth knowing
