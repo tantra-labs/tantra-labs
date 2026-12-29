@@ -5,6 +5,8 @@ Date: 2026-12-29 · Workspace: `tantra-labs`
 
 ## Recently completed (detail in git history and plan 0027 §1.4)
 
+- Rebalance SIP as cash (runtime plan 0019, closed 2026-12-29): `POST /portfolios/{id}/rebalance` takes `sip_amount` (exact cash, never rescaled by `ignore_unaffordable` pruning; runtime `44e27b6`); the web UI sends it instead of basket lots (ui-web `7c1fe1d`, `25ad382`) and shows zero-share names as Skipped (`f783017`). Screener Nifty 50 / Alpha 30 filters resolve as named server universes (`3799e90`). Known: `index:nifty50` scans fail while membership still lists `TATAMOTORS` (no instrument); rebalance `execute=true` does not credit SIP cash to the account ledger (UI only previews).
+- Plans 0034 (Livermore Market Key) and 0035 (AI strategy builder) proposed with per-repo gaps (core 0021/0022, risk 0020, market 0027, runtime 0076/0077, strategies 0023, agent 0030); on hold in plan 0027.
 - Plan 0033 (2026-12-29): one cash-equity id. Reference projections store `NSE:X-EQ`; the domain id is `NSE:X` on the same exchange (`BSE:X-EQ` -> `BSE:X`). `InstrumentId::canonical_listing()` (core `1a3d64d`) is applied by the membership/classifications readers (market `1c30e91`, `c2c2c17`) and at runtime entry (portfolio positions, rebalance/impact bodies, block deals, alert universes; runtime `0a1018d`). Index-universe rebalances now price. Follow-ups: ad-hoc strips in `tantra-market-core`, `tantra-exec-upstox`, `tantra-ui` `market_feed.rs` can use the core function.
 - Plans/gaps indexes trimmed to open items in root and all 15 submodules (2026-12-28); used numbers are listed so none are reused.
 - Plan 0027 Phases A–H (steps 0–6, 9–36, 38–46), step 7 (broker session gateway, plan `0028`), and step 8 code items (2026-12-27).
