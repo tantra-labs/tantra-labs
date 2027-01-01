@@ -22,7 +22,7 @@ Agent rules R1-R4 are CI tests (`tantra-agent-chat/tests/dependency_rules.rs`). 
 
 ## Binding operational rules
 1. Build: profile always `prod`; never bare `cargo build/check/test` or `--release`; `make prod` before finishing any Rust-modifying turn.
-2. Subagents: <=2 alive; self-contained prompts with verified paths/signatures/verify commands; write first, return one precise question if a fact is missing (no recon).
+2. Subagents: one per role, <=3 alive (one coder, one tester, one reviewer; non-overlapping tasks, only the coder edits); self-contained prompts with verified paths/signatures/verify commands; write first, return one precise question if a fact is missing (no recon).
 3. Gaps/plans: any stub/mock/workaround files `docs/{gaps,plans}/XXXX-*.md` in the upstream provider repo, cited in code and commit.
 4. HANDOFF: update and trim `.agents/HANDOFF.md` in the same change.
 5. Checklists: `.agents/checklists/design-review.md` before architectural/interface changes; `pre-commit-gate.md` before completing any turn.
