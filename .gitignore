@@ -33,3 +33,6 @@ models/
 tantra-ui-web/
 
 .vscode/
+
+# Runtime data (profiles, portfolios, journals): its own git-lfs repo
+/data/
